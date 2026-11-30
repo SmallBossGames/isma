@@ -8,5 +8,4 @@ dependencies {
     implementation(project(":lisma-compiler:runtime"))
 
     implementation(libs.jetbrains.annotations)
-    implementation(libs.kotlinx.coroutines.core)
 }

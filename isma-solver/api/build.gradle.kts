@@ -3,11 +3,4 @@ plugins {
     alias(libs.plugins.java.modules)
 }
 
-dependencies{
-    implementation(project(":lisma-compiler:runtime"))
-
-    implementation(libs.kotlinx.coroutines.core)
-    implementation(libs.jetbrains.annotations)
-    implementation(libs.slf4j.api)
-    implementation(libs.org.apache.commons.lang)
-}
+// The method API is pure: no compiler, no logging, no coroutines.

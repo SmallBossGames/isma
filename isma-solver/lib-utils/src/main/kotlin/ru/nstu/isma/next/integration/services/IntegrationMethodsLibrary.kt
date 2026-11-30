@@ -1,11 +1,12 @@
 package ru.nstu.isma.next.integration.services
 
-import ru.nstu.isma.intg.api.methods.IIntegrationMethodFactory
+import ru.nstu.isma.intg.api.IntegrationMethodFactory
 
-class IntegrationMethodsLibrary(methods: Iterable<IIntegrationMethodFactory>) {
+class IntegrationMethodsLibrary(methods: Iterable<IntegrationMethodFactory>) {
     private val methods = methods.associateBy { it.name }.toMap()
 
-    fun getIntegrationMethod(name: String) = methods[name] ?: throw IllegalArgumentException("Unknown integration method: $name")
+    fun getIntegrationMethod(name: String): IntegrationMethodFactory =
+        methods[name] ?: throw IllegalArgumentException("Unknown integration method: $name")
 
-    fun getIntegrationMethodNames() = methods.keys.sorted().toList()
+    fun getIntegrationMethodNames(): List<String> = methods.keys.sorted()
 }

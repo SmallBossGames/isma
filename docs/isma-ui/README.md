@@ -14,8 +14,8 @@ ISMA-UI is the desktop client for the ISMA mathematical modeling environment. It
 | [Domain Layer](02-domain-layer.md) | Domain models, interfaces, result streaming |
 | [External Services](03-external-services.md) | CLI process layer, compiler/runner adapters, facade, LSP client |
 | [UI Components](ui-components/README.md) | App module structure, DI, services, views, editors |
-| [Build & Deployment](05-build-and-deployment.md) | Gradle config, modules, dependencies, startup |
-| [UX Reference](06-ux-reference.md) | Complete user experience specification: windows, menus, dialogs, transitions, features |
+| [Build & Deployment](04-build-and-deployment.md) | Gradle config, modules, dependencies, startup |
+| [UX Reference](05-ux-reference.md) | Complete user experience specification: windows, menus, dialogs, transitions, features |
 | [Blueprint Editor](blueprint-editor/README.md) | MVVM architecture, algorithms (geometry, name uniqueness, LISMA conversion), UX spec (states, transitions, popover, toolbar, modes, dimensions) |
 | [Use Cases](use-cases/README.md) | End-to-end user flows: startup, editing, simulation, results, multi-project workflows |
 
@@ -103,7 +103,7 @@ Each can also be set via the corresponding environment variable (`ISMA_COMPILER_
 | [02-domain-layer](02-domain-layer.md) | Backend developers working with simulation models |
 | [03-external-services](03-external-services.md) | Developers modifying server communication |
 | [ui-components/](ui-components/README.md) | Developers modifying existing JavaFX UI |
-| [05-build-and-deployment](05-build-and-deployment.md) | DevOps, contributors setting up the build |
-| [06-ux-reference](06-ux-reference.md) | Anyone implementing a replacement UI with feature parity |
+| [04-build-and-deployment](04-build-and-deployment.md) | DevOps, contributors setting up the build |
+| [05-ux-reference](05-ux-reference.md) | Anyone implementing a replacement UI with feature parity |
 | [blueprint-editor/](blueprint-editor/README.md) | Developers implementing or modifying the visual statechart editor, or anyone needing deep canvas/interaction details |
 | [Use Cases](use-cases/README.md) | Product owners, testers, and new contributors understanding end-to-end user workflows |

@@ -16,9 +16,9 @@ This subdirectory documents the `app` module and its editor modules (text-editor
 
 | Topic | Document |
 |-------|----------|
-| Module build config | [`05-build-and-deployment.md`](../05-build-and-deployment.md) |
+| Module build config | [`04-build-and-deployment.md`](../04-build-and-deployment.md) |
 | Domain models | [`02-domain-layer.md`](../02-domain-layer.md) |
 | Server communication | [`03-external-services.md`](../03-external-services.md) |
 | Blueprint editor deep spec | [`blueprint-editor/README.md`](../blueprint-editor/README.md) |
-| UX specification | [`06-ux-reference.md`](../06-ux-reference.md) |
+| UX specification | [`05-ux-reference.md`](../05-ux-reference.md) |
 | Use cases | [`use-cases/`](../use-cases/) |

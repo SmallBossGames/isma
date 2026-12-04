@@ -60,8 +60,9 @@ Kotlin-based mathematical modeling and symbolic computation environment for educ
   - `api/`, `core/` - Core solver API and implementation
   - `lib-meta/` - SPI interface for integration method factories
   - `lib-utils/` - Utilities
-  - `lib:euler/`, `lib:rk2/`, `lib:rk3/`, `lib:rk31/`, `lib:rkmerson/`, `lib:rkfehlberg/` - Integration methods
-  - `cli/` - Batteries-included simulation runner CLI. Accepts a compiled `.class` file + simulation parameters, loads the model via `lisma-compiler:runtime`, runs the simulation (equation index provider, initials), and writes the result file in the existing binary format. Ships the integration-method libs itself; launched by the UI as a separate process per simulation.
+  - `lib-rk/` - Shared explicit RK step library (stages, accuracy control, stability limiting)
+  - `lib:euler/`, `lib:rk2/`, `lib:rk3/`, `lib:rk31/`, `lib:rkmerson/`, `lib:rkfehlberg/`, `lib:rk23/`, `lib:implicit-euler/`, `lib:mk22/`, `lib:radau5/` - Integration methods (10)
+  - `cli/` - Batteries-included simulation runner CLI. Accepts a compiled `.class` file + simulation parameters, loads the model via `lisma-compiler:runtime`, runs the simulation (equation index provider, initials), and streams the result on stdout in the binary exchange format. Ships the integration-method libs itself; launched by the UI as a separate process per simulation.
 
 ### Language Server (LSP)
 - **lisma-compiler/lisma-lsp/** - Standalone LISMA language server: LSP over stdio (JSON-RPC 2.0, Content-Length framing), semantic tokens via ANTLR4 lexer
@@ -71,12 +72,13 @@ Kotlin-based mathematical modeling and symbolic computation environment for educ
   - *See `docs/isma-lsp/` for details*
 
 ### Documentation
+- **docs/** - Index: [`docs/README.md`](docs/README.md)
+- **docs/legacy/** - Converted 2015–2016 documentation (user manual, HSM representation, verified model examples)
 - **docs/isma-ui/** - UI module documentation
+- **docs/isma-solver/** - Solver documentation (methods, events, CLI, verification)
 - **docs/isma-lsp/** - Language server documentation
 - **docs/grin/** - Grin (Graphical Interactive Functions) documentation
-- **docs/dotnet-ui-migration/** - WPF to Avalonia migration documentation and guides
-- **docs/legacy/** - Legacy system documentation and historical context
-- **docs/todo/** - TODO templates and planning
+- **docs/todo/** - Code audit findings and task plans
 
 ### Out-of-Process Architecture (UI + CLIs)
 

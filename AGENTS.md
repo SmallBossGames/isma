@@ -51,10 +51,6 @@ Kotlin-based mathematical modeling and symbolic computation environment for educ
   - `blueprint-editor/` - Blueprint/visual editing component
   - `toolkit/` - Shared UI utilities
 
-### Next-Generation Core
-- **isma-next-math-engine/** - Math engine
-- **isma-next-math-common/** - Common math utilities
-
 ### Solver Library
 - **isma-solver/** - Numerical integration methods
   - `api/`, `core/` - Core solver API and implementation

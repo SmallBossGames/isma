@@ -30,7 +30,9 @@ class RkMersonMethod : RkMethod() {
             doubleArrayOf(0.5, -1.5, 2.0, 0.0, 0.0),
         ),
         b = doubleArrayOf(1.0 / 6.0, 0.0, 0.0, 2.0 / 3.0, 1.0 / 6.0),
-        bError = doubleArrayOf(1.0 / 15.0, -3.0 / 10.0, 4.0 / 15.0, -1.0 / 30.0, 0.0),
+        // Legacy error estimate (2*k1 - 9*k3 + 8*k4 - k5) / 30 — the weights of
+        // the legacy Runge-Kutta-Merson and next-engine RKM4 integrators.
+        bError = doubleArrayOf(1.0 / 15.0, 0.0, -3.0 / 10.0, 4.0 / 15.0, -1.0 / 30.0),
         order = 5,
         stability = RkStability(STABILITY_INTERVAL) { stages, _, _ ->
             var max = 0.0

@@ -55,8 +55,10 @@ class RkFehlbergMethod : RkMethod() {
         // 5th-order solution weights.
         private val B5 = doubleArrayOf(0.1185185185, 0.0, 0.5189863548, 0.5061314903, -0.18, 0.0363636363)
 
-        // Embedded 4th-order solution weights.
-        private val B4 = doubleArrayOf(1.5625, 0.0, 0.5489278752, 0.5353313840, -0.2, 0.0)
+        // Embedded 4th-order solution weights (standard RKF45 b4; the legacy
+        // library had 1.5625 = 25/16 here — a digit-drop of 25/216, which broke
+        // the embedded pair since sum(B4) must be 1).
+        private val B4 = doubleArrayOf(25.0 / 216.0, 0.0, 0.5489278752, 0.5353313840, -0.2, 0.0)
 
         // Error weights: 17/24 * (B5 - B4).
         private val B_ERROR = B5.indices.map { 17.0 / 24.0 * (B5[it] - B4[it]) }.toDoubleArray()

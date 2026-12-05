@@ -73,7 +73,7 @@ abstract class RkMethod : BaseIntegrationMethod() {
             }
             errNorm = 0.0
             if (params.accuracyEnabled && tb.bError != null) {
-                errNorm = errorNorm(step, y, stages)
+                errNorm = errorNorm(y, stages)
                 if (errNorm > params.accuracy && retries < MAX_ACCURACY_RETRIES && step > BaseIntegrationMethod.minStep(params)) {
                     step *= 0.9 * (params.accuracy / errNorm).pow(1.0 / tb.order)
                     retries++
@@ -139,13 +139,12 @@ abstract class RkMethod : BaseIntegrationMethod() {
     }
 
     /** The local error norm: max over components of |h * sum(bError f)| / (|y| + R). */
-    protected fun errorNorm(step: Double, y: DoubleArray, stages: Array<DoubleArray>): Double {
+    protected fun errorNorm(y: DoubleArray, stages: Array<DoubleArray>): Double {
         val bError = tableau.bError!!
         var norm = 0.0
         for (i in y.indices) {
             var e = 0.0
             for (s in bError.indices) e += bError[s] * stages[s][i]
-            e = step * e
             val value = abs(e) / (abs(y[i]) + R)
             if (value > norm) norm = value
         }

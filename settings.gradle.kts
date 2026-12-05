@@ -57,5 +57,9 @@ include("isma-solver:cli")
 
 include("isma-next-math-engine")
 include("isma-next-math-common")
+
+// CLI end-to-end tests (compiles legacy models with the bundle CLIs and
+// verifies cross-method agreement; requires build/bundle/ — see e2e-tests/README.md)
+include("e2e-tests")
 include("isma-jvm-lib:exchange-format")
 

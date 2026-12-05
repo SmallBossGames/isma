@@ -86,11 +86,6 @@ class Rk23Method : RkMethod() {
                     continue
                 }
 
-                for (i in yNext.indices) {
-                    var v = y[i]
-                    for (s in 0..2) v += tableau.b[s] * stages[s][i]
-                    yNext[i] = v
-                }
                 // Stage 4 sits at c = 1: f(t + step, yNext) = stages[3] / step.
                 for (i in vectorBuffer.indices) vectorBuffer[i] = stages[3][i] / step - f0[i]
                 q2 = (Q2_COEF / (step * zeroSafetyNorm(vectorBuffer, y))).pow(1.0 / 3.0)
@@ -101,6 +96,17 @@ class Rk23Method : RkMethod() {
                 }
             }
             break
+        }
+
+        // Third-order update from stages 0..2 (stage 4 sits at c = 1 and feeds
+        // only the q2 error estimate; b[3] = 0). Computed unconditionally after
+        // the retry loop: both the event crossing below and the state copy need
+        // it, and in fixed-step mode the accuracy branch is skipped entirely —
+        // leaving yNext zero there produced all-zero states (e2e defect, 2026-12).
+        for (i in yNext.indices) {
+            var v = y[i]
+            for (s in 0..2) v += tableau.b[s] * stages[s][i]
+            yNext[i] = v
         }
 
         val crossing = if (model.events.isNotEmpty()) {

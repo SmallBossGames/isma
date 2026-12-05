@@ -186,12 +186,13 @@ class FDMConverter(private val model: HSM?) {
                 newRP.add(func)
             } else if (tt is EXPOperand && tt !is EXPPDEOperand) {
                 val o: EXPOperand = tt
-                // TODO выражения могут хранить неправедбные объекты
+                // Map to the grid-point (APX) variable and add a fresh token
+                // around it. The former in-place mutation of oldRP corrupted the
+                // shared original right-part: APX equations share it, so every
+                // later grid iteration re-encountered APX-named variables and
+                // threw "FDM converter doesn't contain ...".
                 val mappedVar: HMVariable = getMappedVar(o.variable)
-                if (mappedVar !== o.variable) {
-                    oldRP.tokens[index] = EXPOperand(mappedVar)
-                }
-                newRP.add(tt)
+                newRP.add(EXPOperand(mappedVar))
             } else {
                 newRP.add(tt)
             }
@@ -203,8 +204,11 @@ class FDMConverter(private val model: HSM?) {
         pde: HMPartialDerivativeEquation, av: HMSampledSpatialVariable, idx: FDMIndexedApxVar?, o: EXPPDEOperand,
         newRP: HMExpression
     ) {
-        val eq_idx_plus_1: HMEquation = vT.get(equationNameMappingSpecIndex(pde, av, idx!!.index!! + 1)) as HMEquation
-        val eq_idx_minus_1: HMEquation = vT.get(equationNameMappingSpecIndex(pde, av, idx.index!! - 1)) as HMEquation
+        // Stencil equations at idx±1 do not exist at grid boundaries — the
+        // boundary branches below substitute boundary-condition values there,
+        // so the lookups must stay nullable (they used to NPE at idx=0).
+        val eq_idx_plus_1: HMEquation? = vT.get(equationNameMappingSpecIndex(pde, av, idx!!.index!! + 1)) as HMEquation?
+        val eq_idx_minus_1: HMEquation? = vT.get(equationNameMappingSpecIndex(pde, av, idx.index!! - 1)) as HMEquation?
         val eq_cur: HMEquation = vT.get(equationNameMapping(pde)) as HMEquation
         val uc: HMUnnamedConst
         if (idx.isMax && pde.getBound(HMBoundaryCondition.SideType.RIGHT, av).derOrder > 0) {
@@ -226,13 +230,13 @@ class FDMConverter(private val model: HSM?) {
                 HMBoundaryCondition.SideType.RIGHT,
                 av
             ).value.tokens.forEach(Consumer<EXPToken> { t: EXPToken? -> newRP.add(t) }) else newRP.add(
-                EXPOperand(eq_idx_plus_1)
+                EXPOperand(eq_idx_plus_1!!)
             )
             if (idx.isFirst) pde.getBound(
                 HMBoundaryCondition.SideType.LEFT,
                 av
             ).value.tokens.forEach(Consumer<EXPToken> { t: EXPToken? -> newRP.add(t) }) else newRP.add(
-                EXPOperand(eq_idx_minus_1)
+                EXPOperand(eq_idx_minus_1!!)
             )
             newRP.add(EXPOperator.sub())
             newRP.add(EXPOperand(HMUnnamedConst(2.0)))
@@ -245,7 +249,7 @@ class FDMConverter(private val model: HSM?) {
                 HMBoundaryCondition.SideType.LEFT,
                 av
             ).value.tokens.forEach(Consumer<EXPToken> { t: EXPToken? -> newRP.add(t) }) else newRP.add(
-                EXPOperand(eq_idx_minus_1)
+                EXPOperand(eq_idx_minus_1!!)
             )
             newRP.add(EXPOperand(HMUnnamedConst(2.0)))
             newRP.add(EXPOperand(eq_cur))
@@ -255,7 +259,7 @@ class FDMConverter(private val model: HSM?) {
                 HMBoundaryCondition.SideType.RIGHT,
                 av
             ).value.tokens.forEach(Consumer<EXPToken> { t: EXPToken? -> newRP.add(t) }) else newRP.add(
-                EXPOperand(eq_idx_plus_1)
+                EXPOperand(eq_idx_plus_1!!)
             )
             newRP.add(EXPOperator.add())
             newRP.add(EXPOperand(uc))

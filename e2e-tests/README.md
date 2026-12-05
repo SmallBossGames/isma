@@ -47,12 +47,15 @@ The test matrix size is printed in the test output
 ## Model corpus
 
 Provenance: `docs/legacy/examples/models-isma-2016/` (legacy ISMA
-2015–2016 `.txt` model sources). Files were copied verbatim with exactly one
-mechanical rewrite required by the current compiler grammar:
+2015–2016 `.txt` model sources). Files were copied verbatim with one
+mechanical rewrite:
 
 ```
 <var> (0) = <value>   →   <var>(t0) = <value>
 ```
+
+(required by the pre-fix compiler grammar; the current grammar accepts both
+forms — the rewrite is kept for corpus uniformity).
 
 No semantic edits. `ModelManifest.ALL` is the authoritative list; the test
 suite fails if the directory and the manifest disagree in either direction.
@@ -65,35 +68,28 @@ bundle CLIs (see `ModelManifest.kt` for the same table):
 
 | Model | Reason |
 |---|---|
-| `ozone` | PDE model, known parse problem in the current compiler |
-| `redplot` | no initial conditions; also hits a compiler codegen bug |
-| `2tanks` | compiler codegen bug: algebraic equations referencing other algebraic equations emit `a.getValue(..)` into a generated `AnalyzedHybridSystem` that has no `a` symbol |
-| `shassi` | same codegen bug |
 | `Ex11` | Robertson-type chemistry, \|λ\|≈1e8: explicit methods need h ≲ 1e-8 (~1e8 steps/run, GB-scale result streams); only 3/10 methods complete at any feasible step |
 | `2Ex4` | y4/y5 block has a positive real eigenvalue ≈ +1e7 → growth e^(10^7·t), overflows IEEE double at t ≈ 7e-5; unsimulatable at any meaningful horizon |
-| `stickSlip2` | event deadlock: 3–6 methods abort with "Integration method made no progress" at every step and configuration tried (fixed steps h=0.01/0.001/1e-4, with/without accuracy control) |
-| `2Ex5` | Radau 5 fails at every step (h=0.01: "Newton iteration diverged at t=0.011"; h=0.001: hang; h=1e-4: rc=1); best case 9/10 methods |
+| `2Ex5` | y4/y5 block has a growing oscillatory mode e^(1000·t) → overflows IEEE double at t ≈ 0.7 (legacy t_k=1.0 unsimulatable in double); Radau 5's Newton iteration reports divergence near the overflow horizon. Same class as `2Ex4` |
+| `shassi` | model defect, not a toolchain defect: stroke s passes the pressure singularity s = Ω₀₁/F ≈ 0.0605 → p = p01/pow(1 − s·F/Ω₀₁, 1.2) = pow(negative, 1.2) = NaN at t ≈ 0.169; no state guard fires to prevent the over-compression. Its original exclusion reason (compiler AE codegen) is fixed — it compiles and integrates correctly up to the model's own singularity, whose ~7× phase amplification defeats cross-method agreement even before the NaN |
 
-## Runge-Kutta 2-3 — known solver bug, accuracy-mode workaround
+## Runge-Kutta 2-3 — fixed-step defect (fixed 2026-12)
 
-`Runge-Kutta 2-3` emits **all-zero states in fixed-step mode** (exit 0, rows
-written, every `DE_*` value exactly 0.0) on every model with a nonzero
-solution. Root cause (confirmed 2026-12, source-level): in
-`isma-solver/lib/rk23/.../Rk23Method.kt`, `runStep` computes the next state
-`yNext` only inside the `if (params.accuracyEnabled)` branch; with the flag
-off the retry loop breaks immediately and the all-zero `yNext` is copied into
-the state.
-
-With `--accuracy-enabled` the method is correct (Ex2 → y1(1) = 2.71828 = e)
-and matches the event-model consensus exactly (ball/2masses/sedlo). The suite
-therefore runs **RK2-3 in accuracy mode only** (`ModelManifest.RK23_METHOD` /
-`RK23_ACCURACY`), while every other method runs fixed-step. Once the
-fixed-step path is fixed, remove the special case from `ModelManifest` and
-`LegacyModelsE2eTest`.
+RK2-3 used to emit **all-zero states in fixed-step mode** on every model
+with a nonzero solution: `Rk23Method.runStep` computed the next state `yNext`
+only inside the `if (params.accuracyEnabled)` branch. Fixed in
+`isma-solver/lib/rk23`: the third-order update is now computed unconditionally
+after the retry loop. All ten methods run fixed-step; no special mode remains.
+Other production defects found by this suite and fixed the same way: compiler
+AE codegen (`a.getValue(..)` — 2tanks/shassi/redplot), grammar `(0)` initial
+conditions (ozone), FDM boundary NPE + shared-expression mutation (ozone),
+65535-byte string-constant limit in generated classes (ozone), solver event
+deadlock on chattering guards (stickSlip2), Radau 5 Newton matrix diagonal
+(2Ex5-class stiff models).
 
 ## Methodology
 
-- **Fixed step, accuracy control off on purpose** (except RK2-3, above). With
+- **Fixed step, accuracy control off on purpose**. With
   step adaptation, methods whose steps grow (clamped ×5/step) can jump over
   short-lived event horizons — observed with `Radau 5` and `Runge-Kutta 3-1`
   missing the ball bounce — which would compare different trajectories, not
@@ -105,6 +101,9 @@ fixed-step path is fixed, remove the special case from `ModelManifest` and
   harness, since removed; its horizons are preserved in the manifest). Exception:
   `2Ex3` uses t=0.2 instead of its legacy t_k=1 (its growth mode e^(1000·t)
   overflows IEEE double at t≈0.3; at t=0.2 all ten methods complete).
+  Models added after the 2026-12 fixes (2tanks, redplot, stickSlip2, ozone)
+  have no legacy hints; their horizons were chosen to cover the models' own
+  event/transition structure and calibrated empirically (table below).
 - **Tolerances**: cross-method agreement against the per-column median,
   `|v - median| <= atol + rtol · max(|median|, |value|)`, defaults
   `atol = 1e-3`, `rtol = 5e-2`. The median is robust to a single outlier;
@@ -114,7 +113,7 @@ fixed-step path is fixed, remove the special case from `ModelManifest` and
 ## Tolerance calibration
 
 Per-model steps were calibrated empirically (2026-12 probe runs over all
-methods incl. RK2-3 accuracy mode): at the step below, the worst
+methods): at the step below, the worst
 cross-method deviation of every corpus model fits the default tolerance
 (`atol=1e-3`, `rtol=5e-2`) — no per-model tolerance overrides were needed.
 Steps deviating from the legacy `h_0` hints are marked ⚙ (calibrated).
@@ -148,6 +147,10 @@ Steps deviating from the legacy `h_0` hints are marked ⚙ (calibrated).
 | 2masses | [0, 6] | 0.002⚙ | collision event timing |
 | sedlo | [0, 12] | 0.001⚙ | at legacy h=0.01 Euler misses the first transition |
 | 2equations | [0, 200] | 0.0003⚙ | van der Pol μ=100 relaxation oscillation |
+| 2tanks | [0, 100] | 0.01⚙ | valve switches at TIME=60/85; horizon covers both |
+| stickSlip2 | [0, 10] | 0.001⚙ | stick-slip chattering guard; h=0.01 deviates ~0.15 |
+| redplot | [0, 10] | 0.001⚙ | no initial conditions (all default 0); h=0.01 deviates ~0.13 |
+| ozone | [0, 100] | 0.05⚙ | PDE (FDM 5×5, 120 cols); explicit stability limit h≲0.25; full 12h horizon exceeds per-run timeout |
 
 \* Ex3 legacy hint h_0=0.01; calibrated down to 0.001 for Euler-phase agreement.
 
@@ -156,7 +159,7 @@ Steps deviating from the legacy `h_0` hints are marked ⚙ (calibrated).
 ```
 e2e-tests/
 ├── build.gradle.kts             # module build (root catalog; Kotlin JVM + JUnit 5)
-├── models/*.lisma                           # converted legacy corpus (32 models)
+├── models/*.lisma                           # converted legacy corpus (36 models)
 └── src/test/kotlin/ru/nstu/isma/e2e/
     ├── CliLocator.kt            # env-var / bundle script resolution
     ├── CompilerCli.kt           # compiler CLI adapter (stdin source, --out .class)

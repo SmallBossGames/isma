@@ -77,12 +77,12 @@ class Radau5Method : BaseIntegrationMethod() {
             A.kroneckerMultiply(jacobiMatrix, gMatrix)
             for (i in gMatrix.indices) {
                 for (j in gMatrix.indices) {
-                    gMatrix[i, j] = if (i == j) 1.0 else 0.0 - step * gMatrix[i, j]
+                    gMatrix[i, j] = (if (i == j) 1.0 else 0.0) - step * gMatrix[i, j]
                 }
             }
             for (i in wMatrix.indices) {
                 for (j in wMatrix.indices) {
-                    wMatrix[i, j] = if (i == j) 1.0 else 0.0 - step * GAMMA * jacobiMatrix[i, j]
+                    wMatrix[i, j] = (if (i == j) 1.0 else 0.0) - step * GAMMA * jacobiMatrix[i, j]
                 }
             }
             wMatrix.makeLU()

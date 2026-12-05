@@ -35,21 +35,32 @@ class AnalyzedHybridSystemClassBuilder(
             packageName = packageName,
             importStatements = renderImports(),
             className = className,
-            hsmBlob = renderHsmBlob(),
+            hsmBlobDecode = renderBlobDecode(),
             hsbBody = renderHsbBody()
         )
     }
 
     /**
-     * Serializes the HSM to a base64 string. The blob is inlined into the
-     * generated class so the compiled `.class` is self-contained: the runner
-     * loads the class, reads the blob, and deserializes the HSM for equation
+     * Renders the HSM blob decode expression for the generated class. The blob
+     * is inlined so the compiled `.class` is self-contained: the runner loads
+     * the class, reads the blob, and deserializes the HSM for equation
      * metadata, initial conditions, and result column naming.
+     *
+     * javac folds adjacent string literals into a single constant, and the
+     * constant pool limits each string constant to 65535 bytes — large models
+     * (e.g. PDE grids) exceed that. Chunking through a runtime
+     * [String.join] keeps every literal under the limit.
      */
-    private fun renderHsmBlob(): String {
+    private fun renderBlobDecode(): String {
         val bytes = ByteArrayOutputStream()
         ObjectOutputStream(bytes).use { it.writeObject(hsm) }
-        return Base64.getEncoder().encodeToString(bytes.toByteArray())
+        val blob = Base64.getEncoder().encodeToString(bytes.toByteArray())
+        val chunks = blob.chunked(BLOB_CHUNK_SIZE)
+        if (chunks.size == 1) {
+            return """java.util.Base64.getDecoder().decode("$blob")"""
+        }
+        val parts = chunks.joinToString(", ") { "\"$it\"" }
+        return """java.util.Base64.getDecoder().decode(String.join("", $parts))"""
     }
 
     private fun renderImports(): String {
@@ -257,12 +268,15 @@ class AnalyzedHybridSystemClassBuilder(
                 EventFunction::class.java
         )
 
+        /** Base64 chunk size for the inlined HSM blob (javac string-constant limit is 65535). */
+        private const val BLOB_CHUNK_SIZE = 60000
+
         @JvmStatic
         private fun renderClassTemplate(
             packageName: String,
             importStatements: String,
             className: String,
-            hsmBlob: String,
+            hsmBlobDecode: String,
             hsbBody: String
         ) = """
             package $packageName;
@@ -274,7 +288,7 @@ class AnalyzedHybridSystemClassBuilder(
             
             public class $className extends HybridSystem {
                 private static final byte[] __ISMA_HSM__ =
-                    java.util.Base64.getDecoder().decode("$hsmBlob");
+                    $hsmBlobDecode;
                 
                 public static byte[] ismaHsmBytes() {
                     return __ISMA_HSM__;

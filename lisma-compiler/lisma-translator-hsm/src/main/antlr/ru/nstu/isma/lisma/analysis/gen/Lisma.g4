@@ -129,7 +129,7 @@ statement
 // 1.3 Initial condition
 // ------------------------------------------------------------------ 
     init_cond 
-            :	variable LPAREN 't0' RPAREN ASSIGN expression ';'
+            :	variable LPAREN expression RPAREN ASSIGN expression ';'
             |   'ic' init_cond_body (COMMA init_cond_body)* ';'
             ;
     init_cond_body :  variable ASSIGN expression;

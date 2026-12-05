@@ -64,8 +64,12 @@ public class PopulateExpressionVisitor extends BaseVisitor {
 
     @Override
     public Object visitInit_cond(@NotNull LismaParser.Init_condContext ctx) {
-        if (ctx.variable() != null)
-            populateInitCond(ctx.variable(), ctx.expression());
+        if (ctx.variable() != null) {
+            // init_cond alternative 1 carries two expressions: the ignored
+            // parenthesized marker (legacy `(0)` / `t0`) and the value after `=`.
+            java.util.List<LismaParser.ExpressionContext> expressions = ctx.expression();
+            populateInitCond(ctx.variable(), expressions.get(expressions.size() - 1));
+        }
         ctx.init_cond_body().forEach(cc -> populateInitCond(cc.variable(), cc.expression()));
         return null;
     }

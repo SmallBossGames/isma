@@ -75,14 +75,8 @@ class LegacyModelsE2eTest {
         val problems = mutableListOf<String>()
 
         for (method in methods) {
-            // RK2-3 runs in accuracy mode only — its fixed-step path zeroes the
-            // state (Rk23Method.runStep computes yNext only under
-            // accuracyEnabled); see ModelManifest KDoc.
-            val rk23 = method == ModelCase.RK23_METHOD
             val result = runner.run(
                 classFile, method, case.start, case.end, case.step,
-                accuracy = if (rk23) ModelCase.RK23_ACCURACY else null,
-                accuracyEnabled = rk23,
             )
             if (result.exitCode != 0 || result.timedOut) {
                 problems += "$method: exit=${result.exitCode} timedOut=${result.timedOut} stderr=${result.stderr.take(400)}"

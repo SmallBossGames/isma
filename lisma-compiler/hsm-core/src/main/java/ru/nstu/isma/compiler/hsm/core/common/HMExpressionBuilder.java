@@ -8,8 +8,10 @@ import ru.nstu.isma.compiler.hsm.core.var.HMConst;
 import ru.nstu.isma.compiler.hsm.core.var.HMDerivativeEquation;
 import ru.nstu.isma.compiler.hsm.core.var.HMVariable;
 
+import java.util.HashSet;
 import java.util.LinkedList;
 import java.util.List;
+import java.util.Set;
 
 /**
  * @author Maria Nasyrova
@@ -18,6 +20,9 @@ import java.util.List;
 public class HMExpressionBuilder {
 
     private final IndexProvider context;
+
+    /** AE right parts currently being inlined (cycle detection for AE-to-AE references). */
+    private final Set<String> inlining = new HashSet<>();
 
     public HMExpressionBuilder(IndexProvider context) {
         this.context = context;
@@ -43,13 +48,32 @@ public class HMExpressionBuilder {
             } else if (t instanceof EXPParenthesis) {
                 str.append(t.toString());
             } else if (t instanceof EXPFunctionOperand) {
-                doFunction(str, (EXPFunctionOperand) t, forOde);
+                doFunction(str, (EXPFunctionOperand) t, needDeepAlgCalc, forOde);
             } else if (t instanceof EXPOperand) {
                 HMVariable var = ((EXPOperand) t).getVariable();
                 if (var instanceof HMConst) {
                     str.append(((HMConst) var).getValue()); // todo формат double
                 } else if (var instanceof HMAlgebraicEquation && needDeepAlgCalc) {
-                    str.append(context.getAlgebraicArrayCode(var.getCode()));
+                    // Deep algebraic calc: inline the referenced AE's right part so the
+                    // generated AE lambda is self-contained. The runtime feeds AE functions
+                    // only the DE state `y` (HsmSimulationModel.calculateRhs) and there is
+                    // no algebraic-value provider in the generated scope — the former
+                    // `a.getValue(idx)` emission never compiled (e2e defect 2026-12:
+                    // 2tanks/shassi/redplot).
+                    HMAlgebraicEquation referenced = (HMAlgebraicEquation) var;
+                    if (!inlining.add(referenced.getCode())) {
+                        throw new IllegalArgumentException(
+                                "Cyclic algebraic equation reference while inlining: " + referenced.getCode());
+                    }
+                    try {
+                        if (referenced.getRightPart() == null) {
+                            throw new IllegalStateException(
+                                    "Algebraic equation has no right-hand side: " + referenced.getCode());
+                        }
+                        str.append("(").append(buildExpression(referenced.getRightPart(), true, forOde)).append(")");
+                    } finally {
+                        inlining.remove(referenced.getCode());
+                    }
                 } else if (var instanceof HMDerivativeEquation) {
                     str.append(context.getDifferentialArrayCode(var.getCode()));
                 } else if (var instanceof HMLinearVar || (var instanceof HMAlgebraicEquation && !needDeepAlgCalc)) {
@@ -81,46 +105,47 @@ public class HMExpressionBuilder {
         }
     }
 
-    private void doFunction(StringBuilder sb, EXPFunctionOperand funct, boolean forOde) {
+    private void doFunction(StringBuilder sb, EXPFunctionOperand funct, boolean needDeepAlgCalc, boolean forOde) {
         String name = funct.getName();
         String javaName = null;
         List<String> args = new LinkedList<>();
 
         switch (name) {
             case "abs":
-                javaName = doOneArgFunct(name, "Math.abs", funct, args, forOde);
+                javaName = doOneArgFunct(name, "Math.abs", funct, args, needDeepAlgCalc, forOde);
                 break;
             case "sin":
-                javaName = doOneArgFunct(name, "Math.sin", funct, args, forOde);
+                javaName = doOneArgFunct(name, "Math.sin", funct, args, needDeepAlgCalc, forOde);
                 break;
             case "cos":
-                javaName = doOneArgFunct(name, "Math.cos", funct, args, forOde);
+                javaName = doOneArgFunct(name, "Math.cos", funct, args, needDeepAlgCalc, forOde);
                 break;
             case "tg":
-                javaName = doOneArgFunct(name, "Math.tan", funct, args, forOde);
+                javaName = doOneArgFunct(name, "Math.tan", funct, args, needDeepAlgCalc, forOde);
                 break;
 
             case "exp":
-                javaName = doOneArgFunct(name, "Math.exp", funct, args, forOde);
+                javaName = doOneArgFunct(name, "Math.exp", funct, args, needDeepAlgCalc, forOde);
                 break;
 
             case "sqrt":
-                javaName = doOneArgFunct(name, "Math.sqrt", funct, args, forOde);
+                javaName = doOneArgFunct(name, "Math.sqrt", funct, args, needDeepAlgCalc, forOde);
                 break;
 
             case "pow":
-                javaName = doTwoArgFunct(name, "Math.pow", funct, args, forOde);
+                javaName = doTwoArgFunct(name, "Math.pow", funct, args, needDeepAlgCalc, forOde);
                 break;
 
             case "max":
-                javaName = doTwoArgFunct(name, "Math.max", funct, args, forOde);
+                javaName = doTwoArgFunct(name, "Math.max", funct, args, needDeepAlgCalc, forOde);
                 break;
 
             case "min":
-                javaName = doTwoArgFunct(name, "Math.min", funct, args, forOde);
+                javaName = doTwoArgFunct(name, "Math.min", funct, args, needDeepAlgCalc, forOde);
                 break;
+
             case "sign":
-                javaName = doOneArgFunct(name, "Math.signum", funct, args, forOde);
+                javaName = doOneArgFunct(name, "Math.signum", funct, args, needDeepAlgCalc, forOde);
                 break;
         }
 
@@ -132,18 +157,18 @@ public class HMExpressionBuilder {
         sb.append(") ");
     }
 
-    private String doOneArgFunct(String name, String javaName, EXPFunctionOperand funct, List<String> args, boolean forOde) {
+    private String doOneArgFunct(String name, String javaName, EXPFunctionOperand funct, List<String> args, boolean needDeepAlgCalc, boolean forOde) {
         int argSize = funct.getArgs().size();
         assertTrue(argSize == 1, name);
-        args.add(buildExpression(funct.getArgs().get(0), false, forOde));
+        args.add(buildExpression(funct.getArgs().get(0), needDeepAlgCalc, forOde));
         return javaName;
     }
 
-    private String doTwoArgFunct(String name, String javaName, EXPFunctionOperand funct, List<String> args, boolean forOde) {
+    private String doTwoArgFunct(String name, String javaName, EXPFunctionOperand funct, List<String> args, boolean needDeepAlgCalc, boolean forOde) {
         int argSize = funct.getArgs().size();
         assertTrue(argSize == 2, name);
-        args.add(buildExpression(funct.getArgs().get(0), false, forOde));
-        args.add(buildExpression(funct.getArgs().get(1), false, forOde));
+        args.add(buildExpression(funct.getArgs().get(0), needDeepAlgCalc, forOde));
+        args.add(buildExpression(funct.getArgs().get(1), needDeepAlgCalc, forOde));
         return javaName;
     }
 

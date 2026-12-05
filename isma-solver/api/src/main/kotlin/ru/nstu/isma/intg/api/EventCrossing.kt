@@ -1,5 +1,8 @@
 package ru.nstu.isma.intg.api
 
+import kotlin.math.abs
+import kotlin.math.max
+
 /**
  * Finds event-function zero crossings inside a step.
  *
@@ -13,6 +16,16 @@ object EventCrossing {
     data class Crossing(val index: Int, val time: Double, val y: DoubleArray)
 
     private const val MAX_BISECTIONS = 50
+
+    /**
+     * Crossings closer than this to the current time are degenerate: the event
+     * function is numerically zero at [t] and flips within the first ulps of
+     * the step. Truncating there yields ~zero advance and deadlocks chattering
+     * guards (stickSlip2 "Integration method made no progress", 2026-12).
+     * Scale-aware: at least a few ulps of [t] so `t + progress > t` always.
+     */
+    private fun degenerateEpsilon(t: Double): Double =
+        max(1e-12, 4.0 * abs(Math.nextUp(t) - t))
 
     fun find(
         model: SimulationModel,
@@ -43,7 +56,14 @@ object EventCrossing {
             }
             var time = t + (lo + hi) / 2.0
             if (lowBound != null && time - t < lowBound) time = t + lowBound
-            val crossing = Crossing(index, time, interpolate(y, yNext, (time - t) / h))
+            val progress = time - t
+            if (progress < degenerateEpsilon(t)) {
+                // Degenerate crossing at the current point: do not truncate
+                // (zero advance deadlocks); the transition check at the top of
+                // the next loop iteration and pending-event release handle it.
+                continue
+            }
+            val crossing = Crossing(index, time, interpolate(y, yNext, progress / h))
             if (best == null || crossing.time < best.time) best = crossing
         }
         return best

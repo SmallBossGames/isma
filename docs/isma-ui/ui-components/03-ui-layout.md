@@ -6,10 +6,10 @@ The main window is a `BorderPane` with the following layout:
 
 - **top:** A `VBox` containing the menu bar (File, Edit, Simulation menus) and the main toolbar (New, Blueprint, Open, Save, SaveAll, Cut, Copy, Paste, Verify, Store, Load buttons)
 - **center:** The editor area containing a `TabPane` with tabs for each open project (text editor or blueprint canvas)
-- **right:** The settings panel with sections for Initials, Integration, Event detection, and Result saving
-- **bottom:** A nested `BorderPane` with the error list drawer (collapsible table with Row, Position, Fragment, Message columns) above the simulation process bar (Play button and Tasks button)
+- **right:** The settings panel with sections for Cauchy Initials, Integration, and Event Detection
+- **bottom:** A `VBox` with the error list drawer (collapsible table with Row, Position, Fragment, Message columns) above the simulation process bar (Play button and Tasks button)
 
-The left drawer (`Drawer`) is commented out. The error list is a dedicated `ErrorListDrawer` in the bottom area (above the simulation process bar).
+The error list is a dedicated `ErrorListDrawer` in the bottom area (above the simulation process bar).
 
 ## Toolbar Layout
 
@@ -36,14 +36,13 @@ Icons use Material Design glyphs.
 
 ## Settings Panel Accordion
 
-The settings panel is a `PropertiesAccordion` with 4 expandable sections:
+The settings panel is a `PropertiesAccordion` with 3 expandable sections:
 
-1. **Initials:** Start (Number field), End (Number field), Step (Number field)
-2. **Integration:** Method (ComboBox), Accurate (Checkbox), Accuracy (Number field, disabled when Accurate unchecked), Stable (Checkbox), Parallel (Checkbox), Server (Text field, disabled when Parallel unchecked), Port (Number field, disabled when Parallel unchecked)
-3. **Event Detection:** In use (Checkbox), Gamma (Number field, disabled when In use unchecked), Step limit (Checkbox), Low border (Number field, disabled when Step limit unchecked)
-4. **Result Saving:** Save result (ComboBox, MEMORY/FILE)
+1. **Cauchy Initials:** Start (Number field), End (Number field), Step (Number field)
+2. **Integration:** Method (ComboBox), Accurate (Checkbox), Accuracy (Number field, disabled when Accurate unchecked), Stable (Checkbox)
+3. **Event Detection:** In use (Checkbox), Gamma (Number field, disabled when In use unchecked), Low border (Number field, disabled when In use unchecked)
 
-The settings panel extends `PropertiesAccordion` (from toolkit) with 4 sub-views wrapped in `VBox` with `styleClass = "settings-box"` and `prefWidth = 240.0`. Each sub-view contains a `ScrollPane` with a `propertiesGrid` layout (label on the left, control on the right).
+The settings panel extends `PropertiesAccordion` (from toolkit) with `prefWidth = 240.0` and 3 sub-views. Each sub-view is a `VBox` containing a `propertiesGrid` layout (label on the left, control filling the remaining width on the right).
 
 ## Tab Lifecycle
 

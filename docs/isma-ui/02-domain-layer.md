@@ -8,7 +8,7 @@ The `domain` module provides pure Kotlin (no UI dependencies) data models and in
 
 The domain module source lives in `domain/src/main/kotlin/ru/isma/next/domain/models/` and contains: `IEquationIndexProvider.kt`, `MetricData.kt`, `SimulationMetadata.kt`, `SimulationPoint.kt`, `SimulationProgress.kt`, `SimulationResult.kt`, and `SimulationResultReader.kt`.
 
-Note: `CodeRegion` is defined in the app module (`LismaTextModel.kt`) and `SaveTarget` is defined in the app module (`SaveTarget.kt`). Both are referenced by domain models but not part of this module.
+Note: `CodeRegion` is defined in the app module (`LismaTextModel.kt`). It is referenced by domain models but not part of this module.
 
 ## Module Configuration
 
@@ -72,4 +72,3 @@ The domain module has no DI registrations of its own — all domain models are c
 | `external-services` | `BinaryFilePointProvider` (implements `SimulationResultReader`) |
 | `app` | `CompletedSimulationModel` — wraps `SimulationResultReader` + `IEquationIndexProvider` for UI |
 | `app` | `CodeRegion` — line number tracking for LISMA conversion error mapping (`LismaTextModel.kt`) |
-| `app` | `SaveTarget` — enum (`MEMORY` / `FILE`) for result storage destination (`SaveTarget.kt`) |

@@ -93,12 +93,9 @@ Manages simulation parameter view models and provides store/load persistence as 
 | Property | Type | Default |
 | --- | --- | --- |
 | `cauchyInitials` | `CauchyInitialsViewModel` | start=0.0, end=10.0, step=0.1 |
-| `integrationMethod` | `IntegrationMethodParametersViewModel` | accuracy=0.1, server="localhost", port=7890, selectedMethod=first from list |
+| `integrationMethod` | `IntegrationMethodParametersViewModel` | accuracy=0.1, selectedMethod=first from list |
 | `eventDetection` | `EventDetectionParametersViewModel` | gamma=0.8, lowBorder=0.001 |
-| `resultSaving` | `ResultSavingParametersViewModel` | target=MEMORY |
-| `resultProcessing` | `ResultProcessingParametersViewModel` | tolerance=20.0, selectedSimplifyMethod="Radial-Distance" |
-| `integrationMethods` | `ObservableList<String>` | From server |
-| `simplifyMethods` | `ObservableList<String>` | "Radial-Distance", "Douglas-Peucker" |
+| `integrationMethods` | `ObservableList<String>` | from runner CLI (`--list-methods`) |
 
 **Methods:**
 - `store()` — opens FileChooser, serializes snapshot to JSON
@@ -200,7 +197,6 @@ graph LR
             Cauchy[CauchyInitialsViewModel<br/>snapshot()]
             Integration[IntegrationMethodParametersViewModel<br/>snapshot()]
             Event[EventDetectionParametersViewModel<br/>snapshot()]
-            ResultSaving[ResultSavingParametersViewModel<br/>snapshot()]
         end
         ParamsSvc[SimulationParametersService<br/>snapshot() + toRunSimulationParams()]
         RunParams[RunSimulationParams]
@@ -209,7 +205,6 @@ graph LR
         Cauchy --> ParamsSvc
         Integration --> ParamsSvc
         Event --> ParamsSvc
-        ResultSaving --> ParamsSvc
         ParamsSvc --> RunParams
         RunParams --> Server
     end
@@ -220,19 +215,17 @@ graph LR
         Cauchy2[CauchyInitialsViewModel<br/>commit(model)]
         Integration2[IntegrationMethodParametersViewModel<br/>commit(model)]
         Event2[EventDetectionParametersViewModel<br/>commit(model)]
-        ResultSaving2[ResultSavingParametersViewModel<br/>commit(model)]
 
         ParamsModel --> ParamsSvc2
         ParamsSvc2 --> Cauchy2
         ParamsSvc2 --> Integration2
         ParamsSvc2 --> Event2
-        ParamsSvc2 --> ResultSaving2
     end
 ```
 
 The snapshot/commit pattern has two flows:
 
-- **Snapshot flow (ViewModel → Model → CLI):** `snapshot()` on each ViewModel (CauchyInitialsViewModel, IntegrationMethodParametersViewModel, EventDetectionParametersViewModel, ResultSavingParametersViewModel) captures `Simple*Property` values into data class → `SimulationParametersService.snapshot()` assembles `SimulationParametersModel` → `toRunSimulationParams()` converts to `RunSimulationParams` → passed to the runner CLI via `SimulationServerFacade.runSimulation()`
+- **Snapshot flow (ViewModel → Model → CLI):** `snapshot()` on each ViewModel (CauchyInitialsViewModel, IntegrationMethodParametersViewModel, EventDetectionParametersViewModel) captures `Simple*Property` values into data class → `SimulationParametersService.snapshot()` assembles `SimulationParametersModel` → `toRunSimulationParams()` converts to `RunSimulationParams` → passed to the runner CLI via `SimulationServerFacade.runSimulation()`
 - **Commit flow (Model → ViewModel):** `commit(model)` on each ViewModel applies values from `SimulationParametersModel` to `Simple*Property` instances
 
 ## Error Propagation Flow

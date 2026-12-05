@@ -7,8 +7,8 @@ The view hierarchy is:
 - `MainView` (BorderPane) has four regions:
   - **top:** `VBox` containing `IsmaMenuBar` + `IsmaToolBar`
   - **center:** `IsmaEditorTabPane` (TabPane → one Tab per IProjectModel)
-  - **right:** `SettingsPanelView` which extends `PropertiesAccordion` containing `CauchyInitialsView`, `MethodSettingsView`, `EventDetectionView`, `ResultSavingView`
-  - **bottom:** nested `BorderPane` with `ErrorListDrawer` (top) + `SimulationProcessBar` (bottom)
+  - **right:** `SettingsPanelView` which extends `PropertiesAccordion` containing `CauchyInitialsView`, `MethodSettingsView`, `EventDetectionView`
+  - **bottom:** `VBox` with `ErrorListDrawer` + `SimulationProcessBar`
 - `SimulationProcessBar` contains `TasksPopOver` (factory)
 
 ## MainView
@@ -19,7 +19,7 @@ The view hierarchy is:
 - **top:** `VBox` containing `IsmaMenuBar` + `IsmaToolBar`
 - **center:** `IsmaEditorTabPane`
 - **right:** `SettingsPanelView`
-- **bottom:** nested `BorderPane` with `ErrorListDrawer` (top) + `SimulationProcessBar` (bottom)
+- **bottom:** `VBox` with `ErrorListDrawer` + `SimulationProcessBar`
 
 Constructor takes 6 dependencies: `SimulationProcessBar`, `ErrorListDrawer`, `IsmaMenuBar`, `IsmaToolBar`, `IsmaEditorTabPane`, `SettingsPanelView`.
 
@@ -49,16 +49,15 @@ Observes `ProjectService.projects` via coroutine flow. In `init` block: launches
 
 **File:** [`SettingsPanelView.kt`](../../app/src/main/kotlin/.../views/settings/SettingsPanelView.kt)
 
-Extends `PropertiesAccordion` (from toolkit) with 4 sub-views wrapped in `VBox` with `styleClass = "settings-box"` and `prefWidth = 240.0`:
+Extends `PropertiesAccordion` (from toolkit) with `prefWidth = 240.0` and 3 sub-views:
 
 | View | ViewModel | Purpose |
 | --- | --- | --- |
 | `CauchyInitialsView` | `CauchyInitialsViewModel` | Start time, end time, initial step |
-| `MethodSettingsView` | `IntegrationMethodParametersViewModel` | Method, accuracy, stability, parallel, server/port |
-| `EventDetectionView` | `EventDetectionParametersViewModel` | Event detection, gamma, step limit, low border |
-| `ResultSavingView` | `ResultSavingParametersViewModel` | Save target (MEMORY/FILE only — Simplify/Tolerance not yet in UI) |
+| `MethodSettingsView` | `IntegrationMethodParametersViewModel` | Method, accuracy, stability |
+| `EventDetectionView` | `EventDetectionParametersViewModel` | Event detection, gamma, low border |
 
-`MethodSettingsView` includes `Accurate` checkbox (with `Accuracy` field disabled unless enabled), `Stable` checkbox, `Parallel` checkbox (with `Server` and `Port` fields disabled unless enabled).
+`MethodSettingsView` includes an `Accurate` checkbox (with the `Accuracy` field disabled unless enabled) and a `Stable` checkbox.
 
 ## ViewModel → View Bindings
 
@@ -76,46 +75,30 @@ Defaults: `startTime=0.0`, `endTime=10.0`, `step=0.1`.
 
 **File:** [`IntegrationMethodParametersViewModel.kt`](../../app/src/main/kotlin/.../viewmodels/IntegrationMethodParametersViewModel.kt)
 
-Uses `SimpleStringProperty` for `selectedMethod` and `server`, `SimpleDoubleProperty` for `accuracy`, `SimpleIntegerProperty` for `port`, `SimpleBooleanProperty` for `isAccuracyInUse`, `isStableAllowedInUse`, `isStableInUse`, `isParallelInUse`. Methods: `commit(model: IntegrationMethodParametersModel)`, `snapshot() → IntegrationMethodParametersModel`.
+Uses `SimpleStringProperty` for `selectedMethod`, `SimpleDoubleProperty` for `accuracy`, and `SimpleBooleanProperty` for `isAccuracyInUse` and `isStableInUse`. Methods: `commit(model: IntegrationMethodParametersModel)`, `snapshot() → IntegrationMethodParametersModel`.
 
-Defaults: `accuracy=0.1`, `server="localhost"`, `port=7890`. `selectedMethod` set to first item from `integrationMethods` list.
+Defaults: `accuracy=0.1`. `selectedMethod` set to first item from `integrationMethods` list.
 
 ### EventDetectionParametersViewModel
 
 **File:** [`EventDetectionParametersViewModel.kt`](../../app/src/main/kotlin/.../viewmodels/EventDetectionParametersViewModel.kt)
 
-Uses `SimpleBooleanProperty` for `isEventDetectionInUse` and `isStepLimitInUse`, `SimpleDoubleProperty` for `gamma` and `lowBorder`. Methods: `commit(model: EventDetectionParametersModel)`, `snapshot() → EventDetectionParametersModel`.
+Uses `SimpleBooleanProperty` for `isEventDetectionInUse`, `SimpleDoubleProperty` for `gamma` and `lowBorder`. Methods: `commit(model: EventDetectionParametersModel)`, `snapshot() → EventDetectionParametersModel`.
 
 Defaults: `gamma=0.8`, `lowBorder=0.001`.
-
-### ResultSavingParametersViewModel
-
-**File:** [`ResultSavingParametersViewModel.kt`](../../app/src/main/kotlin/.../viewmodels/ResultSavingParametersViewModel.kt)
-
-Uses `SimpleObjectProperty<SaveTarget>` initialized to `SaveTarget.MEMORY` with Kotlin property delegation. Methods: `commit(model: ResultSavingParametersModel)`, `snapshot() → ResultSavingParametersModel(savingTarget)`.
-
-### ResultProcessingParametersViewModel
-
-**File:** [`ResultProcessingParametersViewModel.kt`](../../app/src/main/kotlin/.../viewmodels/ResultProcessingParametersViewModel.kt)
-
-Uses `SimpleBooleanProperty` for `isSimplifyInUse`, `SimpleStringProperty` for `selectedSimplifyMethod`, `SimpleDoubleProperty` for `tolerance`.
-
-Defaults: `tolerance=20.0`, `selectedSimplifyMethod` set to first item from `simplifyMethods` list ("Radial-Distance").
 
 ## View → ViewModel Binding Table
 
 | View | ViewModel | Bound Properties |
 | --- | --- | --- |
 | `CauchyInitialsView` | `CauchyInitialsViewModel` | `startTime`, `endTime`, `step` |
-| `MethodSettingsView` | `IntegrationMethodParametersViewModel` | `selectedMethod`, `accuracy`, `isAccuracyInUse`, `isStableInUse`, `isParallelInUse`, `server`, `port` |
-| `EventDetectionView` | `EventDetectionParametersViewModel` | `isEventDetectionInUse`, `isStepLimitInUse`, `gamma`, `lowBorder` |
-| `ResultSavingView` | `ResultSavingParametersViewModel` | `savingTarget` |
+| `MethodSettingsView` | `IntegrationMethodParametersViewModel` | `selectedMethod`, `accuracy`, `isAccuracyInUse`, `isStableInUse` |
+| `EventDetectionView` | `EventDetectionParametersViewModel` | `isEventDetectionInUse`, `gamma`, `lowBorder` |
 
 **Conditional bindings:**
 - `accuracy` field disabled when `isAccuracyInUse` unchecked: `disableProperty().bind(isAccuracyInUseProperty.not())`
-- `server` / `port` fields disabled when `isParallelInUse` unchecked: `disableProperty().bind(isParallelInUseProperty.not())`
-- `gamma` field disabled when `isEventDetectionInUse` unchecked
-- `lowBorder` field disabled when `isStepLimitInUse` unchecked
+- `gamma` field disabled when `isEventDetectionInUse` unchecked: `disableProperty().bind(isEventDetectionInUseProperty.not())`
+- `lowBorder` field disabled when `isEventDetectionInUse` unchecked: `disableProperty().bind(isEventDetectionInUseProperty.not())`
 
 ## Error List Table
 

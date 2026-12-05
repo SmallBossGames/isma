@@ -14,7 +14,7 @@ graph TD
         Top[VBox: MenuBar + ToolBar]
         Center[TabPane: Editor Area]
         Right[PropertiesAccordion: Settings Panel]
-        subgraph Bottom Nested BorderPane
+        subgraph Bottom VBox
             Error[ErrorListDrawer]
             ProcessBar[SimulationProcessBar: Play + Tasks]
         end
@@ -30,8 +30,8 @@ The main window is a `BorderPane` with the following layout:
 
 - **top:** A `VBox` containing the menu bar (File, Edit, Simulation menus) and the main toolbar (New, Blueprint, Open, Save, SaveAll, Cut, Copy, Paste, Verify, Store, Load buttons)
 - **center:** The editor area containing a `TabPane` with tabs for each open project (text editor or blueprint canvas)
-- **right:** The settings panel with sections for Initials, Integration, Event detection, and Result processing
-- **bottom:** A nested `BorderPane` with the error list drawer (collapsible table with Row, Position, Fragment, Message columns) above the simulation process bar (Play button and Tasks button)
+- **right:** The settings panel with sections for Cauchy Initials, Integration, and Event Detection
+- **bottom:** A `VBox` with the error list drawer (collapsible table with Row, Position, Fragment, Message columns) above the simulation process bar (Play button and Tasks button)
 
 **Window properties:**
 - **Minimum size:** 500×600
@@ -160,13 +160,13 @@ A drag-and-drop visual canvas for building finite-state machines. The blueprint 
 
 **Visibility:** Always visible as part of the main window layout. The panel is a `PropertiesAccordion` (from toolkit) with all sections expanded and visible simultaneously.
 
-**Implementation:** `SettingsPanelView.kt` extends `PropertiesAccordion` and adds four sub-views, each wrapped in a `VBox` with `prefWidth = 240.0` and `styleClass = "settings-box"`. Each sub-view contains a `ScrollPane` with a `propertiesGrid` layout (label on the left, control on the right) provided by `ru.isma.javafx.extensions.controls.propertiesGrid`.
+**Implementation:** `SettingsPanelView.kt` extends `PropertiesAccordion` and adds three sub-views (`CauchyInitialsView`, `MethodSettingsView`, `EventDetectionView`), each a `VBox` with consistent padding containing a `propertiesGrid` layout (label on the left, control filling the remaining width on the right) provided by `ru.isma.javafx.extensions.controls.propertiesGrid`. The panel itself has `prefWidth = 240.0`.
 
-**Data flow:** The panel reads from and writes to the singleton `SimulationParametersService`, which holds five JavaFX property-based view model instances (no TornadoFX dependency). When the user clicks "Run" (▶ Play or `Ctrl+F5`), the service's `snapshot()` method captures the current view model state into a serializable `SimulationParametersModel`, which is then converted to `RunSimulationParams` and passed to the runner CLI via `SimulationServerFacade.runSimulation()`. The panel values are **not** live-bound to the simulation — they are only read at the moment of execution.
+**Data flow:** The panel reads from and writes to the singleton `SimulationParametersService`, which holds three JavaFX property-based view model instances (no TornadoFX dependency). When the user clicks "Run" (▶ Play or `Ctrl+F5`), the service's `snapshot()` method captures the current view model state into a serializable `SimulationParametersModel`, which is then converted to `RunSimulationParams` and passed to the runner CLI via `SimulationServerFacade.runSimulation()`. The panel values are **not** live-bound to the simulation — they are only read at the moment of execution.
 
 ---
 
-### 1. Initials (Cauchy Initials)
+### 1. Cauchy Initials
 
 **Purpose:** Defines the time domain for the numerical integration. These parameters specify the interval over which the differential equations are solved.
 
@@ -204,17 +204,13 @@ A drag-and-drop visual canvas for building finite-state machines. The blueprint 
 | **Accurate** | Checkbox | Boolean | false | — | `isAccuracyInUseProperty` |
 | **Accuracy** | Number field | Double | 0.1 | "Accurate" unchecked | `accuracyProperty` |
 | **Stable** | Checkbox | Boolean | false | — | `isStableInUseProperty` |
-| **Parallel** | Checkbox | Boolean | false | — | `isParallelInUseProperty` |
-| **Server** | Text field | String | "localhost" | "Parallel" unchecked | `serverProperty` |
-| **Port** | Number field | Integer | 7890 | "Parallel" unchecked | `portProperty` |
 
 **Method list population:** The ComboBox items come from `SimulationParametersService.integrationMethods`, which is an `ObservableList<String>` populated from the server's available integration methods at startup (e.g., Euler, RK2, RK3, RK31, RK Fehlberg, RK Merson). The list is set once during Koin DI initialization: `single { SimulationParametersService(get<SimulationServerFacade>().getSimulationMethods()) }`.
 
 **Conditional behavior:**
 - **Accuracy field:** Disabled via `disableProperty().bind(isAccuracyInUseProperty.not())` — the user cannot edit the accuracy value while adaptive accuracy is turned off. The value is still sent to the server but ignored.
-- **Server / Port fields:** Disabled via `disableProperty().bind(isParallelInUseProperty.not())` — these are only relevant for parallel execution.
 
-**When values are consumed:** At simulation start, via `snapshot()` → `IntegrationMethodParametersModel` → `RunSimulationParams`. All fields are transmitted to the server.
+**When values are consumed:** At simulation start, via `snapshot()` → `IntegrationMethodParametersModel` → `RunSimulationParams`. All fields are transmitted to the runner CLI.
 
 **Parameter details:**
 - **Method:** The numerical integration algorithm. Different methods offer different trade-offs between speed and accuracy:
@@ -226,13 +222,10 @@ A drag-and-drop visual canvas for building finite-state machines. The blueprint 
 - **Accurate (isAccuracyInUse):** Enables adaptive step-size control. When checked, the integration method adjusts its step size dynamically to keep the error below the Accuracy threshold. Only meaningful for adaptive methods (RK Fehlberg, RK Merson).
 - **Accuracy:** The tolerance for adaptive integration. Smaller values (e.g., 0.001) produce more accurate but slower results. Larger values (e.g., 0.1) are faster but less precise.
 - **Stable (isStableInUse):** Enables stability control during integration. This adds checks to prevent numerical instability (e.g., oscillations or divergence) that can occur with certain methods or step sizes.
-- **Parallel (isParallelInUse):** When checked, the simulation runs on a remote server cluster instead of the local server. This is relevant for large-scale simulations that benefit from distributed computing.
-- **Server / Port:** Network address for the parallel execution target. Used only when Parallel is enabled.
 
 **Typical use cases:**
 - **Quick prototype:** Euler method, Accurate unchecked — for fast iteration during model development
 - **Production accuracy:** RK Fehlberg, Accurate checked, Accuracy=0.001, Stable checked — for high-precision results
-- **Distributed computation:** Parallel checked, Server="compute-node-1", Port=7890 — for running on a cluster
 
 ---
 
@@ -246,66 +239,23 @@ A drag-and-drop visual canvas for building finite-state machines. The blueprint 
 |-------|---------|------|---------|---------------|----------|
 | **In use** | Checkbox | Boolean | false | — | `isEventDetectionInUseProperty` |
 | **Gamma** | Number field | Double | 0.8 | "In use" unchecked | `gammaProperty` |
-| **Step limit** | Checkbox | Boolean | false | — | `isStepLimitInUseProperty` |
-| **Low border** | Number field | Double | 0.001 | "Step limit" unchecked | `lowBorderProperty` |
+| **Low border** | Number field | Double | 0.001 | "In use" unchecked | `lowBorderProperty` |
 
 **Conditional behavior:**
 - **Gamma field:** Disabled when "In use" is unchecked. The gamma value is sent to the server only when event detection is enabled.
-- **Low border field:** Disabled when "Step limit" is unchecked. The lower bound is only applied when step limiting is active.
+- **Low border field:** Disabled when "In use" is unchecked. The lower bound is only applied when event detection is active.
 
 **When values are consumed:** At simulation start. In `RunSimulationParams`, gamma is sent as `eventDetectionGamma = if (isEventDetectionInUse) gamma else null`, and lowBorder as `eventDetectionLowBorder = if (isEventDetectionInUse) lowBorder else null`. The server uses `null` values to skip event detection entirely.
 
 **Parameter details:**
 - **In use (isEventDetectionInUse):** Enables zero-crossing event detection. Without this, the integrator only records values at discrete time steps and may miss the exact moment a variable crosses zero. With this enabled, the integrator searches for the precise crossing time between steps.
 - **Gamma (γ):** Event detection sensitivity. A value between 0 and 1 that controls how close a variable must be to zero for an event to be detected. Lower values (e.g., 0.1) require the variable to be closer to zero, reducing false positives but potentially missing near-zero crossings. Higher values (e.g., 0.9) are more sensitive but may trigger on noise.
-- **Step limit (isStepLimitInUse):** When enabled, constrains the integrator's step size during event detection searches. This prevents the integrator from taking excessively small steps when searching for a zero-crossing, which can happen in stiff systems.
 - **Low border:** The minimum step size allowed during event detection. Prevents the integrator from reducing step size below this threshold, which could cause infinite loops in cases where the zero-crossing cannot be precisely located.
 
 **Typical use cases:**
 - **No events needed:** In use unchecked — for pure ODE systems with no discrete transitions
-- **Hybrid system simulation:** In use checked, Gamma=0.8, Step limit checked, Low border=0.001 — for systems with state transitions triggered by continuous variable thresholds (e.g., a valve opening when pressure exceeds a limit)
-- **High-precision events:** In use checked, Gamma=0.3, Step limit checked, Low border=0.0001 — for systems where event timing accuracy is critical
-
----
-
-### 4. Result Saving
-
-**Purpose:** Determines where and how simulation results are stored after completion.
-
-**View:** `ResultProcessingView` (note: this view is named "Result processing" but currently only contains the "Save result" control) → **ViewModel:** `ResultSavingParametersViewModel`
-
-| Label | Control | Type | Default | Bound to |
-|-------|---------|------|---------|----------|
-| **Save result** | ComboBox | Enum: `MEMORY` / `FILE` | `MEMORY` | `savingTargetProperty` |
-
-**When values are consumed:** At simulation completion. The `SaveTarget` enum is captured via `snapshot()` → `ResultSavingParametersModel` and stored in `CompletedSimulationModel`. The server respects this setting when deciding whether to write a binary cache file.
-
-**Parameter details:**
-- **MEMORY:** Results are kept in memory only. Available for immediate chart display in the Tasks PopOver, but not persisted to disk. Suitable for quick exploratory runs where results will not be reused.
-- **FILE:** Results are written to a binary cache file on disk (`.bin` format). The file is available for:
-  - Chart display via the Grin chart viewer
-  - CSV export via the Tasks PopOver
-  - Later sessions (results persist across application restarts)
-
-**Typical use cases:**
-- **Exploratory modeling:** MEMORY — for rapid iterations where results are viewed once and discarded
-- **Production runs:** FILE — for results that need to be shared, exported, or revisited later
-
----
-
-### 5. Result Processing
-
-**Purpose:** Configures how simulation results are saved after completion. The "Simplify" and "Tolerance" controls are defined in the view model but not yet exposed in the UI.
-
-**View:** `ResultProcessingView` → **ViewModel:** `ResultProcessingParametersViewModel`
-
-| Label | Control | Type | Default | Bound to |
-|-------|---------|------|---------|----------|
-| **Save result** | ComboBox | Enum: `MEMORY` / `FILE` | `MEMORY` | `savingTargetProperty` |
-
-**Note:** The `ResultProcessingParametersViewModel` also has `isSimplifyInUse`, `selectedSimplifyMethod`, and `tolerance` properties, but these are not yet rendered in `ResultProcessingView`. The view only shows the "Save result" ComboBox.
-
-**When values are consumed:** At simulation completion. The `SaveTarget` enum is captured via `snapshot()` → `ResultSavingParametersModel` and stored in `CompletedSimulationModel`. The server respects this setting when deciding whether to write a binary cache file.
+- **Hybrid system simulation:** In use checked, Gamma=0.8, Low border=0.001 — for systems with state transitions triggered by continuous variable thresholds (e.g., a valve opening when pressure exceeds a limit)
+- **High-precision events:** In use checked, Gamma=0.3, Low border=0.0001 — for systems where event timing accuracy is critical
 
 ---
 
@@ -320,8 +270,6 @@ graph LR
         Cauchy[CauchyInitialsViewModel]
         Integration[IntegrationMethodParametersViewModel]
         Event[EventDetectionParametersViewModel]
-        ResultSaving[ResultSavingParametersViewModel]
-        ResultProc[ResultProcessingParametersViewModel]
     end
     subgraph Service
         ParamsSvc[SimulationParametersService]
@@ -335,25 +283,22 @@ graph LR
     Settings --> Cauchy
     Settings --> Integration
     Settings --> Event
-    Settings --> ResultSaving
-    Settings --> ResultProc
 
     Cauchy -->|snapshot()| ParamsSvc
     Integration -->|snapshot()| ParamsSvc
     Event -->|snapshot()| ParamsSvc
-    ResultSaving -->|snapshot()| ParamsSvc
 
     ParamsSvc -->|toRunSimulationParams()| RunParams
     RunParams --> Server
 ```
 
-The data flow is: User edits settings → ViewModel properties (JavaFX Simple*Property) → `SimulationParametersService` holds all 5 ViewModels as singletons → On "Run" click, `snapshot()` captures all ViewModels into `SimulationParametersModel` → `toRunSimulationParams()` converts to `RunSimulationParams` → `SimulationServerFacade.runSimulation(params)` launches the runner CLI.
+The data flow is: User edits settings → ViewModel properties (JavaFX Simple*Property) → `SimulationParametersService` holds all 3 ViewModels as singletons → On "Run" click, `snapshot()` captures all ViewModels into `SimulationParametersModel` → `toRunSimulationParams()` converts to `RunSimulationParams` → `SimulationServerFacade.runSimulation(params)` launches the runner CLI.
 
 **Parameters passed to the runner:** Cauchy initials (start, end, step), integration method (name, accuracy, flags), event detection (gamma, low border — only when enabled).
 
-**Parameters NOT passed to the runner:** `isStableAllowedInUse` (metadata only), `isParallelInUse` / `server` / `port` (client-side connection config), `savingTarget` (client-side storage preference), result processing settings (client-side rendering only).
+**Parameters NOT passed to the runner:** none — every panel setting maps directly to a runner CLI option.
 
-**Parameters NOT persisted in Store/Load:** Result processing settings (`isSimplifyInUse`, `selectedSimplifyMethod`, `tolerance`). All other settings sections are included in the JSON serialization.
+**Parameters NOT persisted in Store/Load:** none — the entire `SimulationParametersModel` is serialized to JSON.
 
 ---
 
@@ -711,7 +656,7 @@ See `LismaPdeService.kt` for the implementation.
 | **Real-time progress** | Runner stdout stream | Runner streams the TIME column during simulation |
 | **Simulation cancellation** | Process termination | Stops a running simulation mid-execution (SIGTERM → hard kill) |
 | **Error list** | Bottom drawer | Tabular display of compilation/validation errors |
-| **Simulation parameters** | Right sidebar | Configurable: time range, integration method, event detection, result storage |
+| **Simulation parameters** | Right sidebar | Configurable: time range, integration method, event detection |
 | **Parameter presets** | Store/Load settings | Save and load parameter sets as JSON files |
 | **Chart visualization** | Grin process | External chart viewer launched with simulation data |
 | **Variable axis selection** | Select Variables dialog | Interactive picker for X and Y axes |
@@ -720,8 +665,6 @@ See `LismaPdeService.kt` for the implementation.
 | **State content editing** | Blueprint editor | Double-click states/loops to open inline text editors |
 | **Transition editing** | Blueprint editor | Edit predicate and alias via floating PopOver |
 | **Window state persistence** | Preferences | Save/restore window geometry and last opened files |
-| **Parallel execution** | Integration settings | Option to run simulation on a remote server cluster |
-| **Result simplification** | Result processing | Line-simplification (Radial-Distance, Douglas-Peucker) for smoother charts |
 | **Parameter presets** | Store/Load | Save and load simulation parameters as JSON files |
 | **Clipboard propagation** | Text editor | Cut/copy/paste events propagated via coroutine SharedFlow |
 

@@ -44,7 +44,6 @@ ISMA-UI is the desktop client for the ISMA mathematical modeling environment. It
 | `app/src/main/kotlin/.../services/editors/LspSyntaxHighlighter.kt` | LSP-backed syntax highlighting service |
 | `app/src/main/kotlin/.../services/editors/TextEditorFactory.kt` | Text editor factory |
 | `app/src/main/kotlin/.../services/preferences/PreferencesProvider.kt` | Window and file preferences persistence |
-| `app/src/main/kotlin/.../views/layout/Drawer.kt` | Collapsible drawer panel |
 | `app/src/main/kotlin/.../views/dialogs/ItemsPickerDialog.kt` | Variable/axis selection dialog |
 | `external-services/src/main/kotlin/.../SimulationServerFacade.kt` | High-level facade for compile/validate/run/monitor/cancel |
 | `external-services/src/main/kotlin/.../cli/CliProcess.kt` | CLI process wrapper (streams, exit code, graceful termination) |

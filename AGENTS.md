@@ -87,7 +87,7 @@ The UI launches the two standalone CLIs as separate processes, and the `lisma-co
 - **Compiler CLI launch** — `ISMA_COMPILER_CLI` env var (bundle) or `isma.compiler.cli` sysprop (IDE/Gradle); path to the launch script
 - **Runner CLI launch** — `ISMA_RUNNER_CLI` env var (bundle) or `isma.runner.cli` sysprop (IDE/Gradle); path to the launch script
 - **LSP launch** — `ISMA_LSP_SCRIPT` env var (bundle) or `isma.lsp.script` sysprop (IDE/Gradle)
-- **Bundle** — `.ci-cd/build-bundle.sh` creates `build/bundle/` with all apps (UI, Grin, LSP, plus standalone `lisma-compiler-cli-app` and `simulation-runner-cli-app` distributions) + `run-ui.sh` launcher that wires all script paths via env vars
+- **Bundle** — `.ci-cd/build-bundle.sh` (Linux/macOS) or `.ci-cd/build-bundle.ps1` (Windows) creates `build/bundle/` with all apps (UI, Grin, LSP, plus standalone `lisma-compiler-cli-app` and `simulation-runner-cli-app` distributions) + a launcher (`run-ui.sh`, `run-ui.command` for double-click on macOS, `run-ui.bat` on Windows) that wires all script paths via env vars. Bundles are per-OS: JavaFX native libraries are host-platform-specific, so build each bundle on its target OS
 
 ---
 

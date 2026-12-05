@@ -1,4 +1,5 @@
 #!/bin/bash
+# Builds the application bundle for Linux and macOS; see build-bundle.ps1 for Windows.
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -43,6 +44,12 @@ exec env \
   "$SCRIPT_DIR/isma-ui-app/bin/app"
 SCRIPT
 chmod +x "$BUNDLE_DIR/run-ui.sh"
+
+if [ "$(uname -s)" = "Darwin" ]; then
+    # Double-clickable launcher for macOS Finder
+    cp "$BUNDLE_DIR/run-ui.sh" "$BUNDLE_DIR/run-ui.command"
+    chmod +x "$BUNDLE_DIR/run-ui.command"
+fi
 
 echo "Bundles created in $BUNDLE_DIR"
 ls -la "$BUNDLE_DIR"

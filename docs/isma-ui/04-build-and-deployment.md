@@ -90,7 +90,8 @@ The `app` module uses `opens` (not `exports`) for packages that need reflection 
 - `./gradlew :isma-ui:blueprint-editor:build` — Build blueprint-editor module
 - `./gradlew :isma-ui:toolkit:build` — Build toolkit module
 - `./gradlew build` — Build entire project (includes isma-ui)
-- `./.ci-cd/build-bundle.sh` — Build bundle (UI + CLIs + `isma-lsp`)
+- `./.ci-cd/build-bundle.sh` — Build bundle on Linux/macOS (UI + CLIs + `isma-lsp`)
+- `powershell -ExecutionPolicy Bypass -File .ci-cd\build-bundle.ps1` — Build bundle on Windows
 
 ## Dependency Resolution
 
@@ -100,7 +101,7 @@ All dependency versions are centralized in `gradle/libs.versions.toml` with alia
 
 ### Via Gradle
 
-The `JavaExec` task in `app/build.gradle.kts` auto-configures system properties `isma.compiler.cli`, `isma.runner.cli`, `isma.grin.script`, and `isma.lsp.script` pointing to the bundle paths. Run with: `./gradlew :isma-ui:app:run`. See `app/build.gradle.kts` for the full configuration.
+The `JavaExec` task in `app/build.gradle.kts` auto-configures system properties `isma.compiler.cli`, `isma.runner.cli`, `isma.grin.script`, and `isma.lsp.script` pointing to the bundle at the repository root (`<repo>/build/bundle`, `.bat` launchers on Windows). Run with: `./gradlew :isma-ui:app:run` (build the bundle first). See `app/build.gradle.kts` for the full configuration.
 
 ### Via IDE
 
@@ -113,7 +114,7 @@ Set VM options in run configuration:
 
 ### Via Bundle
 
-After `./.ci-cd/build-bundle.sh`, the bundle at `build/bundle/` contains `isma-ui-app`, `grin-app`, `isma-lsp-app`, plus the standalone `lisma-compiler-cli-app` and `simulation-runner-cli-app` distributions, with a `run-ui.sh` launcher script that resolves all script paths via environment variables.
+After `.ci-cd/build-bundle.sh` (Linux/macOS) or `.ci-cd/build-bundle.ps1` (Windows), the bundle at `build/bundle/` contains `isma-ui-app`, `grin-app`, `isma-lsp-app`, plus the standalone `lisma-compiler-cli-app` and `simulation-runner-cli-app` distributions, with a launcher that resolves all script paths via environment variables: `run-ui.sh` (plus `run-ui.command` for double-click launch on macOS) or `run-ui.bat` on Windows. Bundles are per-OS — JavaFX native libraries are host-platform-specific, so build each bundle on its target OS.
 
 ## Tool Script Resolution Priority
 

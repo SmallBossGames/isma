@@ -82,7 +82,7 @@ Requires the standalone CLI tools and viewer scripts to be resolvable:
 - `-Disma.grin.script=<path>` — Grin chart viewer launch script
 - `-Disma.lsp.script=<path>` — `isma-lsp` launch script
 
-Each can also be set via the corresponding environment variable (`ISMA_COMPILER_CLI`, `ISMA_RUNNER_CLI`, `ISMA_GRIN_SCRIPT`, `ISMA_LSP_SCRIPT`). When running via Gradle (`JavaExec`), these are auto-configured to `$rootDir/build/bundle/`.
+Each can also be set via the corresponding environment variable (`ISMA_COMPILER_CLI`, `ISMA_RUNNER_CLI`, `ISMA_GRIN_SCRIPT`, `ISMA_LSP_SCRIPT`). When running via Gradle (`JavaExec`), these are auto-configured to the bundle at the repository root (`<repo>/build/bundle`, `.bat` launchers on Windows).
 
 ## Module Index
 

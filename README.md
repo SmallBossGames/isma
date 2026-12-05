@@ -81,13 +81,24 @@ cd isma
 
 ### Дистрибутивный бандл
 
+Бандл собирается на целевой ОС: нативные библиотеки JavaFX платформозависимы,
+поэтому бандл для Windows нужно собирать на Windows, для macOS — на macOS.
+
 ```bash
+# Linux / macOS
 ./.ci-cd/build-bundle.sh   # → build/bundle/
 ./build/bundle/run-ui.sh   # запуск UI со всеми инструментами
+# на macOS также создаётся run-ui.command — запуск двойным щелчком в Finder
+```
+
+```powershell
+# Windows (PowerShell 5.1+)
+powershell -ExecutionPolicy Bypass -File .ci-cd\build-bundle.ps1
+build\bundle\run-ui.bat    # запуск UI со всеми инструментами
 ```
 
 Бандл содержит UI, Grin, LSP и самодостаточные дистрибутивы CLI компилятора и
-симулятора; `run-ui.sh` связывает все пути через переменные окружения.
+симулятора; скрипт запуска связывает все пути через переменные окружения.
 
 ## Запуск UI из IDE
 

@@ -21,7 +21,7 @@ subprojects {
     tasks.withType<JavaCompile> {
         options.encoding = "UTF-8"
 
-        sourceCompatibility = "26"
-        targetCompatibility = "26"
+        sourceCompatibility = "27"
+        targetCompatibility = "27"
     }
 }

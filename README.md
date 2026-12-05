@@ -64,7 +64,7 @@ flowchart LR
 
 ## Требования
 
-- JDK 26
+- JDK 27
 - Gradle — через обёртку `./gradlew`
 - Git с поддержкой сабмодулей (`isma-ui`, `grin`)
 

@@ -6,7 +6,8 @@ import java.util.concurrent.TimeUnit
 
 /**
  * Adapter for the standalone LISMA compiler CLI.
- * Protocol (UI contract, see docs/isma-ui/03-external-services.md):
+ * Protocol (UI contract; Rust implementation: rust/isma-ui/crates/domain/src/external/,
+ * JavaFX reference doc: docs/isma-ui/03-external-services.md):
  * LISMA source on stdin; exit 0 puts the compiled `.class` at `--out`;
  * exit 1 puts `row:col:message` diagnostics on stdout/stderr.
  */

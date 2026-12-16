@@ -24,23 +24,37 @@ function Invoke-GradleInstallDist {
     }
 }
 
+function Invoke-CargoRelease {
+    param([string]$Dir)
+    Push-Location $Dir
+    try {
+        & cargo build --release
+        if ($LASTEXITCODE -ne 0) { throw "cargo build --release failed in '$Dir' (exit code $LASTEXITCODE)" }
+    }
+    finally {
+        Pop-Location
+    }
+}
+
 # Ensure app submodules are checked out
-if (-not (Test-Path 'isma-ui\settings.gradle.kts') -or -not (Test-Path 'grin\settings.gradle.kts')) {
+if (-not (Test-Path 'rust\isma-ui\Cargo.toml') -or -not (Test-Path 'rust\grin\Cargo.toml')) {
     git submodule update --init --recursive
     if ($LASTEXITCODE -ne 0) { throw "git submodule update failed (exit code $LASTEXITCODE)" }
 }
 
-# isma-ui and grin are standalone Gradle projects (git submodules)
-Invoke-GradleInstallDist 'isma-ui' ':isma-ui:app:installDist'
-Invoke-GradleInstallDist 'grin' ':grin:gui:app:installDist'
+# isma-ui and grin are Rust applications (git submodules under rust\), built with cargo
+Invoke-CargoRelease 'rust\isma-ui'
+Invoke-CargoRelease 'rust\grin'
 
-# Language server and standalone CLIs are built in the main repo
+# Language server and standalone CLIs are JVM apps built in the main repo
 Invoke-GradleInstallDist '.' ':lisma-compiler:lisma-lsp:installDist'
 Invoke-GradleInstallDist '.' ':lisma-compiler:cli:installDist'
 Invoke-GradleInstallDist '.' ':isma-solver:cli:installDist'
 
-Copy-Item -Recurse 'isma-ui\isma-ui\app\build\install\app' (Join-Path $BundleDir 'isma-ui-app')
-Copy-Item -Recurse 'grin\grin\gui\app\build\install\app' (Join-Path $BundleDir 'grin-app')
+New-Item -ItemType Directory -Path (Join-Path $BundleDir 'isma-ui-app\bin') | Out-Null
+New-Item -ItemType Directory -Path (Join-Path $BundleDir 'grin-app\bin') | Out-Null
+Copy-Item 'rust\isma-ui\target\release\isma-ui.exe' (Join-Path $BundleDir 'isma-ui-app\bin\isma-ui.exe')
+Copy-Item 'rust\grin\target\release\grin.exe' (Join-Path $BundleDir 'grin-app\bin\grin.exe')
 Copy-Item -Recurse 'lisma-compiler\lisma-lsp\build\install\isma-lsp' (Join-Path $BundleDir 'isma-lsp-app')
 Copy-Item -Recurse 'lisma-compiler\cli\build\install\lisma-compiler-cli' (Join-Path $BundleDir 'lisma-compiler-cli-app')
 Copy-Item -Recurse 'isma-solver\cli\build\install\simulation-runner-cli' (Join-Path $BundleDir 'simulation-runner-cli-app')
@@ -49,11 +63,11 @@ $runUiBat = @'
 @echo off
 setlocal
 set "SCRIPT_DIR=%~dp0"
-set "ISMA_GRIN_SCRIPT=%SCRIPT_DIR%grin-app\bin\app.bat"
-set "ISMA_LSP_SCRIPT=%SCRIPT_DIR%isma-lsp-app\bin\isma-lsp.bat"
-set "ISMA_COMPILER_CLI=%SCRIPT_DIR%lisma-compiler-cli-app\bin\lisma-compiler-cli.bat"
-set "ISMA_RUNNER_CLI=%SCRIPT_DIR%simulation-runner-cli-app\bin\simulation-runner-cli.bat"
-"%SCRIPT_DIR%isma-ui-app\bin\app.bat"
+set "ISMA_COMPILER=%SCRIPT_DIR%lisma-compiler-cli-app\bin\lisma-compiler-cli.bat"
+set "ISMA_RUNNER=%SCRIPT_DIR%simulation-runner-cli-app\bin\simulation-runner-cli.bat"
+set "ISMA_GRIN=%SCRIPT_DIR%grin-app\bin\grin.exe"
+set "ISMA_LSP=%SCRIPT_DIR%isma-lsp-app\bin\isma-lsp.bat"
+"%SCRIPT_DIR%isma-ui-app\bin\isma-ui.exe"
 '@
 
 # Batch files need CRLF line endings

@@ -1,108 +1,191 @@
-# ISMA-UI
+# ISMA UI
 
-User interface module for the ISMA application, built with Kotlin and JavaFX.
+Desktop UI for the ISMA mathematical modeling environment, built in Rust on
+[GPUI](https://gpui.dev) + [gpui-kit](https://crates.io/crates/gpui-kit).
 
 ## Purpose
 
-ISMA-UI is the desktop client for the ISMA mathematical modeling environment. It provides a multi-project editing interface with syntax-highlighted LISMA source code, a visual statechart (blueprint) editor, simulation execution pipeline, and result visualization. The UI drives the standalone LISMA compiler CLI and simulation runner CLI as separate processes (direct CLI integration, no server). Syntax highlighting is provided by a separate `isma-lsp` language server process (LSP over stdio; see [../isma-lsp/](../isma-lsp/README.md)).
+ISMA UI is the desktop client of the environment: multi-project editing with
+LISMA syntax highlighting (via the `isma-lsp` language server), a statechart
+(blueprint) editor, the simulation execution pipeline, and GrIn result charts.
+It launches the compiler CLI, the simulation runner CLI, the language server,
+and GrIn as separate processes (direct CLI integration, no server; see
+[../AGENTS.md](../../AGENTS.md) → Out-of-Process Architecture).
 
-## Quick Navigation
+The UI lives in the git submodule [`rust/isma-ui`](../../rust/isma-ui/README.md)
+(https://github.com/SmallBossGames/isma-ui-rs) — a standalone cargo workspace,
+deliberately kept out of the root Gradle build. Detailed architecture lives in
+the submodule itself (`rust/isma-ui/AGENTS.md`); feature status against the
+reference apps is tracked in `rust/isma-ui/docs/parity-checklist.md`. The
+numbered documents in this directory describe the previous JavaFX
+implementation and are kept as the behavioral/UX parity spec for the Rust port
+(see [JavaFX Reference Documentation](#javafx-reference-documentation)).
+
+## Module Structure
+
+```
+rust/isma-ui/
+├── Cargo.toml                  workspace: crates/domain + crates/app
+├── isma.toml                   base tool-path config (committed, empty values)
+├── crates/
+│   ├── domain/                 isma-domain — pure core, zero UI dependencies
+│   │   ├── external/           tool-process layer (Rust port of Kotlin external-services)
+│   │   │   ├── launcher.rs         CliLauncher: tool path resolution + launch
+│   │   │   ├── compiler.rs         LismaCompilerCli (compile/--validate via stdin)
+│   │   │   ├── runner.rs           SimulationRunnerCli (run + --list-methods)
+│   │   │   ├── lsp.rs              LSP client
+│   │   │   ├── lsp_manager.rs      LSP process manager
+│   │   │   ├── lsp_transport.rs    LSP stdio transport (JSON-RPC 2.0)
+│   │   │   ├── active.rs           ActiveSimulation: binary result stream → result file, TIME progress
+│   │   │   ├── facade.rs           SimulationServerFacade (compile/validate/run/monitor/cancel/download)
+│   │   │   ├── dtos.rs             CompileResult, ValidationResult, RunSimulationParams, CachedSimulationResult, CompilationOutcome
+│   │   │   └── errors.rs           ToolError = Io(io::Error) | Cli(CliToolError)
+│   │   ├── project.rs          project model I/O (.im2 text, .iscm2 blueprints)
+│   │   ├── models.rs           domain models
+│   │   ├── blueprint.rs        statechart blueprint model (JSON canvas entities)
+│   │   ├── preferences.rs      user preferences (~/.config/isma-ui-rs/preferences.json)
+│   │   ├── simulation_parameters.rs
+│   │   ├── exchange.rs         ISMA binary exchange format
+│   │   └── lisma_text.rs
+│   └── app/                    isma-app — gpui-kit UI, binary `isma-ui`
+│       ├── main.rs
+│       ├── lib.rs              ShellView, AppState
+│       ├── shell.rs            run worker threads, event dispatch
+│       ├── config.rs           config layers + env overrides, --check-config
+│       └── canvas/             blueprint canvas UI
+```
+
+## Architecture & Data Flow
+
+```mermaid
+flowchart LR
+    subgraph app["📦 crates/app — isma-app (binary isma-ui)"]
+        Shell["ShellView / AppState"]
+    end
+    subgraph domain["📦 crates/domain — isma-domain"]
+        Facade["SimulationServerFacade<br/>external/facade.rs"]
+        Launcher["CliLauncher<br/>external/launcher.rs"]
+        Models["project / blueprint /<br/>preferences / models"]
+    end
+    CC["lisma-compiler-cli"]
+    RUN["simulation-runner-cli"]
+    LSP["isma-lsp"]
+    GRIN["grin"]
+
+    Shell --> Facade
+    Shell --> Models
+    Facade --> Launcher
+    Launcher -->|"LISMA source on stdin"| CC
+    Launcher -->|".class + simulation parameters"| RUN
+    Shell <-->|"LSP over stdio"| LSP
+    Shell -->|"launch process"| GRIN
+
+    classDef ui fill:#f3e5f5,stroke:#7b1fa2,stroke-width:2px
+    classDef domain fill:#fff3e0,stroke:#f57c00,stroke-width:2px
+    classDef external fill:#e8f5e9,stroke:#388e3c,stroke-width:2px
+    class Shell ui
+    class Facade,Launcher,Models domain
+    class CC,RUN,LSP,GRIN external
+```
+
+Verify/Run flow (`crates/app/src/shell.rs`): the shell spawns a `std::thread`
+with an `mpsc` channel; the worker calls `SimulationServerFacade`
+(compile → run → monitor → download); a detached `cx.spawn` polls `try_recv`
+every `RUN_POLL_INTERVAL` (16 ms) and applies events via `dispatch_run_event`
+→ mutates `AppState` → `cx.notify()`.
+
+```mermaid
+sequenceDiagram
+    participant UI as ShellView (app)
+    participant F as SimulationServerFacade
+    participant C as lisma-compiler-cli
+    participant R as simulation-runner-cli
+
+    UI->>F: compile(source)
+    F->>C: LISMA source on stdin
+    C-->>F: .class bytes, or row:col:message diagnostics
+    UI->>F: run(params)
+    F->>R: .class path + simulation parameters
+    R-->>F: binary result stream on stdout
+    Note over UI: worker thread → mpsc → 16 ms poll →<br/>dispatch_run_event → AppState → cx.notify()
+```
+
+## Tool Resolution
+
+The UI resolves each external tool through config layers; the environment
+source sits on top, so every key also has an `ISMA_`-prefixed variable that
+wins over every file.
+
+| Config key | Env var | Tool |
+| --- | --- | --- |
+| `compiler` | `ISMA_COMPILER` | `lisma-compiler-cli` |
+| `runner` | `ISMA_RUNNER` | `simulation-runner-cli` |
+| `grin` | `ISMA_GRIN` | GrIn executable (built from `rust/grin`) |
+| `lsp` | `ISMA_LSP` | `isma-lsp` language server |
+
+Layers, last winning: `./isma.toml` (committed base, empty values) and
+`./isma.local.toml` (gitignored machine paths), each also looked up in
+`<config dir>/isma-ui-rs/`, then `--config PATH`; finally the `config` crate's
+environment source.
+
+Pre-flight check — prints each resolved path, exits 1 if anything is missing:
+
+```bash
+cd rust/isma-ui && cargo run -- --check-config
+```
+
+Tools missing from both the environment and the config degrade gracefully:
+the editor keeps local highlighting, Show asks for the GrIn path, etc.
+Preferences live in `~/.config/isma-ui-rs/preferences.json` (XDG) and drive
+session restore.
+
+## Project Files
+
+| Extension | Meaning |
+| --- | --- |
+| `.im2` | text LISMA project (opened in the text editor, shared LSP if configured) |
+| `.iscm2` | statechart blueprint (JSON canvas entities, opened in the blueprint canvas) |
+| `.im` | rejected on open (legacy 2016 format) |
+
+## Build & Run
+
+Requires Rust ≥ 1.85 (edition 2024).
+
+```bash
+cd rust/isma-ui
+cargo build --release        # → target/release/isma-ui
+cargo test --workspace       # 33 domain unit tests + 19 headless app tests
+cargo run -- --check-config  # tool-path pre-flight
+```
+
+The bundle scripts (`.ci-cd/build-bundle.sh` / `.ci-cd/build-bundle.ps1`)
+build the UI with `cargo build --release` and copy the binary to
+`build/bundle/isma-ui-app/bin/isma-ui`; the generated `run-ui.sh` /
+`run-ui.bat` wire the four tool paths via the env vars above.
+
+## Error Handling
+
+| Failure | Type | Behavior |
+| --- | --- | --- |
+| CLI tool exits outside its documented contract, or fails to launch | `CliToolError` (`tool_name`, `exit_code`, `stderr`) | surfaced as `ToolError::Cli` |
+| IO failure in the tool-process layer | `io::Error` | wrapped as `ToolError::Io` |
+| Compiler diagnostics | `CompilationOutcome::Failed(errors)` | in-contract failure: `CompilationError { row, column, message }`, row/col `-1` = no source position |
+| Tool path unresolved | — | graceful degradation (local highlighting, GrIn path prompt) |
+
+## JavaFX Reference Documentation
+
+The documents below describe the JavaFX implementation (`isma-ui-javafx`)
+that the Rust port targets for parity; `rust/isma-ui/docs/parity-checklist.md`
+records per-feature status and deviations. They remain the authoritative
+behavioral/UX spec.
 
 | Document | Description |
 | --- | --- |
-| [Architecture](01-architecture.md) | Design principles, module structure, dependency graph, startup flow, architecture decisions |
+| [Architecture](01-architecture.md) | Design principles, module structure, dependency graph, startup flow |
 | [Domain Layer](02-domain-layer.md) | Domain models, interfaces, result streaming |
 | [External Services](03-external-services.md) | CLI process layer, compiler/runner adapters, facade, LSP client |
 | [UI Components](ui-components/README.md) | App module structure, DI, services, views, editors |
 | [Build & Deployment](04-build-and-deployment.md) | Gradle config, modules, dependencies, startup |
 | [UX Reference](05-ux-reference.md) | Complete user experience specification: windows, menus, dialogs, transitions, features |
-| [Blueprint Editor](blueprint-editor/README.md) | MVVM architecture, algorithms (geometry, name uniqueness, LISMA conversion), UX spec (states, transitions, popover, toolbar, modes, dimensions) |
-| [Use Cases](use-cases/README.md) | End-to-end user flows: startup, editing, simulation, results, multi-project workflows |
-
-## Key Files
-
-| File | Role |
-| --- | --- |
-| `app/src/main/kotlin/.../launcher/IsmaApplication.kt` | JavaFX `Application` entry point |
-| `app/src/main/kotlin/.../launcher/DependencyInjectionRootModule.kt` | Koin DI root startup |
-| `app/src/main/kotlin/.../launcher/GrinProcessLauncher.kt` | Grin chart viewer process launcher |
-| `app/src/main/kotlin/.../services/koin/KoinExtentions.kt` | Service-layer DI modules |
-| `app/src/main/kotlin/.../views/koin/KoinExtensions.kt` | View-layer DI modules |
-| `app/src/main/kotlin/.../services/project/ProjectService.kt` | Project lifecycle management |
-| `app/src/main/kotlin/.../services/simulation/SimulationService.kt` | Thin coordinator (delegates to SimulationTaskService) |
-| `app/src/main/kotlin/.../services/simulation/SimulationTaskService.kt` | Full simulation lifecycle (compile, run, monitor, download) |
-| `app/src/main/kotlin/.../services/simulation/SimulationParametersService.kt` | Simulation parameter management |
-| `app/src/main/kotlin/.../di/serviceModules.kt` | Service-layer Koin DI (replaces services/koin/KoinExtentions.kt) |
-| `app/src/main/kotlin/.../di/viewModules.kt` | View-layer Koin DI (replaces views/koin/KoinExtensions.kt) |
-| `app/src/main/kotlin/.../services/project/IProjectService.kt` | Project service interface (adds getAllProjects()) |
-| `app/src/main/kotlin/.../services/simulation/ISimulationTaskService.kt` | Simulation task service interface |
-| `app/src/main/kotlin/.../services/simulation/ISimulationService.kt` | Simulation service interface |
-| `app/src/main/kotlin/.../models/projects/LismaTextModel.kt` | LISMA text model with CodeRegion tracking |
-| `app/src/main/kotlin/.../models/simulation/SimulationTask.kt` | Running/completed/failed simulation task tracking |
-| `app/src/main/kotlin/.../models/simulation/CompletedSimulationModel.kt` | Completed simulation result wrapper |
-| `app/src/main/kotlin/.../services/ModelErrorService.kt` | Compilation/validation error tracking |
-| `app/src/main/kotlin/.../services/editors/LspSyntaxHighlighter.kt` | LSP-backed syntax highlighting service |
-| `app/src/main/kotlin/.../services/editors/TextEditorFactory.kt` | Text editor factory |
-| `app/src/main/kotlin/.../services/preferences/PreferencesProvider.kt` | Window and file preferences persistence |
-| `app/src/main/kotlin/.../views/dialogs/ItemsPickerDialog.kt` | Variable/axis selection dialog |
-| `external-services/src/main/kotlin/.../SimulationServerFacade.kt` | High-level facade for compile/validate/run/monitor/cancel |
-| `external-services/src/main/kotlin/.../cli/CliProcess.kt` | CLI process wrapper (streams, exit code, graceful termination) |
-| `external-services/src/main/kotlin/.../cli/CliLauncher.kt` | Tool path resolution + launch |
-| `external-services/src/main/kotlin/.../cli/CliToolLaunchers.kt` | Compiler/runner launcher configuration |
-| `external-services/src/main/kotlin/.../cli/LismaCompilerCli.kt` | Compiler CLI adapter (compile/validate via stdin) |
-| `external-services/src/main/kotlin/.../cli/SimulationRunnerCli.kt` | Runner CLI adapter (run + `--list-methods`) |
-| `external-services/src/main/kotlin/.../cli/ActiveSimulation.kt` | Runner stdout streaming (result file + TIME progress) |
-| `external-services/src/main/kotlin/.../lsp/LspProcessManager.kt` | `isma-lsp` process lifecycle |
-| `external-services/src/main/kotlin/.../lsp/LspClient.kt` | LSP client (semantic tokens over stdio) |
-| `external-services/src/main/kotlin/.../dtos/ExternalDtoTypes.kt` | DTO types (relocated from facade) |
-| `external-services/src/main/kotlin/.../dtos/RunSimulationParams.kt` | Simulation parameter DTO |
-| `text-editor/src/main/kotlin/.../IsmaTextEditor.kt` | Rich text editor (fxmisc.richtext) |
-| `text-editor/src/main/kotlin/.../services/EditorPlatformService.kt` | Cut/copy/paste event propagation |
-| `blueprint-editor/src/main/kotlin/.../IsmaBlueprintEditor.kt` | Visual statechart editor (UI only) |
-| `blueprint-editor/src/main/kotlin/.../IsmaBlueprintViewModel.kt` | Blueprint editor logic (MVVM ViewModel) |
-| `blueprint-editor/src/main/kotlin/.../EditorMode.kt` | Sealed class for editor modes |
-| `blueprint-editor/src/main/kotlin/.../constants/BlueprintEditorConstants.kt` | All magic numbers |
-| `domain/src/main/kotlin/.../models/SimulationResult.kt` | Domain model for simulation results |
-| `toolkit/src/main/kotlin/.../controls/PropertiesGrid.kt` | Reusable property grid component |
-| `toolkit/src/main/kotlin/.../coroutines/flow/CollectionsExtensions.kt` | ObservableList/Set → Flow bridges |
-| `toolkit/src/main/kotlin/.../coroutines/UiThreadExecutor.kt` | UI thread execution interface |
-| `toolkit/src/main/kotlin/.../viewmodel/BaseViewModel.kt` | Abstract base VM with StateFlow lifecycle |
-
-## Building
-
-Run `./gradlew :isma-ui:app:build` to build the application module.
-
-## Running
-
-Requires the standalone CLI tools and viewer scripts to be resolvable:
-
-- `-Disma.compiler.cli=<path>` — LISMA compiler CLI launch script
-- `-Disma.runner.cli=<path>` — simulation runner CLI launch script
-- `-Disma.grin.script=<path>` — Grin chart viewer launch script
-- `-Disma.lsp.script=<path>` — `isma-lsp` launch script
-
-Each can also be set via the corresponding environment variable (`ISMA_COMPILER_CLI`, `ISMA_RUNNER_CLI`, `ISMA_GRIN_SCRIPT`, `ISMA_LSP_SCRIPT`). When running via Gradle (`JavaExec`), these are auto-configured to the bundle at the repository root (`<repo>/build/bundle`, `.bat` launchers on Windows).
-
-## Module Index
-
-| Module | Description | JavaFX Modules | Main Package |
-| --- | --- | --- | --- |
-| `app` | Application entry, views, services, models | `controls`, `fxml` | `ru.isma.next.app` |
-| `domain` | Pure Kotlin domain models | — | `ru.isma.next.domain.models` |
-| `external-services` | CLI process layer, facade, LSP client | — | `ru.isma.next.external` |
-| `text-editor` | Rich text editing with syntax highlighting | `controls` | `ru.isma.next.editor.text` |
-| `blueprint-editor` | Visual statechart editor | `controls` | `ru.isma.next.editor.blueprint` |
-| `toolkit` | Shared JavaFX utilities | `controls` | `ru.isma.javafx.extensions` |
-
-## Documents by Audience
-
-| Document | Target Audience |
-| --- | --- |
-| [01-architecture](01-architecture.md) | Architects, contributors understanding module layout and design decisions |
-| [02-domain-layer](02-domain-layer.md) | Backend developers working with simulation models |
-| [03-external-services](03-external-services.md) | Developers modifying server communication |
-| [ui-components/](ui-components/README.md) | Developers modifying existing JavaFX UI |
-| [04-build-and-deployment](04-build-and-deployment.md) | DevOps, contributors setting up the build |
-| [05-ux-reference](05-ux-reference.md) | Anyone implementing a replacement UI with feature parity |
-| [blueprint-editor/](blueprint-editor/README.md) | Developers implementing or modifying the visual statechart editor, or anyone needing deep canvas/interaction details |
-| [Use Cases](use-cases/README.md) | Product owners, testers, and new contributors understanding end-to-end user workflows |
+| [Blueprint Editor](blueprint-editor/README.md) | MVVM architecture, algorithms, UX spec |
+| [Use Cases](use-cases/README.md) | End-to-end user flows |

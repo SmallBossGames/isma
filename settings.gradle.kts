@@ -2,8 +2,8 @@ rootProject.name = "isma"
 
 //JAVA 11+ projects
 
-// isma-ui and grin are git submodules (standalone Gradle projects)
-// built separately by .ci-cd/build-bundle.sh
+// rust/isma-ui and rust/grin are git submodules (standalone Rust/cargo projects),
+// deliberately kept out of this Gradle build; built separately by .ci-cd/build-bundle.sh
 
 include("lisma-compiler:hsm-core")
 include("lisma-compiler:hsm-fdm")

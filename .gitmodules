@@ -1,6 +1,6 @@
-[submodule "isma-ui"]
-	path = isma-ui
-	url = https://github.com/SmallBossGames/isma-ui-javafx.git
-[submodule "grin"]
-	path = grin
-	url = https://github.com/SmallBossGames/grin-javafx.git
+[submodule "rust/isma-ui"]
+	path = rust/isma-ui
+	url = https://github.com/SmallBossGames/isma-ui-rs.git
+[submodule "rust/grin"]
+	path = rust/grin
+	url = https://github.com/SmallBossGames/grin-rs.git

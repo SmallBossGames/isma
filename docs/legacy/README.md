@@ -41,10 +41,10 @@ lives elsewhere:
 
 | Area | Docs |
 | --- | --- |
-| UI (JavaFX app, editors, simulation pipeline) | [`docs/isma-ui/`](../isma-ui/README.md) |
+| UI (Rust app; JavaFX reference docs) | [`docs/isma-ui/`](../isma-ui/README.md) |
 | Solver (methods, events, CLI, verification) | [`docs/isma-solver/`](../isma-solver/README.md) |
 | Language server (LSP protocol) | [`docs/isma-lsp/`](../isma-lsp/README.md) |
-| Grin (function visualization) | [`docs/grin/`](../grin/README.md) |
+| Grin (function visualization; Rust + JavaFX reference docs) | [`docs/grin/`](../grin/README.md) |
 
 ## Verification notes (2026-12-04)
 

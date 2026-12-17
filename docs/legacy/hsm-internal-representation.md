@@ -19,7 +19,7 @@ flowchart LR
     HSM --> FDM["FDMConverter\n(hsm-fdm, только если isPDE)"]
     FDM --> HSM2["HSM (аппроксимированный)"]
     HSM2 --> JVM["AnalyzedHybridSystemClassBuilder\n(hsm-jvm)"]
-    JVM --> CLS["self-contained .class\n(HSM inlined as serialized blob)"]
+    JVM --> CLS["self-contained .class\n(equations, transitions, initial conditions\nas generated Java code)"]
     CLS --> RT["LismaModelRuntime.load\n(fresh classloader)"]
 ```
 
@@ -40,8 +40,9 @@ public final class HSM implements IHSM {
 }
 ```
 
-`IHSM` — маркерный интерфейс (`extends Serializable`): контракты рантайма
-типизированы по нему, а не по `HSM`.
+`IHSM` — маркерный интерфейс (`extends Serializable`). `HSM` — только
+представление уровня компиляции; в артефакте `.class` его нет — все данные
+модели (уравнения, переходы, начальные условия) генерируются как Java-код.
 
 ## Таблица переменных
 

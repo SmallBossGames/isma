@@ -9,9 +9,9 @@ import kotlin.system.exitProcess
 /**
  * Standalone simulation runner CLI.
  *
- * Accepts a compiled-model `.class` file (produced by the LISMA compiler CLI,
- * with the HSM inlined as a blob) and simulation parameters, runs the numerical
- * simulation, and streams the result to stdout in the ISMA exchange binary
+ * Accepts a compiled-model `.class` file (produced by the LISMA compiler CLI)
+ * and simulation parameters, runs the numerical simulation, and streams the
+ * result to stdout in the ISMA exchange binary
  * format, one row per integration step. An orchestrator reads stdout to obtain
  * the result and to derive progress from the TIME column. The process stops on
  * SIGTERM/SIGINT (cancellation).

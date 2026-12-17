@@ -33,8 +33,8 @@ header:  short columnCount
 rows:    columnCount big-endian doubles per row
 ```
 
-Column layout (`ResultColumnLayout`, derived from the model's
-`EquationIndexProvider`):
+Column layout (`ResultColumnLayout`, derived from the compiled model's
+`DaeSystem` — equation names and order baked in at compile time):
 
 1. `TIME`
 2. `DE_<i>[-<code>]` — one per differential equation (state values). Note: the
@@ -59,31 +59,28 @@ Distributions:
 - `lisma-compiler/cli/build/install/lisma-compiler-cli/`
 - `isma-solver/cli/build/install/simulation-runner-cli/`
 
-## Verification: `tests/legacy_models.py`
+## Verification: `e2e-tests`
 
-Compiles the converted legacy models (`tests/models/*.lisma` — the legacy
-`.txt` syntax `y (0)=1.0` is rewritten to the current `y(t0) = 1.0`), runs
-the runner CLI, parses the binary, and checks:
-
-| Criterion | Check |
-|---|---|
-| C5 — completion | ≥ 3 of {Ex1, Ex2, Ex3, ball, 2masses, sedlo} run to tEnd with exit 0 and rows (actual: 6/6) |
-| C6 — accuracy | Ex2 with Fehlberg at 1e-3 vs 1e-6: the tighter run takes more steps (1222 > 44) and has a smaller error of y1(1) vs e (2.8e-10 < 4.5e-10) |
-| C7 — stability | Ex1 (y′ = −100y): Euler h=0.1 is unstable (|y(1)| ≈ 3.5e9 — garbage, the unstable setup is not hidden); Fehlberg h=0.1 with `--stability-enabled` shrinks the step (124 rows vs 10) and lands at y(1) ≈ 3.1e-44 (ref e⁻¹⁰⁰ ≈ 3.72e-44) |
-| C8 — events (last) | ball / 2masses / sedlo: event point within 0.01 of the expected time, state change visible in a later row |
+End-to-end suite over the converted legacy model corpus (36 models × every
+method the runner exposes, part of the root Gradle build): each model is
+compiled with the compiler CLI, simulated to completion with every method,
+and each method's final state is checked against the per-column median of
+all methods within `atol + rtol · max(|median|, |value|)`. Per-model run
+parameters, tolerances, excluded models and their rationale:
+`e2e-tests/src/test/kotlin/ru/nstu/isma/e2e/ModelManifest.kt`; harness
+details (corpus provenance, calibration, how to run):
+[e2e-tests/README.md](../../e2e-tests/README.md).
 
 ```bash
-python3 isma-solver/tests/legacy_models.py
+./.ci-cd/build-bundle.sh   # or export ISMA_COMPILER_CLI / ISMA_RUNNER_CLI
+./gradlew :e2e-tests:test
 ```
-
-Skipped legacy models: `ozone` (PDE, known parse problem in the current
-compiler), `redplot` (no initial conditions), `shassi` (unverified).
 
 ## Known gaps
 
 - `eventGamma` is accepted but unused (bisection instead of linear
   prediction).
 - `||`-guarded transitions (event group rule `MAX`) are approximated by the
-  earliest atomic crossing; no test model uses them.
+  earliest atomic crossing (`stickSlip2` uses them and is covered by e2e).
 - Radau 5 Newton divergence throws after 10 step-halving retries instead of
   running forever (the source had no cap).

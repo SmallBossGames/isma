@@ -34,12 +34,12 @@ Kotlin-based mathematical modeling and symbolic computation environment for educ
 ### Compiler Infrastructure
 - **lisma-compiler/** - LISMA compiler
   - `lib/` - Minimal public compiler API (`LismaCompiler`: compile LISMA source to a self-contained `.class`, validate) for embedding into other JVM projects
-  - `runtime/` - Minimal public API (`LismaModelRuntime.load`) to launch a model from a compiled `.class` file (fresh classloader per model, HSM blob deserialization)
+  - `runtime/` - Minimal public API (`LismaModelRuntime.load`) to launch a model from a compiled `.class` file (fresh classloader per model; the class is the final artifact — equations, transitions and initial conditions as generated Java code)
   - `hsm-core/` - Core compiler
   - `hsm-fdm/` - Finite difference method backend
   - `hsm-jvm/`, `hsm-jvm-calcmodel/` - JVM implementation
   - `lisma-translator-hsm/` - LISMA → HSM translator (ANTLR4 grammar)
-  - `cli/` - Standalone LISMA compiler CLI: thin wrapper over `lib`; reads LISMA from stdin, writes the compiled `.class` file (analyzed hybrid-system class with the translated HSM inlined as a serialized blob) to stdout (`lisma-compiler-cli`); also supports `--validate`; launched by the UI as a separate process
+  - `cli/` - Standalone LISMA compiler CLI: thin wrapper over `lib`; reads LISMA from stdin, writes the compiled `.class` file (self-contained analyzed hybrid-system class: equations, transitions and initial conditions as generated Java code) to stdout (`lisma-compiler-cli`); also supports `--validate`; launched by the UI as a separate process
 
 ### User Interface
 - **rust/isma-ui/** - Rust-based desktop UI *(git submodule → [isma-ui-rs](https://github.com/SmallBossGames/isma-ui-rs), standalone cargo project; see `rust/isma-ui/AGENTS.md` for details)*

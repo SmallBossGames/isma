@@ -1,11 +1,8 @@
 package ru.nstu.isma.runner
 
-import ru.nstu.isma.compiler.hsm.core.HSM
-import ru.nstu.isma.compiler.hsm.jvm.EquationIndexProvider
 import ru.nstu.isma.intg.api.IntegrationMethod
 import ru.nstu.isma.intg.api.IntegrationParams
 import ru.nstu.isma.intg.core.simulation.HsmSimulationModel
-import ru.nstu.isma.lisma.runtime.CompiledLismaModel
 import ru.nstu.isma.lisma.runtime.LismaModelRuntime
 import ru.nstu.isma.next.integration.services.IntegrationMethodLibraryLoader
 import java.io.File
@@ -42,15 +39,14 @@ class SimulationRunner(
 
     private fun doRun(modelFile: File, out: OutputStream): String? {
         val model = LismaModelRuntime.load(modelFile)
-        model.hsm.initTimeEquation(params.start)
 
         val method = loadMethod()
-        val layout = ResultColumnLayout(model.equationIndexProvider)
+        val layout = ResultColumnLayout(model.hybridSystem.daeSystem)
         val writer = ResultWriter(out, layout.names)
         try {
             val simulationModel = HsmSimulationModel(
                 hybridSystem = model.hybridSystem,
-                initialY = createOdeInitials(model.equationIndexProvider, model.hsm),
+                initialY = model.initialState(params.start),
                 onPoint = { t, y, f, aeRhs -> writer.write(layout.row(t, y, f, aeRhs)) },
                 cancellationCheck = { isCancelled() },
             )
@@ -63,17 +59,6 @@ class SimulationRunner(
 
     private fun loadMethod(): IntegrationMethod =
         IntegrationMethodLibraryLoader.load().getIntegrationMethod(params.method).create()
-
-    private fun createOdeInitials(indexProvider: EquationIndexProvider, hsm: HSM): DoubleArray {
-        val odeInitials = DoubleArray(hsm.variableTable.odes.size)
-        for (ode in hsm.variableTable.odes) {
-            val index = requireNotNull(indexProvider.getDifferentialEquationIndex(ode.code)) {
-                "No index for differential equation ${ode.code}"
-            }
-            odeInitials[index] = ode.initialValue
-        }
-        return odeInitials
-    }
 
     private fun checkNotCancelled() {
         if (isCancelled()) {

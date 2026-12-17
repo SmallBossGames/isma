@@ -4,8 +4,6 @@ plugins {
 }
 
 dependencies {
-    // All three are exposed through the public API (CompiledLismaModel)
-    api(project(":lisma-compiler:hsm-core"))
-    api(project(":lisma-compiler:hsm-jvm"))
+    // calcmodel types are exposed through the public API (CompiledLismaModel)
     api(project(":lisma-compiler:hsm-jvm-calcmodel"))
 }

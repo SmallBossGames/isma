@@ -67,7 +67,11 @@ becomes true, the transition fires, and the pending set clears.
 | `eventGamma` | Reserved. v1 uses bisection, not linear prediction; the flag is kept for UI compatibility. |
 | `eventStepLowBound` | `--low-border`; clamps the detected crossing time to no closer than this distance from the step start. |
 
-## Verified behavior (tests/legacy_models.py, C8)
+## Verified behavior
+
+Event-timing measurements from the former `legacy_models.py` suite (since
+removed; the event models are now covered by the
+[e2e-tests](../../e2e-tests/README.md) corpus):
 
 | Model | Event | Expected t | Detected t |
 |---|---|---|---|

@@ -1,10 +1,10 @@
 package ru.nstu.isma.runner
 
-import ru.nstu.isma.compiler.hsm.jvm.EquationIndexProvider
+import ru.nstu.isma.compiler.hsm.jvm.calcmodel.DaeSystem
 
 /**
- * The ordered result-column layout for a model, derived from its
- * [EquationIndexProvider].
+ * The ordered result-column layout for a model, derived from its [DaeSystem]
+ * — equation names and order as baked into the compiled model.
  *
  * The layout is a fixed protocol that the orchestrator and the UI both rely
  * on:
@@ -15,8 +15,8 @@ import ru.nstu.isma.compiler.hsm.jvm.EquationIndexProvider
  *
  * [names] and [row] always agree on this order.
  */
-class ResultColumnLayout(indexProvider: EquationIndexProvider) {
-    val names: List<String> = buildNames(indexProvider)
+class ResultColumnLayout(daeSystem: DaeSystem) {
+    val names: List<String> = buildNames(daeSystem)
     val columnCount: Int = names.size
 
     /** Builds the result row for the point (t, y) with right-hand sides [f] and [aeRhs]. */
@@ -30,19 +30,19 @@ class ResultColumnLayout(indexProvider: EquationIndexProvider) {
         return row
     }
 
-    private fun buildNames(indexProvider: EquationIndexProvider): List<String> {
-        val deCount = indexProvider.getDifferentialEquationCount()
-        val aeCount = indexProvider.getAlgebraicEquationCount()
+    private fun buildNames(daeSystem: DaeSystem): List<String> {
+        val differentialEquations = daeSystem.differentialEquations
+        val algebraicEquations = daeSystem.algebraicEquations
+        val deCount = differentialEquations.size
+        val aeCount = algebraicEquations.size
 
         val names = ArrayList<String>(1 + deCount + aeCount + deCount)
         names.add("TIME")
         for (i in 0 until deCount) {
-            val code = indexProvider.getDifferentialEquationCode(i)
-            names.add(code?.let { "DE_$i-$it" } ?: "DE_$i")
+            names.add("DE_$i-${differentialEquations[i].name}")
         }
         for (i in 0 until aeCount) {
-            val code = indexProvider.getAlgebraicEquationCode(i)
-            names.add(code?.let { "AE_$i-$it" } ?: "AE_$i")
+            names.add("AE_$i-${algebraicEquations[i].name}")
         }
         for (i in 0 until deCount) {
             names.add("f$i")

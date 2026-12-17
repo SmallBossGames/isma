@@ -18,6 +18,8 @@ import java.util.List;
  */
 public final class HSM implements IHSM {
     public final static String INIT_STATE = "init";
+    /** Code of the integration-time variable injected into every model. */
+    public final static String TIME = "TIME";
 
     private final HMVariableTable variables = new HMVariableTable();
 
@@ -58,7 +60,6 @@ public final class HSM implements IHSM {
     }
 
     public HSM initTimeEquation(double start) {
-        final String TIME = "TIME";
         HMVariableTable baseTable = getVariableTable();
         if (!baseTable.contain(TIME)) {
             HMDerivativeEquation time = new HMDerivativeEquation(TIME);

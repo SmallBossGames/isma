@@ -28,10 +28,11 @@ public data class LismaError(
  */
 public sealed interface LismaCompilationResult {
     /**
-     * Compilation succeeded. [classBytes] is the self-contained `.class` file — the
-     * analyzed hybrid-system class with the translated HSM inlined as a serialized
-     * blob (`__ISMA_HSM__`). [model] is the translated (and, for PDE models,
-     * FDM-processed) HSM.
+     * Compilation succeeded. [classBytes] is the self-contained `.class` file —
+     * the analyzed hybrid-system class with all equations, transitions and
+     * initial conditions generated as Java code. [model] is the translated (and,
+     * for PDE models, FDM-processed) HSM — the compiler's intermediate
+     * representation, not part of the compiled artifact.
      */
     public class Success(
         public val classBytes: ByteArray,
@@ -48,8 +49,9 @@ public sealed interface LismaCompilationResult {
  * Minimal public API for compiling LISMA source into a self-contained `.class`
  * file, embeddable in other JVM projects.
  *
- * The compiled class is the analyzed hybrid-system class with the translated HSM
- * inlined as a serialized blob; it is loadable via `ru.nstu.isma.lisma.runtime.LismaModelRuntime`.
+ * The compiled class is the final model artifact — equations, transitions and
+ * initial conditions as generated Java code; it is loadable via
+ * `ru.nstu.isma.lisma.runtime.LismaModelRuntime`.
  *
  * [compile] returns [LismaCompilationResult.Failure] for source errors and throws
  * [IllegalStateException] for internal compiler failures (FDM conversion, javac).

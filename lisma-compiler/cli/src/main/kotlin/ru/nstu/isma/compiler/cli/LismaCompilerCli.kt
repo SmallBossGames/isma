@@ -12,9 +12,9 @@ import kotlin.system.exitProcess
  * Reads LISMA source from stdin.
  *
  * **Compile mode (default):** compiles the model to a self-contained
- * `.class` file — the analyzed hybrid-system class with the translated HSM
- * inlined as a serialized blob (`__ISMA_HSM__`) — and writes it to stdout, or
- * to the file given by `--out <path>`. On translation failure the diagnostic
+ * `.class` file — the analyzed hybrid-system class with all equations,
+ * transitions and initial conditions generated as Java code — and writes it
+ * to stdout, or to the file given by `--out <path>`. On translation failure the diagnostic
  * error lines are written to stdout and the exit code is non-zero.
  *
  * **Validate mode (`--validate`):** only translates the source. On success

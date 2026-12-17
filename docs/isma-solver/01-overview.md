@@ -3,10 +3,12 @@
 ## Purpose
 
 `isma-solver` integrates hybrid differential-algebraic systems compiled by
-`lisma-compiler`. A compiled model is a self-contained `.class` file with an
-instantiated `HybridSystem` (states, guards, event functions, DAE right-hand
-side). The solver loads it, steps it forward in time, applies state
-transitions, and streams result points in the ISMA exchange binary format.
+`lisma-compiler`. A compiled model is a self-contained `.class` file — the
+final model artifact with equations, transitions, guards, event functions,
+DAE right-hand side and initial conditions all generated as Java code; it
+links against the calcmodel runtime types and the JDK only. The solver loads
+it, steps it forward in time, applies state transitions, and streams result
+points in the ISMA exchange binary format.
 
 ## Module structure
 
@@ -133,10 +135,10 @@ sequenceDiagram
 
     CLI->>R: run(modelFile, out)
     R->>RT: load(modelFile) → CompiledLismaModel
-    R->>R: hsm.initTimeEquation(start)
+    R->>R: y0 = model.initialState(start)
     R->>L: load().getIntegrationMethod(name).create()
     L-->>R: method
-    R->>S: HsmSimulationModel(hybridSystem, initials, onPoint, cancel)
+    R->>S: HsmSimulationModel(hybridSystem, y0, onPoint, cancel)
     R->>W: ResultWriter(out, column names) — header flushed
     R->>M: integrate(model, params)
     loop each iteration

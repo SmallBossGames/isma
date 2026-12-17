@@ -52,4 +52,3 @@ isma-solver/cli/build/install/simulation-runner-cli/bin/simulation-runner-cli --
 | `core/src/main/kotlin/ru/nstu/isma/intg/core/simulation/HsmSimulationModel.kt` | HSM → `SimulationModel` adapter |
 | `cli/src/main/kotlin/ru/nstu/isma/runner/SimulationRunner.kt` | Runner driver (load model → load method → integrate) |
 | `cli/src/main/kotlin/ru/nstu/isma/runner/ResultWriter.kt` | Binary result stream |
-| `tests/legacy_models.py` | Verification against legacy models (criteria C5–C8) |

@@ -1,0 +1,68 @@
+VAR C1
+kind: partial_derivative
+rp: poliz v:Kh pde v:C1 s1:x s2:none o:2 op:* v:R1 op:+
+spatial: 
+params: 
+bound: side BOTH var z order 0 type DIRICHLET value poliz c:0
+bound: side BOTH var x order 0 type DIRICHLET value poliz c:0
+initial: const C1@init_cond value none
+initial_rp: poliz fn:pow[( c:10)( c:6)] c:1 fn:pow[( c:0.1 v:x op:* c:1 op:-)( c:2)] op:- fn:pow[( c:0.1 v:x op:* c:1 op:-)( c:4)] c:2 op:/ op:+ op:* c:1 fn:pow[( c:0.1 v:z op:* c:4 op:-)( c:2)] op:- fn:pow[( c:0.1 v:z op:* c:4 op:-)( c:4)] c:2 op:/ op:+ op:*
+VAR C2
+kind: partial_derivative
+rp: poliz v:Kh pde v:C2 s1:x s2:none o:2 op:* v:R2 op:+
+spatial: 
+params: 
+bound: side BOTH var z order 0 type DIRICHLET value poliz c:0
+bound: side BOTH var x order 0 type DIRICHLET value poliz c:0
+initial: const C2@init_cond value none
+initial_rp: poliz fn:pow[( c:10)( c:12)] c:1 fn:pow[( c:0.1 v:x op:* c:1 op:-)( c:2)] op:- fn:pow[( c:0.1 v:x op:* c:1 op:-)( c:4)] c:2 op:/ op:+ op:* c:1 fn:pow[( c:0.1 v:z op:* c:4 op:-)( c:2)] op:- fn:pow[( c:0.1 v:z op:* c:4 op:-)( c:4)] c:2 op:/ op:+ op:*
+VAR Kh
+kind: algebraic
+rp: poliz c:4 fn:pow[( c:10)( c:6 op:-)] op:*
+VAR Kv
+kind: algebraic
+rp: poliz fn:pow[( c:10)( c:8 op:-)] fn:exp[( v:z c:5 op:/)] op:*
+VAR R1
+kind: algebraic
+rp: poliz v:k1 op:- v:C1 op:* v:k2 v:C1 op:* v:C2 op:* op:- c:7.4 fn:pow[( c:10)( c:16)] op:* v:k3 op:* op:+ v:k4 v:C2 op:* op:+
+VAR R2
+kind: algebraic
+rp: poliz v:k1 v:C1 op:* v:k2 v:C1 op:* v:C2 op:* op:- v:k4 v:C2 op:* op:-
+VAR TIME
+kind: derivative
+rp: infix c:1
+initial: unnamed_const <unnamed_const> value 0
+initial_rp: infix c:0
+VAR k1
+kind: const
+rp: poliz c:6.031
+value: 6.031
+VAR k2
+kind: const
+rp: poliz c:4.66 fn:pow[( c:10)( c:16 op:-)] op:*
+value: 0.000000000000000466
+VAR k3
+kind: algebraic
+rp: poliz fn:exp[( c:22.62 op:- fn:sin[( c:3.141592653589793 v:time op:* c:43200 op:/)] op:/)]
+VAR k4
+kind: algebraic
+rp: poliz fn:exp[( c:7.601 op:- fn:sin[( c:3.141592653589793 v:time op:* c:43200 op:/)] op:/)]
+VAR pi
+kind: const
+rp: poliz c:3.1416
+value: 3.1416
+VAR time
+kind: derivative
+rp: poliz c:1
+initial: unnamed_const <unnamed_const> value 0
+initial_rp: infix c:0
+VAR x
+kind: sampled_spatial
+apx: BY_STEP <unnamed_const> value 5
+from: <unnamed_const> value 0
+to: <unnamed_const> value 20
+VAR z
+kind: sampled_spatial
+apx: BY_STEP <unnamed_const> value 5
+from: <unnamed_const> value 30
+to: <unnamed_const> value 50

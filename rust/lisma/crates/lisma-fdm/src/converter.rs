@@ -31,6 +31,7 @@ use lisma_hsm::{
 use crate::Diagnostic;
 use crate::grid::IndexIterator;
 use crate::initial_value;
+use crate::java_hash_order::java_hash_order;
 
 /// hsm-core `FDMStatic.APX_PREFIX` — the generated-name infix.
 pub const APX_PREFIX: &str = "___apx";
@@ -40,12 +41,13 @@ pub const APX_PREFIX: &str = "___apx";
 /// pipeline.
 pub(crate) struct Converter {
     variable_table: Rc<RefCell<HmVariableTable>>,
-    /// Sampled spatial variables to approximate (key-set order).
+    /// Sampled spatial variables to approximate, in the reference's Java
+    /// `HashMap` key order ([`Converter::prepare_phase`]).
     approximated_variables: Vec<Rc<RefCell<HmVariable>>>,
-    /// Equations to replicate over the grid: PDEs first (key-set order), then
-    /// the passive closure. Membership is checked by identity (`Rc::ptr_eq`) —
-    /// hsm-core used Java reference equality (`LinkedList.contains` on classes
-    /// without `equals`).
+    /// Equations to replicate over the grid: PDEs first (in the reference's
+    /// Java `HashMap` key order), then the passive closure. Membership is
+    /// checked by identity (`Rc::ptr_eq`) — hsm-core used Java reference
+    /// equality (`LinkedList.contains` on classes without `equals`).
     approximated_equations: Vec<Rc<RefCell<HmVariable>>>,
     /// Everything the previous two lists did not claim.
     not_approximated: Vec<Rc<RefCell<HmVariable>>>,
@@ -204,22 +206,30 @@ impl Converter {
 
     /// `preparePhase` — classify variables and build the grid iterator.
     fn prepare_phase(&mut self) -> Result<(), Diagnostic> {
-        // hsm-core iterates the `HashMap` key set; the IR table is
-        // insertion-ordered, so this is declaration order (see the crate
-        // README on the multi-spatial-variable naming consequence).
-        let variable_codes = self.variable_table.borrow().key_set();
+        // hsm-core's `preparePhase` iterates `vT.keySet()` — a Java `HashMap`
+        // view, so the collection order is hash-based, not declaration-based.
+        // The IR table is insertion-ordered; replay the keys through a model
+        // of the reference's `HashMap` ([`crate::java_hash_order`]) so the
+        // approximated-variable order — which fixes the `___apx` name
+        // components and the fastest grid axis — matches the reference for
+        // any spatial-variable declaration order.
+        let ordered: Vec<Rc<RefCell<HmVariable>>> = {
+            let table = self.variable_table.borrow();
+            let keys = table.key_set();
+            let variables = table.variables();
+            java_hash_order(&keys)
+                .map_err(|error| Diagnostic::new(error.to_string()))?
+                .into_iter()
+                .map(|index| Rc::clone(&variables[index]))
+                .collect()
+        };
 
         // Remember all approximated variables and PDEs.
-        for code in &variable_codes {
-            let variable = self
-                .variable_table
-                .borrow()
-                .get(code)
-                .expect("code from key_set");
+        for variable in &ordered {
             if variable.borrow().is_partial_derivative() {
-                self.approximated_equations.push(variable);
+                self.approximated_equations.push(Rc::clone(variable));
             } else if variable.borrow().is_sampled_spatial() {
-                self.approximated_variables.push(variable);
+                self.approximated_variables.push(Rc::clone(variable));
             }
         }
 
@@ -228,30 +238,20 @@ impl Converter {
         let mut is_ready = false;
         while !is_ready {
             is_ready = true;
-            for code in &variable_codes {
-                let variable = self
-                    .variable_table
-                    .borrow()
-                    .get(code)
-                    .expect("code from key_set");
-                if self.is_need_to_add_into_approximate_eq(&variable)? {
-                    self.approximated_equations.push(variable);
+            for variable in &ordered {
+                if self.is_need_to_add_into_approximate_eq(variable)? {
+                    self.approximated_equations.push(Rc::clone(variable));
                     is_ready = false;
                 }
             }
         }
 
         // Remember everything that is not approximated.
-        for code in &variable_codes {
-            let variable = self
-                .variable_table
-                .borrow()
-                .get(code)
-                .expect("code from key_set");
-            if !self.contains_approximated_equation(&variable)
-                && !self.contains_approximated_variable(&variable)
+        for variable in &ordered {
+            if !self.contains_approximated_equation(variable)
+                && !self.contains_approximated_variable(variable)
             {
-                self.not_approximated.push(variable);
+                self.not_approximated.push(Rc::clone(variable));
             }
         }
 

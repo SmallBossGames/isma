@@ -3,9 +3,10 @@
 //!
 //! The iterator walks the Cartesian product of the grid-point ranges of all
 //! approximated (sampled spatial) variables, odometer-style: the first
-//! variable is the most significant (slowest-changing), the last the fastest.
-//! Each step pairs every spatial variable with a concrete index in
-//! `[1; points_count]`.
+//! variable is the least significant (fastest-changing), the last the most
+//! significant (slowest-changing) — `FDMIndexIterator.next()` increments the
+//! first entry and carries into the next on overflow. Each step pairs every
+//! spatial variable with a concrete index in `[1; points_count]`.
 //!
 //! `FDMIndexedApxVar` in Java extends `HMSampledSpatialVariable` and copies
 //! the spatial variable's fields into itself; the port keeps the shared
@@ -137,9 +138,10 @@ impl IndexIterator {
         Ok(())
     }
 
-    /// `next()` — odometer increment (last variable fastest). The caller must
-    /// check [`at_end`](Self::at_end) first, exactly as the Kotlin phases do;
-    /// the guard mirrors the reference's "Iterator at the end!" throw.
+    /// `next()` — odometer increment (first variable fastest, carrying into
+    /// the next on overflow). The caller must check [`at_end`](Self::at_end)
+    /// first, exactly as the Kotlin phases do; the guard mirrors the
+    /// reference's "Iterator at the end!" throw.
     pub(crate) fn next(&mut self) -> Result<(), Diagnostic> {
         if self.at_end()? {
             return Err(Diagnostic::new("Iterator at the end!".to_owned()));

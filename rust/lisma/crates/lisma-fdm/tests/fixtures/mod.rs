@@ -1,6 +1,7 @@
-//! Hand-built PDE fixtures mirroring the Kotlin differential driver
-//! (`/tmp/fdm-driver/Fixtures.java`). The IR is constructed directly (the
-//! task-05 translator does not exist yet); object-sharing patterns follow the
+//! PDE fixtures mirroring the Kotlin differential driver
+//! (`/tmp/fdm-driver/Fixtures.java`), plus the corpus `ozone` model run
+//! through the real front-end chain (parse → translate). The hand-built
+//! fixtures construct the IR directly; object-sharing patterns follow the
 //! real pipeline:
 //!
 //! - operands reference the exact table objects (what the heal phase expects);
@@ -11,10 +12,13 @@
 //!   `CalcConstVisitor` would have computed one; constants whose right part
 //!   references a spatial variable stay uncalculated (value `None`).
 //!
-//! Declaration order matters for the two-spatial-variable fixture: the Java
-//! `HashMap` iteration order of the reference driver happened to put `x`
-//! before `z` in `approximated_variables`, and this module declares them in
-//! that order so the `___apx` name components line up (see the crate README).
+//! Declaration order is irrelevant to the conversion: the reference iterates
+//! its `HashMap`-backed variable table, and the converter replays that order
+//! ([`lisma_fdm`'s `java_hash_order` replica]). The two-spatial-variable
+//! fixture therefore declares its spatial variables in the corpus `ozone`
+//! order — `z` before `x` — while the reference driver declares `x` before
+//! `z`; the frozen goldens (from the reference) must match either way, which
+//! pins the order-independence.
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -25,12 +29,13 @@ use lisma_hsm::{
     HmVariable, HmVariableTable, Hsm, PdeOrder,
 };
 
-pub const FIXTURES: [&str; 5] = [
+pub const FIXTURES: [&str; 6] = [
     "heat_dirichlet",
     "heat_neumann",
     "advection",
     "coupled",
     "ozone2d",
+    "ozone",
 ];
 
 pub fn build(name: &str) -> Hsm {
@@ -40,8 +45,63 @@ pub fn build(name: &str) -> Hsm {
         "advection" => advection(),
         "coupled" => coupled(),
         "ozone2d" => ozone2d(),
+        "ozone" => corpus_ozone(),
         other => panic!("unknown fixture: {other}"),
     }
+}
+
+/// The corpus `ozone` model (`e2e-tests/models/ozone.lisma` — the only PDE
+/// model in the corpus, and the one with two spatial variables) through the
+/// real front-end chain: parse → translate. The goldens freeze the Kotlin
+/// reference driver's dumps of both stages (`/tmp/t07/driver/OzoneFdmDump.java`
+/// builds the same chain), so this fixture pins the corpus model that
+/// exposed the two-spatial-variable grid-axis gap.
+fn corpus_ozone() -> Hsm {
+    let path = models_dir()
+        .expect("e2e-tests/models not found above the crate")
+        .join("ozone.lisma");
+    let source = std::fs::read_to_string(&path)
+        .unwrap_or_else(|e| panic!("reading {}: {e}", path.display()));
+    let ast = lisma_parser::parse(&source).unwrap_or_else(|errors| {
+        panic!(
+            "parsing ozone.lisma:\n{}",
+            errors
+                .iter()
+                .map(|e| e.render())
+                .collect::<Vec<_>>()
+                .join("\n")
+        )
+    });
+    lisma_translator::translate(ast).unwrap_or_else(|errors| {
+        panic!(
+            "translating ozone.lisma:\n{}",
+            errors
+                .iter()
+                .map(|e| e.render())
+                .collect::<Vec<_>>()
+                .join("\n")
+        )
+    })
+}
+
+/// Whether the corpus models (`e2e-tests/models`) are reachable — the
+/// corpus-`ozone` fixture needs them; the differential harness skips it
+/// gracefully when they are absent (the backend differential's pattern).
+pub fn has_corpus() -> bool {
+    models_dir().is_some()
+}
+
+/// Walks up from the crate directory looking for `e2e-tests/models`.
+fn models_dir() -> Option<std::path::PathBuf> {
+    let mut dir = Some(std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR")));
+    while let Some(current) = dir {
+        let models = current.join("e2e-tests").join("models");
+        if models.is_dir() {
+            return Some(models);
+        }
+        dir = current.parent().map(|parent| parent.to_path_buf());
+    }
+    None
 }
 
 // ----------------------------------------------------------------------
@@ -389,13 +449,21 @@ fn coupled() -> Hsm {
 /// differentiated over x only, but z is sampled too, so the grid is replicated
 /// over both. `x[0,20] ByStep 5`, `z[30,50] ByStep 5`,
 /// `C1(t0) = 1`, `C2(t0) = 2`, `C1 = 0` / `C2 = 0` on x both sides.
+///
+/// The spatial variables are declared in the corpus `ozone` order (`z` before
+/// `x`) — opposite to the reference driver's declaration — pinning that the
+/// `___apx` name components follow the reference's `HashMap` key order, not
+/// the declaration order.
 fn ozone2d() -> Hsm {
     let mut model = Hsm::new();
     let table = model.variable_table();
 
-    let x = sampled(&table, "x", ApproximateType::ByStep, 0.0, 20.0, 5.0);
+    // Corpus ozone declares `z` first; the reference driver declares `x`
+    // first. The converter replays the reference's `HashMap` key order, so
+    // the frozen goldens match regardless (see the module doc).
     // Sampled but not differentiated (the real ozone shape) — still replicated.
     let _z = sampled(&table, "z", ApproximateType::ByStep, 30.0, 50.0, 5.0);
+    let x = sampled(&table, "x", ApproximateType::ByStep, 0.0, 20.0, 5.0);
     let kh = const_var(&table, "Kh", 4e-6);
     let k1 = const_var(&table, "k1", 0.5);
     let k2 = const_var(&table, "k2", 0.25);

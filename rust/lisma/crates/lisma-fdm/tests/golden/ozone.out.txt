@@ -1,0 +1,367 @@
+VAR C1___apx_1_1
+kind: derivative
+rp: poliz v:Kh c:0 c:2 v:C1___apx_1_1 op:* op:- v:C1___apx_2_1 op:+ c:25 op:/ op:* v:R1___apx_1_1 op:+
+initial: const C1@init_cond value 250000
+initial_rp: poliz fn:pow[( c:10)( c:6)] c:1 fn:pow[( c:0.1 v:x___apx_1 op:* c:1 op:-)( c:2)] op:- fn:pow[( c:0.1 v:x___apx_1 op:* c:1 op:-)( c:4)] c:2 op:/ op:+ op:* c:1 fn:pow[( c:0.1 v:z___apx_1 op:* c:4 op:-)( c:2)] op:- fn:pow[( c:0.1 v:z___apx_1 op:* c:4 op:-)( c:4)] c:2 op:/ op:+ op:*
+VAR C1___apx_1_2
+kind: derivative
+rp: poliz v:Kh c:0 c:2 v:C1___apx_1_2 op:* op:- v:C1___apx_2_2 op:+ c:25 op:/ op:* v:R1___apx_1_2 op:+
+initial: const C1@init_cond value 390625
+initial_rp: poliz fn:pow[( c:10)( c:6)] c:1 fn:pow[( c:0.1 v:x___apx_1 op:* c:1 op:-)( c:2)] op:- fn:pow[( c:0.1 v:x___apx_1 op:* c:1 op:-)( c:4)] c:2 op:/ op:+ op:* c:1 fn:pow[( c:0.1 v:z___apx_2 op:* c:4 op:-)( c:2)] op:- fn:pow[( c:0.1 v:z___apx_2 op:* c:4 op:-)( c:4)] c:2 op:/ op:+ op:*
+VAR C1___apx_1_3
+kind: derivative
+rp: poliz v:Kh c:0 c:2 v:C1___apx_1_3 op:* op:- v:C1___apx_2_3 op:+ c:25 op:/ op:* v:R1___apx_1_3 op:+
+initial: const C1@init_cond value 500000
+initial_rp: poliz fn:pow[( c:10)( c:6)] c:1 fn:pow[( c:0.1 v:x___apx_1 op:* c:1 op:-)( c:2)] op:- fn:pow[( c:0.1 v:x___apx_1 op:* c:1 op:-)( c:4)] c:2 op:/ op:+ op:* c:1 fn:pow[( c:0.1 v:z___apx_3 op:* c:4 op:-)( c:2)] op:- fn:pow[( c:0.1 v:z___apx_3 op:* c:4 op:-)( c:4)] c:2 op:/ op:+ op:*
+VAR C1___apx_1_4
+kind: derivative
+rp: poliz v:Kh c:0 c:2 v:C1___apx_1_4 op:* op:- v:C1___apx_2_4 op:+ c:25 op:/ op:* v:R1___apx_1_4 op:+
+initial: const C1@init_cond value 390625
+initial_rp: poliz fn:pow[( c:10)( c:6)] c:1 fn:pow[( c:0.1 v:x___apx_1 op:* c:1 op:-)( c:2)] op:- fn:pow[( c:0.1 v:x___apx_1 op:* c:1 op:-)( c:4)] c:2 op:/ op:+ op:* c:1 fn:pow[( c:0.1 v:z___apx_4 op:* c:4 op:-)( c:2)] op:- fn:pow[( c:0.1 v:z___apx_4 op:* c:4 op:-)( c:4)] c:2 op:/ op:+ op:*
+VAR C1___apx_2_1
+kind: derivative
+rp: poliz v:Kh v:C1___apx_1_1 c:2 v:C1___apx_2_1 op:* op:- v:C1___apx_3_1 op:+ c:25 op:/ op:* v:R1___apx_2_1 op:+
+initial: const C1@init_cond value 390625
+initial_rp: poliz fn:pow[( c:10)( c:6)] c:1 fn:pow[( c:0.1 v:x___apx_2 op:* c:1 op:-)( c:2)] op:- fn:pow[( c:0.1 v:x___apx_2 op:* c:1 op:-)( c:4)] c:2 op:/ op:+ op:* c:1 fn:pow[( c:0.1 v:z___apx_1 op:* c:4 op:-)( c:2)] op:- fn:pow[( c:0.1 v:z___apx_1 op:* c:4 op:-)( c:4)] c:2 op:/ op:+ op:*
+VAR C1___apx_2_2
+kind: derivative
+rp: poliz v:Kh v:C1___apx_1_2 c:2 v:C1___apx_2_2 op:* op:- v:C1___apx_3_2 op:+ c:25 op:/ op:* v:R1___apx_2_2 op:+
+initial: const C1@init_cond value 610351.5625
+initial_rp: poliz fn:pow[( c:10)( c:6)] c:1 fn:pow[( c:0.1 v:x___apx_2 op:* c:1 op:-)( c:2)] op:- fn:pow[( c:0.1 v:x___apx_2 op:* c:1 op:-)( c:4)] c:2 op:/ op:+ op:* c:1 fn:pow[( c:0.1 v:z___apx_2 op:* c:4 op:-)( c:2)] op:- fn:pow[( c:0.1 v:z___apx_2 op:* c:4 op:-)( c:4)] c:2 op:/ op:+ op:*
+VAR C1___apx_2_3
+kind: derivative
+rp: poliz v:Kh v:C1___apx_1_3 c:2 v:C1___apx_2_3 op:* op:- v:C1___apx_3_3 op:+ c:25 op:/ op:* v:R1___apx_2_3 op:+
+initial: const C1@init_cond value 781250
+initial_rp: poliz fn:pow[( c:10)( c:6)] c:1 fn:pow[( c:0.1 v:x___apx_2 op:* c:1 op:-)( c:2)] op:- fn:pow[( c:0.1 v:x___apx_2 op:* c:1 op:-)( c:4)] c:2 op:/ op:+ op:* c:1 fn:pow[( c:0.1 v:z___apx_3 op:* c:4 op:-)( c:2)] op:- fn:pow[( c:0.1 v:z___apx_3 op:* c:4 op:-)( c:4)] c:2 op:/ op:+ op:*
+VAR C1___apx_2_4
+kind: derivative
+rp: poliz v:Kh v:C1___apx_1_4 c:2 v:C1___apx_2_4 op:* op:- v:C1___apx_3_4 op:+ c:25 op:/ op:* v:R1___apx_2_4 op:+
+initial: const C1@init_cond value 610351.5625
+initial_rp: poliz fn:pow[( c:10)( c:6)] c:1 fn:pow[( c:0.1 v:x___apx_2 op:* c:1 op:-)( c:2)] op:- fn:pow[( c:0.1 v:x___apx_2 op:* c:1 op:-)( c:4)] c:2 op:/ op:+ op:* c:1 fn:pow[( c:0.1 v:z___apx_4 op:* c:4 op:-)( c:2)] op:- fn:pow[( c:0.1 v:z___apx_4 op:* c:4 op:-)( c:4)] c:2 op:/ op:+ op:*
+VAR C1___apx_3_1
+kind: derivative
+rp: poliz v:Kh v:C1___apx_2_1 c:2 v:C1___apx_3_1 op:* op:- v:C1___apx_4_1 op:+ c:25 op:/ op:* v:R1___apx_3_1 op:+
+initial: const C1@init_cond value 500000
+initial_rp: poliz fn:pow[( c:10)( c:6)] c:1 fn:pow[( c:0.1 v:x___apx_3 op:* c:1 op:-)( c:2)] op:- fn:pow[( c:0.1 v:x___apx_3 op:* c:1 op:-)( c:4)] c:2 op:/ op:+ op:* c:1 fn:pow[( c:0.1 v:z___apx_1 op:* c:4 op:-)( c:2)] op:- fn:pow[( c:0.1 v:z___apx_1 op:* c:4 op:-)( c:4)] c:2 op:/ op:+ op:*
+VAR C1___apx_3_2
+kind: derivative
+rp: poliz v:Kh v:C1___apx_2_2 c:2 v:C1___apx_3_2 op:* op:- v:C1___apx_4_2 op:+ c:25 op:/ op:* v:R1___apx_3_2 op:+
+initial: const C1@init_cond value 781250
+initial_rp: poliz fn:pow[( c:10)( c:6)] c:1 fn:pow[( c:0.1 v:x___apx_3 op:* c:1 op:-)( c:2)] op:- fn:pow[( c:0.1 v:x___apx_3 op:* c:1 op:-)( c:4)] c:2 op:/ op:+ op:* c:1 fn:pow[( c:0.1 v:z___apx_2 op:* c:4 op:-)( c:2)] op:- fn:pow[( c:0.1 v:z___apx_2 op:* c:4 op:-)( c:4)] c:2 op:/ op:+ op:*
+VAR C1___apx_3_3
+kind: derivative
+rp: poliz v:Kh v:C1___apx_2_3 c:2 v:C1___apx_3_3 op:* op:- v:C1___apx_4_3 op:+ c:25 op:/ op:* v:R1___apx_3_3 op:+
+initial: const C1@init_cond value 1000000
+initial_rp: poliz fn:pow[( c:10)( c:6)] c:1 fn:pow[( c:0.1 v:x___apx_3 op:* c:1 op:-)( c:2)] op:- fn:pow[( c:0.1 v:x___apx_3 op:* c:1 op:-)( c:4)] c:2 op:/ op:+ op:* c:1 fn:pow[( c:0.1 v:z___apx_3 op:* c:4 op:-)( c:2)] op:- fn:pow[( c:0.1 v:z___apx_3 op:* c:4 op:-)( c:4)] c:2 op:/ op:+ op:*
+VAR C1___apx_3_4
+kind: derivative
+rp: poliz v:Kh v:C1___apx_2_4 c:2 v:C1___apx_3_4 op:* op:- v:C1___apx_4_4 op:+ c:25 op:/ op:* v:R1___apx_3_4 op:+
+initial: const C1@init_cond value 781250
+initial_rp: poliz fn:pow[( c:10)( c:6)] c:1 fn:pow[( c:0.1 v:x___apx_3 op:* c:1 op:-)( c:2)] op:- fn:pow[( c:0.1 v:x___apx_3 op:* c:1 op:-)( c:4)] c:2 op:/ op:+ op:* c:1 fn:pow[( c:0.1 v:z___apx_4 op:* c:4 op:-)( c:2)] op:- fn:pow[( c:0.1 v:z___apx_4 op:* c:4 op:-)( c:4)] c:2 op:/ op:+ op:*
+VAR C1___apx_4_1
+kind: derivative
+rp: poliz v:Kh v:C1___apx_3_1 c:2 v:C1___apx_4_1 op:* op:- c:0 op:+ c:25 op:/ op:* v:R1___apx_4_1 op:+
+initial: const C1@init_cond value 390625
+initial_rp: poliz fn:pow[( c:10)( c:6)] c:1 fn:pow[( c:0.1 v:x___apx_4 op:* c:1 op:-)( c:2)] op:- fn:pow[( c:0.1 v:x___apx_4 op:* c:1 op:-)( c:4)] c:2 op:/ op:+ op:* c:1 fn:pow[( c:0.1 v:z___apx_1 op:* c:4 op:-)( c:2)] op:- fn:pow[( c:0.1 v:z___apx_1 op:* c:4 op:-)( c:4)] c:2 op:/ op:+ op:*
+VAR C1___apx_4_2
+kind: derivative
+rp: poliz v:Kh v:C1___apx_3_2 c:2 v:C1___apx_4_2 op:* op:- c:0 op:+ c:25 op:/ op:* v:R1___apx_4_2 op:+
+initial: const C1@init_cond value 610351.5625
+initial_rp: poliz fn:pow[( c:10)( c:6)] c:1 fn:pow[( c:0.1 v:x___apx_4 op:* c:1 op:-)( c:2)] op:- fn:pow[( c:0.1 v:x___apx_4 op:* c:1 op:-)( c:4)] c:2 op:/ op:+ op:* c:1 fn:pow[( c:0.1 v:z___apx_2 op:* c:4 op:-)( c:2)] op:- fn:pow[( c:0.1 v:z___apx_2 op:* c:4 op:-)( c:4)] c:2 op:/ op:+ op:*
+VAR C1___apx_4_3
+kind: derivative
+rp: poliz v:Kh v:C1___apx_3_3 c:2 v:C1___apx_4_3 op:* op:- c:0 op:+ c:25 op:/ op:* v:R1___apx_4_3 op:+
+initial: const C1@init_cond value 781250
+initial_rp: poliz fn:pow[( c:10)( c:6)] c:1 fn:pow[( c:0.1 v:x___apx_4 op:* c:1 op:-)( c:2)] op:- fn:pow[( c:0.1 v:x___apx_4 op:* c:1 op:-)( c:4)] c:2 op:/ op:+ op:* c:1 fn:pow[( c:0.1 v:z___apx_3 op:* c:4 op:-)( c:2)] op:- fn:pow[( c:0.1 v:z___apx_3 op:* c:4 op:-)( c:4)] c:2 op:/ op:+ op:*
+VAR C1___apx_4_4
+kind: derivative
+rp: poliz v:Kh v:C1___apx_3_4 c:2 v:C1___apx_4_4 op:* op:- c:0 op:+ c:25 op:/ op:* v:R1___apx_4_4 op:+
+initial: const C1@init_cond value 610351.5625
+initial_rp: poliz fn:pow[( c:10)( c:6)] c:1 fn:pow[( c:0.1 v:x___apx_4 op:* c:1 op:-)( c:2)] op:- fn:pow[( c:0.1 v:x___apx_4 op:* c:1 op:-)( c:4)] c:2 op:/ op:+ op:* c:1 fn:pow[( c:0.1 v:z___apx_4 op:* c:4 op:-)( c:2)] op:- fn:pow[( c:0.1 v:z___apx_4 op:* c:4 op:-)( c:4)] c:2 op:/ op:+ op:*
+VAR C2___apx_1_1
+kind: derivative
+rp: poliz v:Kh c:0 c:2 v:C2___apx_1_1 op:* op:- v:C2___apx_2_1 op:+ c:25 op:/ op:* v:R2___apx_1_1 op:+
+initial: const C2@init_cond value 250000000000
+initial_rp: poliz fn:pow[( c:10)( c:12)] c:1 fn:pow[( c:0.1 v:x___apx_1 op:* c:1 op:-)( c:2)] op:- fn:pow[( c:0.1 v:x___apx_1 op:* c:1 op:-)( c:4)] c:2 op:/ op:+ op:* c:1 fn:pow[( c:0.1 v:z___apx_1 op:* c:4 op:-)( c:2)] op:- fn:pow[( c:0.1 v:z___apx_1 op:* c:4 op:-)( c:4)] c:2 op:/ op:+ op:*
+VAR C2___apx_1_2
+kind: derivative
+rp: poliz v:Kh c:0 c:2 v:C2___apx_1_2 op:* op:- v:C2___apx_2_2 op:+ c:25 op:/ op:* v:R2___apx_1_2 op:+
+initial: const C2@init_cond value 390625000000
+initial_rp: poliz fn:pow[( c:10)( c:12)] c:1 fn:pow[( c:0.1 v:x___apx_1 op:* c:1 op:-)( c:2)] op:- fn:pow[( c:0.1 v:x___apx_1 op:* c:1 op:-)( c:4)] c:2 op:/ op:+ op:* c:1 fn:pow[( c:0.1 v:z___apx_2 op:* c:4 op:-)( c:2)] op:- fn:pow[( c:0.1 v:z___apx_2 op:* c:4 op:-)( c:4)] c:2 op:/ op:+ op:*
+VAR C2___apx_1_3
+kind: derivative
+rp: poliz v:Kh c:0 c:2 v:C2___apx_1_3 op:* op:- v:C2___apx_2_3 op:+ c:25 op:/ op:* v:R2___apx_1_3 op:+
+initial: const C2@init_cond value 500000000000
+initial_rp: poliz fn:pow[( c:10)( c:12)] c:1 fn:pow[( c:0.1 v:x___apx_1 op:* c:1 op:-)( c:2)] op:- fn:pow[( c:0.1 v:x___apx_1 op:* c:1 op:-)( c:4)] c:2 op:/ op:+ op:* c:1 fn:pow[( c:0.1 v:z___apx_3 op:* c:4 op:-)( c:2)] op:- fn:pow[( c:0.1 v:z___apx_3 op:* c:4 op:-)( c:4)] c:2 op:/ op:+ op:*
+VAR C2___apx_1_4
+kind: derivative
+rp: poliz v:Kh c:0 c:2 v:C2___apx_1_4 op:* op:- v:C2___apx_2_4 op:+ c:25 op:/ op:* v:R2___apx_1_4 op:+
+initial: const C2@init_cond value 390625000000
+initial_rp: poliz fn:pow[( c:10)( c:12)] c:1 fn:pow[( c:0.1 v:x___apx_1 op:* c:1 op:-)( c:2)] op:- fn:pow[( c:0.1 v:x___apx_1 op:* c:1 op:-)( c:4)] c:2 op:/ op:+ op:* c:1 fn:pow[( c:0.1 v:z___apx_4 op:* c:4 op:-)( c:2)] op:- fn:pow[( c:0.1 v:z___apx_4 op:* c:4 op:-)( c:4)] c:2 op:/ op:+ op:*
+VAR C2___apx_2_1
+kind: derivative
+rp: poliz v:Kh v:C2___apx_1_1 c:2 v:C2___apx_2_1 op:* op:- v:C2___apx_3_1 op:+ c:25 op:/ op:* v:R2___apx_2_1 op:+
+initial: const C2@init_cond value 390625000000
+initial_rp: poliz fn:pow[( c:10)( c:12)] c:1 fn:pow[( c:0.1 v:x___apx_2 op:* c:1 op:-)( c:2)] op:- fn:pow[( c:0.1 v:x___apx_2 op:* c:1 op:-)( c:4)] c:2 op:/ op:+ op:* c:1 fn:pow[( c:0.1 v:z___apx_1 op:* c:4 op:-)( c:2)] op:- fn:pow[( c:0.1 v:z___apx_1 op:* c:4 op:-)( c:4)] c:2 op:/ op:+ op:*
+VAR C2___apx_2_2
+kind: derivative
+rp: poliz v:Kh v:C2___apx_1_2 c:2 v:C2___apx_2_2 op:* op:- v:C2___apx_3_2 op:+ c:25 op:/ op:* v:R2___apx_2_2 op:+
+initial: const C2@init_cond value 610351562500
+initial_rp: poliz fn:pow[( c:10)( c:12)] c:1 fn:pow[( c:0.1 v:x___apx_2 op:* c:1 op:-)( c:2)] op:- fn:pow[( c:0.1 v:x___apx_2 op:* c:1 op:-)( c:4)] c:2 op:/ op:+ op:* c:1 fn:pow[( c:0.1 v:z___apx_2 op:* c:4 op:-)( c:2)] op:- fn:pow[( c:0.1 v:z___apx_2 op:* c:4 op:-)( c:4)] c:2 op:/ op:+ op:*
+VAR C2___apx_2_3
+kind: derivative
+rp: poliz v:Kh v:C2___apx_1_3 c:2 v:C2___apx_2_3 op:* op:- v:C2___apx_3_3 op:+ c:25 op:/ op:* v:R2___apx_2_3 op:+
+initial: const C2@init_cond value 781250000000
+initial_rp: poliz fn:pow[( c:10)( c:12)] c:1 fn:pow[( c:0.1 v:x___apx_2 op:* c:1 op:-)( c:2)] op:- fn:pow[( c:0.1 v:x___apx_2 op:* c:1 op:-)( c:4)] c:2 op:/ op:+ op:* c:1 fn:pow[( c:0.1 v:z___apx_3 op:* c:4 op:-)( c:2)] op:- fn:pow[( c:0.1 v:z___apx_3 op:* c:4 op:-)( c:4)] c:2 op:/ op:+ op:*
+VAR C2___apx_2_4
+kind: derivative
+rp: poliz v:Kh v:C2___apx_1_4 c:2 v:C2___apx_2_4 op:* op:- v:C2___apx_3_4 op:+ c:25 op:/ op:* v:R2___apx_2_4 op:+
+initial: const C2@init_cond value 610351562500
+initial_rp: poliz fn:pow[( c:10)( c:12)] c:1 fn:pow[( c:0.1 v:x___apx_2 op:* c:1 op:-)( c:2)] op:- fn:pow[( c:0.1 v:x___apx_2 op:* c:1 op:-)( c:4)] c:2 op:/ op:+ op:* c:1 fn:pow[( c:0.1 v:z___apx_4 op:* c:4 op:-)( c:2)] op:- fn:pow[( c:0.1 v:z___apx_4 op:* c:4 op:-)( c:4)] c:2 op:/ op:+ op:*
+VAR C2___apx_3_1
+kind: derivative
+rp: poliz v:Kh v:C2___apx_2_1 c:2 v:C2___apx_3_1 op:* op:- v:C2___apx_4_1 op:+ c:25 op:/ op:* v:R2___apx_3_1 op:+
+initial: const C2@init_cond value 500000000000
+initial_rp: poliz fn:pow[( c:10)( c:12)] c:1 fn:pow[( c:0.1 v:x___apx_3 op:* c:1 op:-)( c:2)] op:- fn:pow[( c:0.1 v:x___apx_3 op:* c:1 op:-)( c:4)] c:2 op:/ op:+ op:* c:1 fn:pow[( c:0.1 v:z___apx_1 op:* c:4 op:-)( c:2)] op:- fn:pow[( c:0.1 v:z___apx_1 op:* c:4 op:-)( c:4)] c:2 op:/ op:+ op:*
+VAR C2___apx_3_2
+kind: derivative
+rp: poliz v:Kh v:C2___apx_2_2 c:2 v:C2___apx_3_2 op:* op:- v:C2___apx_4_2 op:+ c:25 op:/ op:* v:R2___apx_3_2 op:+
+initial: const C2@init_cond value 781250000000
+initial_rp: poliz fn:pow[( c:10)( c:12)] c:1 fn:pow[( c:0.1 v:x___apx_3 op:* c:1 op:-)( c:2)] op:- fn:pow[( c:0.1 v:x___apx_3 op:* c:1 op:-)( c:4)] c:2 op:/ op:+ op:* c:1 fn:pow[( c:0.1 v:z___apx_2 op:* c:4 op:-)( c:2)] op:- fn:pow[( c:0.1 v:z___apx_2 op:* c:4 op:-)( c:4)] c:2 op:/ op:+ op:*
+VAR C2___apx_3_3
+kind: derivative
+rp: poliz v:Kh v:C2___apx_2_3 c:2 v:C2___apx_3_3 op:* op:- v:C2___apx_4_3 op:+ c:25 op:/ op:* v:R2___apx_3_3 op:+
+initial: const C2@init_cond value 1000000000000
+initial_rp: poliz fn:pow[( c:10)( c:12)] c:1 fn:pow[( c:0.1 v:x___apx_3 op:* c:1 op:-)( c:2)] op:- fn:pow[( c:0.1 v:x___apx_3 op:* c:1 op:-)( c:4)] c:2 op:/ op:+ op:* c:1 fn:pow[( c:0.1 v:z___apx_3 op:* c:4 op:-)( c:2)] op:- fn:pow[( c:0.1 v:z___apx_3 op:* c:4 op:-)( c:4)] c:2 op:/ op:+ op:*
+VAR C2___apx_3_4
+kind: derivative
+rp: poliz v:Kh v:C2___apx_2_4 c:2 v:C2___apx_3_4 op:* op:- v:C2___apx_4_4 op:+ c:25 op:/ op:* v:R2___apx_3_4 op:+
+initial: const C2@init_cond value 781250000000
+initial_rp: poliz fn:pow[( c:10)( c:12)] c:1 fn:pow[( c:0.1 v:x___apx_3 op:* c:1 op:-)( c:2)] op:- fn:pow[( c:0.1 v:x___apx_3 op:* c:1 op:-)( c:4)] c:2 op:/ op:+ op:* c:1 fn:pow[( c:0.1 v:z___apx_4 op:* c:4 op:-)( c:2)] op:- fn:pow[( c:0.1 v:z___apx_4 op:* c:4 op:-)( c:4)] c:2 op:/ op:+ op:*
+VAR C2___apx_4_1
+kind: derivative
+rp: poliz v:Kh v:C2___apx_3_1 c:2 v:C2___apx_4_1 op:* op:- c:0 op:+ c:25 op:/ op:* v:R2___apx_4_1 op:+
+initial: const C2@init_cond value 390625000000
+initial_rp: poliz fn:pow[( c:10)( c:12)] c:1 fn:pow[( c:0.1 v:x___apx_4 op:* c:1 op:-)( c:2)] op:- fn:pow[( c:0.1 v:x___apx_4 op:* c:1 op:-)( c:4)] c:2 op:/ op:+ op:* c:1 fn:pow[( c:0.1 v:z___apx_1 op:* c:4 op:-)( c:2)] op:- fn:pow[( c:0.1 v:z___apx_1 op:* c:4 op:-)( c:4)] c:2 op:/ op:+ op:*
+VAR C2___apx_4_2
+kind: derivative
+rp: poliz v:Kh v:C2___apx_3_2 c:2 v:C2___apx_4_2 op:* op:- c:0 op:+ c:25 op:/ op:* v:R2___apx_4_2 op:+
+initial: const C2@init_cond value 610351562500
+initial_rp: poliz fn:pow[( c:10)( c:12)] c:1 fn:pow[( c:0.1 v:x___apx_4 op:* c:1 op:-)( c:2)] op:- fn:pow[( c:0.1 v:x___apx_4 op:* c:1 op:-)( c:4)] c:2 op:/ op:+ op:* c:1 fn:pow[( c:0.1 v:z___apx_2 op:* c:4 op:-)( c:2)] op:- fn:pow[( c:0.1 v:z___apx_2 op:* c:4 op:-)( c:4)] c:2 op:/ op:+ op:*
+VAR C2___apx_4_3
+kind: derivative
+rp: poliz v:Kh v:C2___apx_3_3 c:2 v:C2___apx_4_3 op:* op:- c:0 op:+ c:25 op:/ op:* v:R2___apx_4_3 op:+
+initial: const C2@init_cond value 781250000000
+initial_rp: poliz fn:pow[( c:10)( c:12)] c:1 fn:pow[( c:0.1 v:x___apx_4 op:* c:1 op:-)( c:2)] op:- fn:pow[( c:0.1 v:x___apx_4 op:* c:1 op:-)( c:4)] c:2 op:/ op:+ op:* c:1 fn:pow[( c:0.1 v:z___apx_3 op:* c:4 op:-)( c:2)] op:- fn:pow[( c:0.1 v:z___apx_3 op:* c:4 op:-)( c:4)] c:2 op:/ op:+ op:*
+VAR C2___apx_4_4
+kind: derivative
+rp: poliz v:Kh v:C2___apx_3_4 c:2 v:C2___apx_4_4 op:* op:- c:0 op:+ c:25 op:/ op:* v:R2___apx_4_4 op:+
+initial: const C2@init_cond value 610351562500
+initial_rp: poliz fn:pow[( c:10)( c:12)] c:1 fn:pow[( c:0.1 v:x___apx_4 op:* c:1 op:-)( c:2)] op:- fn:pow[( c:0.1 v:x___apx_4 op:* c:1 op:-)( c:4)] c:2 op:/ op:+ op:* c:1 fn:pow[( c:0.1 v:z___apx_4 op:* c:4 op:-)( c:2)] op:- fn:pow[( c:0.1 v:z___apx_4 op:* c:4 op:-)( c:4)] c:2 op:/ op:+ op:*
+VAR Kh
+kind: algebraic
+rp: poliz c:4 fn:pow[( c:10)( c:6 op:-)] op:*
+VAR Kv___apx_1_1
+kind: algebraic
+rp: poliz fn:pow[( c:10)( c:8 op:-)] fn:exp[( v:z___apx_1 c:5 op:/)] op:*
+VAR Kv___apx_1_2
+kind: algebraic
+rp: poliz fn:pow[( c:10)( c:8 op:-)] fn:exp[( v:z___apx_2 c:5 op:/)] op:*
+VAR Kv___apx_1_3
+kind: algebraic
+rp: poliz fn:pow[( c:10)( c:8 op:-)] fn:exp[( v:z___apx_3 c:5 op:/)] op:*
+VAR Kv___apx_1_4
+kind: algebraic
+rp: poliz fn:pow[( c:10)( c:8 op:-)] fn:exp[( v:z___apx_4 c:5 op:/)] op:*
+VAR Kv___apx_2_1
+kind: algebraic
+rp: poliz fn:pow[( c:10)( c:8 op:-)] fn:exp[( v:z___apx_1 c:5 op:/)] op:*
+VAR Kv___apx_2_2
+kind: algebraic
+rp: poliz fn:pow[( c:10)( c:8 op:-)] fn:exp[( v:z___apx_2 c:5 op:/)] op:*
+VAR Kv___apx_2_3
+kind: algebraic
+rp: poliz fn:pow[( c:10)( c:8 op:-)] fn:exp[( v:z___apx_3 c:5 op:/)] op:*
+VAR Kv___apx_2_4
+kind: algebraic
+rp: poliz fn:pow[( c:10)( c:8 op:-)] fn:exp[( v:z___apx_4 c:5 op:/)] op:*
+VAR Kv___apx_3_1
+kind: algebraic
+rp: poliz fn:pow[( c:10)( c:8 op:-)] fn:exp[( v:z___apx_1 c:5 op:/)] op:*
+VAR Kv___apx_3_2
+kind: algebraic
+rp: poliz fn:pow[( c:10)( c:8 op:-)] fn:exp[( v:z___apx_2 c:5 op:/)] op:*
+VAR Kv___apx_3_3
+kind: algebraic
+rp: poliz fn:pow[( c:10)( c:8 op:-)] fn:exp[( v:z___apx_3 c:5 op:/)] op:*
+VAR Kv___apx_3_4
+kind: algebraic
+rp: poliz fn:pow[( c:10)( c:8 op:-)] fn:exp[( v:z___apx_4 c:5 op:/)] op:*
+VAR Kv___apx_4_1
+kind: algebraic
+rp: poliz fn:pow[( c:10)( c:8 op:-)] fn:exp[( v:z___apx_1 c:5 op:/)] op:*
+VAR Kv___apx_4_2
+kind: algebraic
+rp: poliz fn:pow[( c:10)( c:8 op:-)] fn:exp[( v:z___apx_2 c:5 op:/)] op:*
+VAR Kv___apx_4_3
+kind: algebraic
+rp: poliz fn:pow[( c:10)( c:8 op:-)] fn:exp[( v:z___apx_3 c:5 op:/)] op:*
+VAR Kv___apx_4_4
+kind: algebraic
+rp: poliz fn:pow[( c:10)( c:8 op:-)] fn:exp[( v:z___apx_4 c:5 op:/)] op:*
+VAR R1___apx_1_1
+kind: algebraic
+rp: poliz v:k1 op:- v:C1___apx_1_1 op:* v:k2 v:C1___apx_1_1 op:* v:C2___apx_1_1 op:* op:- c:7.4 fn:pow[( c:10)( c:16)] op:* v:k3 op:* op:+ v:k4 v:C2___apx_1_1 op:* op:+
+VAR R1___apx_1_2
+kind: algebraic
+rp: poliz v:k1 op:- v:C1___apx_1_2 op:* v:k2 v:C1___apx_1_2 op:* v:C2___apx_1_2 op:* op:- c:7.4 fn:pow[( c:10)( c:16)] op:* v:k3 op:* op:+ v:k4 v:C2___apx_1_2 op:* op:+
+VAR R1___apx_1_3
+kind: algebraic
+rp: poliz v:k1 op:- v:C1___apx_1_3 op:* v:k2 v:C1___apx_1_3 op:* v:C2___apx_1_3 op:* op:- c:7.4 fn:pow[( c:10)( c:16)] op:* v:k3 op:* op:+ v:k4 v:C2___apx_1_3 op:* op:+
+VAR R1___apx_1_4
+kind: algebraic
+rp: poliz v:k1 op:- v:C1___apx_1_4 op:* v:k2 v:C1___apx_1_4 op:* v:C2___apx_1_4 op:* op:- c:7.4 fn:pow[( c:10)( c:16)] op:* v:k3 op:* op:+ v:k4 v:C2___apx_1_4 op:* op:+
+VAR R1___apx_2_1
+kind: algebraic
+rp: poliz v:k1 op:- v:C1___apx_2_1 op:* v:k2 v:C1___apx_2_1 op:* v:C2___apx_2_1 op:* op:- c:7.4 fn:pow[( c:10)( c:16)] op:* v:k3 op:* op:+ v:k4 v:C2___apx_2_1 op:* op:+
+VAR R1___apx_2_2
+kind: algebraic
+rp: poliz v:k1 op:- v:C1___apx_2_2 op:* v:k2 v:C1___apx_2_2 op:* v:C2___apx_2_2 op:* op:- c:7.4 fn:pow[( c:10)( c:16)] op:* v:k3 op:* op:+ v:k4 v:C2___apx_2_2 op:* op:+
+VAR R1___apx_2_3
+kind: algebraic
+rp: poliz v:k1 op:- v:C1___apx_2_3 op:* v:k2 v:C1___apx_2_3 op:* v:C2___apx_2_3 op:* op:- c:7.4 fn:pow[( c:10)( c:16)] op:* v:k3 op:* op:+ v:k4 v:C2___apx_2_3 op:* op:+
+VAR R1___apx_2_4
+kind: algebraic
+rp: poliz v:k1 op:- v:C1___apx_2_4 op:* v:k2 v:C1___apx_2_4 op:* v:C2___apx_2_4 op:* op:- c:7.4 fn:pow[( c:10)( c:16)] op:* v:k3 op:* op:+ v:k4 v:C2___apx_2_4 op:* op:+
+VAR R1___apx_3_1
+kind: algebraic
+rp: poliz v:k1 op:- v:C1___apx_3_1 op:* v:k2 v:C1___apx_3_1 op:* v:C2___apx_3_1 op:* op:- c:7.4 fn:pow[( c:10)( c:16)] op:* v:k3 op:* op:+ v:k4 v:C2___apx_3_1 op:* op:+
+VAR R1___apx_3_2
+kind: algebraic
+rp: poliz v:k1 op:- v:C1___apx_3_2 op:* v:k2 v:C1___apx_3_2 op:* v:C2___apx_3_2 op:* op:- c:7.4 fn:pow[( c:10)( c:16)] op:* v:k3 op:* op:+ v:k4 v:C2___apx_3_2 op:* op:+
+VAR R1___apx_3_3
+kind: algebraic
+rp: poliz v:k1 op:- v:C1___apx_3_3 op:* v:k2 v:C1___apx_3_3 op:* v:C2___apx_3_3 op:* op:- c:7.4 fn:pow[( c:10)( c:16)] op:* v:k3 op:* op:+ v:k4 v:C2___apx_3_3 op:* op:+
+VAR R1___apx_3_4
+kind: algebraic
+rp: poliz v:k1 op:- v:C1___apx_3_4 op:* v:k2 v:C1___apx_3_4 op:* v:C2___apx_3_4 op:* op:- c:7.4 fn:pow[( c:10)( c:16)] op:* v:k3 op:* op:+ v:k4 v:C2___apx_3_4 op:* op:+
+VAR R1___apx_4_1
+kind: algebraic
+rp: poliz v:k1 op:- v:C1___apx_4_1 op:* v:k2 v:C1___apx_4_1 op:* v:C2___apx_4_1 op:* op:- c:7.4 fn:pow[( c:10)( c:16)] op:* v:k3 op:* op:+ v:k4 v:C2___apx_4_1 op:* op:+
+VAR R1___apx_4_2
+kind: algebraic
+rp: poliz v:k1 op:- v:C1___apx_4_2 op:* v:k2 v:C1___apx_4_2 op:* v:C2___apx_4_2 op:* op:- c:7.4 fn:pow[( c:10)( c:16)] op:* v:k3 op:* op:+ v:k4 v:C2___apx_4_2 op:* op:+
+VAR R1___apx_4_3
+kind: algebraic
+rp: poliz v:k1 op:- v:C1___apx_4_3 op:* v:k2 v:C1___apx_4_3 op:* v:C2___apx_4_3 op:* op:- c:7.4 fn:pow[( c:10)( c:16)] op:* v:k3 op:* op:+ v:k4 v:C2___apx_4_3 op:* op:+
+VAR R1___apx_4_4
+kind: algebraic
+rp: poliz v:k1 op:- v:C1___apx_4_4 op:* v:k2 v:C1___apx_4_4 op:* v:C2___apx_4_4 op:* op:- c:7.4 fn:pow[( c:10)( c:16)] op:* v:k3 op:* op:+ v:k4 v:C2___apx_4_4 op:* op:+
+VAR R2___apx_1_1
+kind: algebraic
+rp: poliz v:k1 v:C1___apx_1_1 op:* v:k2 v:C1___apx_1_1 op:* v:C2___apx_1_1 op:* op:- v:k4 v:C2___apx_1_1 op:* op:-
+VAR R2___apx_1_2
+kind: algebraic
+rp: poliz v:k1 v:C1___apx_1_2 op:* v:k2 v:C1___apx_1_2 op:* v:C2___apx_1_2 op:* op:- v:k4 v:C2___apx_1_2 op:* op:-
+VAR R2___apx_1_3
+kind: algebraic
+rp: poliz v:k1 v:C1___apx_1_3 op:* v:k2 v:C1___apx_1_3 op:* v:C2___apx_1_3 op:* op:- v:k4 v:C2___apx_1_3 op:* op:-
+VAR R2___apx_1_4
+kind: algebraic
+rp: poliz v:k1 v:C1___apx_1_4 op:* v:k2 v:C1___apx_1_4 op:* v:C2___apx_1_4 op:* op:- v:k4 v:C2___apx_1_4 op:* op:-
+VAR R2___apx_2_1
+kind: algebraic
+rp: poliz v:k1 v:C1___apx_2_1 op:* v:k2 v:C1___apx_2_1 op:* v:C2___apx_2_1 op:* op:- v:k4 v:C2___apx_2_1 op:* op:-
+VAR R2___apx_2_2
+kind: algebraic
+rp: poliz v:k1 v:C1___apx_2_2 op:* v:k2 v:C1___apx_2_2 op:* v:C2___apx_2_2 op:* op:- v:k4 v:C2___apx_2_2 op:* op:-
+VAR R2___apx_2_3
+kind: algebraic
+rp: poliz v:k1 v:C1___apx_2_3 op:* v:k2 v:C1___apx_2_3 op:* v:C2___apx_2_3 op:* op:- v:k4 v:C2___apx_2_3 op:* op:-
+VAR R2___apx_2_4
+kind: algebraic
+rp: poliz v:k1 v:C1___apx_2_4 op:* v:k2 v:C1___apx_2_4 op:* v:C2___apx_2_4 op:* op:- v:k4 v:C2___apx_2_4 op:* op:-
+VAR R2___apx_3_1
+kind: algebraic
+rp: poliz v:k1 v:C1___apx_3_1 op:* v:k2 v:C1___apx_3_1 op:* v:C2___apx_3_1 op:* op:- v:k4 v:C2___apx_3_1 op:* op:-
+VAR R2___apx_3_2
+kind: algebraic
+rp: poliz v:k1 v:C1___apx_3_2 op:* v:k2 v:C1___apx_3_2 op:* v:C2___apx_3_2 op:* op:- v:k4 v:C2___apx_3_2 op:* op:-
+VAR R2___apx_3_3
+kind: algebraic
+rp: poliz v:k1 v:C1___apx_3_3 op:* v:k2 v:C1___apx_3_3 op:* v:C2___apx_3_3 op:* op:- v:k4 v:C2___apx_3_3 op:* op:-
+VAR R2___apx_3_4
+kind: algebraic
+rp: poliz v:k1 v:C1___apx_3_4 op:* v:k2 v:C1___apx_3_4 op:* v:C2___apx_3_4 op:* op:- v:k4 v:C2___apx_3_4 op:* op:-
+VAR R2___apx_4_1
+kind: algebraic
+rp: poliz v:k1 v:C1___apx_4_1 op:* v:k2 v:C1___apx_4_1 op:* v:C2___apx_4_1 op:* op:- v:k4 v:C2___apx_4_1 op:* op:-
+VAR R2___apx_4_2
+kind: algebraic
+rp: poliz v:k1 v:C1___apx_4_2 op:* v:k2 v:C1___apx_4_2 op:* v:C2___apx_4_2 op:* op:- v:k4 v:C2___apx_4_2 op:* op:-
+VAR R2___apx_4_3
+kind: algebraic
+rp: poliz v:k1 v:C1___apx_4_3 op:* v:k2 v:C1___apx_4_3 op:* v:C2___apx_4_3 op:* op:- v:k4 v:C2___apx_4_3 op:* op:-
+VAR R2___apx_4_4
+kind: algebraic
+rp: poliz v:k1 v:C1___apx_4_4 op:* v:k2 v:C1___apx_4_4 op:* v:C2___apx_4_4 op:* op:- v:k4 v:C2___apx_4_4 op:* op:-
+VAR TIME
+kind: derivative
+rp: infix c:1
+initial: unnamed_const <unnamed_const> value 0
+initial_rp: infix c:0
+VAR k1
+kind: const
+rp: poliz c:6.031
+value: 6.031
+VAR k2
+kind: const
+rp: poliz c:4.66 fn:pow[( c:10)( c:16 op:-)] op:*
+value: 0.000000000000000466
+VAR k3
+kind: algebraic
+rp: poliz fn:exp[( c:22.62 op:- fn:sin[( c:3.141592653589793 v:time op:* c:43200 op:/)] op:/)]
+VAR k4
+kind: algebraic
+rp: poliz fn:exp[( c:7.601 op:- fn:sin[( c:3.141592653589793 v:time op:* c:43200 op:/)] op:/)]
+VAR pi
+kind: const
+rp: poliz c:3.1416
+value: 3.1416
+VAR time
+kind: derivative
+rp: poliz c:1
+initial: unnamed_const <unnamed_const> value 0
+initial_rp: infix c:0
+VAR x___apx_1
+kind: const
+rp: none
+value: 0
+VAR x___apx_2
+kind: const
+rp: none
+value: 5
+VAR x___apx_3
+kind: const
+rp: none
+value: 10
+VAR x___apx_4
+kind: const
+rp: none
+value: 15
+VAR z___apx_1
+kind: const
+rp: none
+value: 30
+VAR z___apx_2
+kind: const
+rp: none
+value: 35
+VAR z___apx_3
+kind: const
+rp: none
+value: 40
+VAR z___apx_4
+kind: const
+rp: none
+value: 45

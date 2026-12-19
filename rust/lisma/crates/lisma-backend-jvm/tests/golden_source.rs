@@ -9,15 +9,19 @@
 //! `java_hash_order` module), so the equation/`y[idx]`/column ordering matches
 //! the Kotlin-compiled source for every corpus model - there is no ordering
 //! divergence. Whole-corpus behavioural parity (byte-identical result streams
-//! for 35 of 36 models; `ozone` diverges in values only, a frozen `lisma-fdm`
-//! gap) is asserted in `differential.rs`. See the crate README.
+//! for all 36 corpus models) is asserted in `differential.rs`. See the crate
+//! README.
 //!
 //! To regenerate a golden: set `LISMA_UPDATE_GOLDEN=1` and run this test.
 
 mod common;
 
 /// Models whose emitted source the Rust backend reproduces byte-for-byte.
-const MATCHING_MODELS: &[&str] = &["Ex1", "ball", "sedlo", "2equations"];
+/// `ozone` (the PDE model with two spatial variables) joined once the
+/// `lisma-fdm` grid-axis fix made its converted HSM — and with it the emitted
+/// source — byte-identical to the Kotlin-compiled one; it has no pseudo-states,
+/// so its source carries no run-varying generated codes.
+const MATCHING_MODELS: &[&str] = &["Ex1", "ball", "sedlo", "2equations", "ozone"];
 
 fn golden_path(model: &str) -> String {
     format!(

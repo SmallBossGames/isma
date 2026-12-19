@@ -25,6 +25,7 @@ non-PDE model degenerates to computing constant values.
 | `fdm/FDMIndexIterator`, `fdm/FDMIndexedApxVar` | `grid`       | grid-point enumeration, per-point constants     |
 | `core/service/PDEInitialValueCalculator`  | `initial_value`   | compile-time constant/initial evaluation        |
 | `fdm/FDMStatic` (`APX_PREFIX`)            | `converter`       | the `___apx` name prefix                        |
+| — (Java `HashMap` key-set order)          | `java_hash_order` | the reference's iteration-order emulation       |
 | (differential tooling)                    | `dump`            | canonical structural dump of a variable table   |
 
 `fdm/FDMContext` is deliberately **not** ported: it is legacy scaffolding with
@@ -46,9 +47,11 @@ source PDEs/spatial variables, evaluate the new ODEs' initial values).
 
 * unit tests for the stencils, the initial-value calculator (degree-based
   `sin`/`cos`, the unary-plus fall-through bug), and the error paths;
-* `tests/differential.rs`, which converts the hand-built PDE fixtures with this
-  crate and the reference `FDMConverter` (separate Java driver) and compares the
-  canonical dumps byte-for-byte.
+* `tests/differential.rs`, which converts the PDE fixtures — five hand-built
+  (mirroring the driver's `Fixtures.java`) plus the corpus `ozone` model
+  through the real front-end chain (parse → translate) — with this crate and
+  the reference `FDMConverter` (separate Java driver), and compares the
+  canonical dumps (input and converted stages) byte-for-byte.
 
 The goldens in `tests/golden/` freeze the reference discretization (stencil
 shapes, grid indexing, boundary substitution, `___apx` naming, computed initial
@@ -70,6 +73,17 @@ of `tests/differential.rs`; `dump.rs` is the Rust side of the dump format.
 * **Neumann BCs replace the whole derivative** at the boundary grid point
   (`derOrder > 0` branches in `addSubst`); Dirichlet conditions replace only
   the missing stencil neighbour.
+* **`HashMap` key-set iteration order.** The reference's `preparePhase`
+  iterates its `HashMap`-backed variable table, so the approximated-variable
+  order — which fixes which `___apx` name component belongs to which spatial
+  variable and which grid axis the odometer counts fastest — is hash-based,
+  not declaration-based. The converter replays the IR's insertion-ordered keys
+  through a faithful model of `java.util.HashMap` (`java_hash_order`, a
+  replica of the backend's canonical copy) and collects in that order: the
+  conversion is independent of the model's declaration order and matches the
+  reference for any order. The `ozone2d` fixture declares `z` before `x` (the
+  corpus order) while the reference driver declares `x` before `z` — the
+  frozen goldens match either way, pinning this.
 * **`BY_NUMBER_OF_PIECES n`** yields `n` grid points at `from + (i-1)·step`
   with `step = (to - from)/n` — the domain endpoint is *not* a grid point.
 
@@ -109,10 +123,11 @@ Notes for the end-to-end verification (Task 10):
 
 * Ozone declares `z` **before** `x`, but only differentiates over `x`; `z` is
   still replicated (it is a sampled spatial variable), so the grid is the 4×4
-  Cartesian product and generated names carry two index components. The order
-  of the name components follows the converted model's table iteration order —
-  verify it against the live Kotlin chain when porting the whole pipeline
-  (the fixtures here pin the reference *driver's* order, not the translator's).
+  Cartesian product and generated names carry two index components. The name
+  components follow the reference's `HashMap` key order (`x` before `z` for
+  ozone's keys), replayed by the converter — verified byte-identical against
+  the live Kotlin chain: both the translated and converted dumps are frozen as
+  the `ozone` fixture's goldens, and the corpus model itself is a fixture.
 * Ozone has boundary edges on **both** `x` and `z` (`edge C1=0 on z both;`
   etc.), but `z` boundaries are inert for the conversion: `addSubst` only
   queries boundaries of the operand's own spatial variable (`x`).

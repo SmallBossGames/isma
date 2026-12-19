@@ -29,6 +29,7 @@
 //! | `fdm/FDMIndexedApxVar`                 |                   | per-point constant variables   |
 //! | `core/service/PDEInitialValueCalculator` | [`initial_value`] | compile-time constant/initial evaluation |
 //! | `fdm/FDMStatic` (`APX_PREFIX`)         | [`converter`]     | the `___apx` name prefix       |
+//! | — (Java `HashMap` key-set order)       | [`java_hash_order`] | the reference's iteration-order emulation |
 //! | (differential tooling)                 | [`dump`]          | canonical structural dump of   |
 //! |                                        |                   | a variable table (parity test) |
 //!
@@ -46,13 +47,13 @@
 //!   verbatim, including their typos (`Calculator don't undastand …`,
 //!   `Cant find mapped variable`).
 //! - **Iteration order.** hsm-core's `HMVariableTable` is a `HashMap`, so its
-//!   `keySet()` order is unspecified; the IR port uses an insertion-ordered
-//!   table (see `lisma-hsm`). The converter therefore enumerates variables in
-//!   declaration order. With one spatial variable this is all there is; with
-//!   several, the order fixes which `___apx` name component belongs to which
-//!   spatial variable (and the grid enumeration order). The generated systems
-//!   are isomorphic under that permutation — see the crate README for the
-//!   differential-test treatment of the 2-D case.
+//!   `keySet()` order is hash-based, not declaration-based; the IR port's
+//!   table is insertion-ordered (see `lisma-hsm`). The converter therefore
+//!   replays the key sequence through a faithful model of Java's `HashMap`
+//!   ([`java_hash_order`], a replica of the backend's canonical copy) and
+//!   collects the approximated variables/equations in that order — the
+//!   `___apx` name components and the grid enumeration then match the Kotlin
+//!   reference for any spatial-variable declaration order.
 //! - **Shared right parts.** Java shares the original right-part expression
 //!   object between the source equation and all its grid copies; the port
 //!   clones per copy. `correctRightParts` never mutates the old expression in
@@ -79,6 +80,7 @@ mod converter;
 pub mod dump;
 mod grid;
 mod initial_value;
+mod java_hash_order;
 
 use std::error;
 use std::fmt;

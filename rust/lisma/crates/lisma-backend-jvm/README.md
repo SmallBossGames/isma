@@ -109,35 +109,28 @@ differential tests skip cleanly when the pre-built bundle is absent, keeping the
 crate headlessly testable; set `ISMA_COMPILER_CLI` / `ISMA_RUNNER_CLI` to
 override the bundle locators (the `e2e-tests` convention).
 
-**Result: 35 of the 36 corpus models produce byte-identical result streams to
-the Kotlin-compiled artifact.** The backend replays the Java `HashMap` iteration
+**Result: all 36 corpus models produce byte-identical result streams to the
+Kotlin-compiled artifact.** The backend replays the Java `HashMap` iteration
 order of the Kotlin `HMVariableTable` (`java_hash_order`), so the baked
 `DaeSystem` column layout — and every `y[idx]` index — matches; there is no
 equation-ordering divergence.
 
-### Known divergence: `ozone` solution values (frozen `lisma-fdm` gap)
+### `ozone`: the two-spatial-variable PDE case (resolved)
 
-`ozone` — the only PDE model and the only one with *two* spatial variables
-(`z`, `x`) — is the single corpus model whose result stream is **not**
-byte-identical to the Kotlin-compiled artifact. The divergence is in the solution
-**values**; the result-column layout (names and order) is still byte-identical,
-and the parity test asserts exactly that invariant for it.
+`ozone` — the only PDE model in the corpus and the only one with *two* spatial
+variables (`z`, `x`) — used to be the single model whose result stream was not
+byte-identical. The root cause was in `lisma-fdm`, not this backend: the Kotlin
+`FDMConverter` collects its approximated variables in its `HashMap`-backed
+variable table's key order, so the `___apx` name components follow the hash
+order (`x` before `z` for ozone's keys), while the Rust converter followed the
+IR's declaration order (`z` before `x`) and transposed the grid. The fix (in
+`lisma-fdm`) replays the reference's `HashMap` key order through a faithful
+model of Java's `HashMap`, making the conversion independent of declaration
+order — see that crate's README and its corpus-`ozone` fixture goldens.
 
-The root cause is in the frozen `lisma-fdm` crate, not this backend. Dumping the
-converted HSM on both sides shows the Rust converter's two-spatial-variable grid
-indexing is transposed relative to the Kotlin `FDMConverter`: stencil neighbours
-and `___apx_<i>_<j>` grid references land on the swapped axis, and some grid
-references resolve to a bare `0` where the reference keeps a grid variable. The
-backend renders whatever HSM it is handed faithfully — the emitted-source diff
-mirrors the FDM-dump diff — so the wrong discretization flows through to the
-simulation values.
-
-`lisma-fdm`'s fixture validation hand-tuned its `ozone2d` fixture's spatial
-declaration order to the reference `HashMap` order (its test docs flag this as
-fragile) and never exercised the corpus model's `(z, x)` order. Fixing it is an
-adjudication for the `lisma-fdm` owner; this backend cannot work around a wrong
-HSM without re-implementing the converter, so `ozone` is reported rather than
-patched here.
+Parity is now verified at every level for `ozone`: the converted HSM dump, the
+emitted Java source (a `golden_source.rs` snapshot), and the runner's result
+stream are all byte-identical to the Kotlin chain.
 
 ### Reproduced reference quirks
 

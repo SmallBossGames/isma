@@ -7,5 +7,13 @@ edition.workspace = true
 [dependencies]
 lisma-hsm = { path = "../lisma-hsm" }
 
+[dev-dependencies]
+# Test-only: the differential harness freezes the corpus `ozone` model
+# (e2e-tests/models/ozone.lisma) as a fixture — the full front-end chain
+# (parse -> translate) feeds the converter, matching the Kotlin reference
+# driver's input.
+lisma-parser = { path = "../lisma-parser" }
+lisma-translator = { path = "../lisma-translator" }
+
 [lints]
 workspace = true

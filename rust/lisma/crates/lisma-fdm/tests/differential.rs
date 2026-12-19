@@ -2,13 +2,16 @@
 //!
 //! # What this proves
 //!
-//! For each hand-built PDE fixture (see [`fixtures`]), the converted HSM —
-//! dumped in the canonical format of [`lisma_fdm::dump`] — is byte-identical
-//! to the dump produced by the reference Kotlin pipeline
+//! For each PDE fixture (see [`fixtures`]), the converted HSM — dumped in the
+//! canonical format of [`lisma_fdm::dump`] — is byte-identical to the dump
+//! produced by the reference Kotlin pipeline
 //! (`hsm-fdm`'s `FDMConverter` + `hsm-core`'s `PDEInitialValueCalculator`)
 //! for the same fixture. The goldens freeze the reference discretization:
 //! stencil shapes, grid indexing, boundary substitution, `___apx` naming and
-//! the computed initial values.
+//! the computed initial values. Five fixtures are hand-built (mirroring the
+//! driver's `Fixtures.java`); `ozone` is the corpus model itself, run through
+//! the real front-end chain against the reference driver's dumps of both
+//! stages.
 //!
 //! # Regenerating the goldens
 //!
@@ -22,14 +25,22 @@
 //!    `FdmDump.java` (main: build fixture -> dump input -> `convert()` ->
 //!    dump output). Compile with `javac -cp
 //!    hsm-core/build/classes/merged:hsm-fdm/build/classes/kotlin/main:<kotlin-stdlib.jar>`.
-//! 3. Run `java FdmDump <fixture> <dir>` for each name in [`fixtures::FIXTURES`]
-//!    and copy the `.in.txt`/`.out.txt` files over `tests/golden/`.
+//! 3. Run `java FdmDump <fixture> <dir>` for each hand-built fixture name in
+//!    [`fixtures::FIXTURES`] and copy the `.in.txt`/`.out.txt` files over
+//!    `tests/golden/`.
+//! 4. For the corpus `ozone` fixture, run `/tmp/t07/driver/OzoneFdmDump.java`
+//!    (`java OzoneFdmDump <e2e-tests/models/ozone.lisma> <in.txt> <out.txt>`,
+//!    classpath: `hsm-core` + `hsm-fdm` + `lisma-translator-hsm` merged
+//!    classes + antlr4-runtime + kotlin-stdlib) and copy the two dumps over
+//!    `tests/golden/ozone.in.txt` / `ozone.out.txt`.
 //!
-//! The fixture declaration order must keep matching the reference driver's
-//! `approximated_variables` order for the two-spatial-variable case (the
-//! reference `HashMap` order is frozen in the goldens; if a JDK change ever
-//! flips it, regenerate and swap the `x`/`z` declaration order in
-//! [`fixtures::ozone2d`]).
+//! Declaration order is not part of the contract: the reference collects its
+//! approximated variables in its `HashMap` key order and the converter
+//! replays that order, so the two-spatial-variable fixture intentionally
+//! declares `z` before `x` (the corpus `ozone` order) while the reference
+//! driver declares `x` before `z` — the frozen goldens must match either way.
+//! If a JDK change ever flips the reference's iteration order, regenerate the
+//! goldens (no declaration-order swap needed).
 
 #[path = "fixtures/mod.rs"]
 mod fixtures;
@@ -47,6 +58,10 @@ fn golden(stage: &str, name: &str) -> String {
 #[test]
 fn converted_models_match_the_kotlin_converter() {
     for name in fixtures::FIXTURES {
+        if name == "ozone" && !fixtures::has_corpus() {
+            eprintln!("corpus models not found; skipping the ozone fixture");
+            continue;
+        }
         let model = fixtures::build(name);
         let input = dump(&model.variable_table().borrow());
         assert_eq!(

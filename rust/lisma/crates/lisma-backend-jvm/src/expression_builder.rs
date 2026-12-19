@@ -330,7 +330,7 @@ mod tests {
     #[test]
     fn derivative_renders_state_slot() {
         let hsm = model();
-        let provider = EquationIndexProvider::new(&hsm);
+        let provider = EquationIndexProvider::new(&hsm).expect("java hash order");
         let x = hsm.variable_table().borrow().get("x").unwrap();
         let mut exp = HmExpression::new();
         exp.add_operand(Rc::clone(&x));
@@ -341,7 +341,7 @@ mod tests {
     #[test]
     fn const_renders_java_literal() {
         let hsm = model();
-        let provider = EquationIndexProvider::new(&hsm);
+        let provider = EquationIndexProvider::new(&hsm).expect("java hash order");
         let exp = HmExpression::const_expr(60.0);
         let rendered = build_expression_for(&provider, &exp, false, false).unwrap();
         assert_eq!(rendered, "60.0 ");
@@ -350,7 +350,7 @@ mod tests {
     #[test]
     fn algebraic_reference_renders_per_context() {
         let hsm = model();
-        let provider = EquationIndexProvider::new(&hsm);
+        let provider = EquationIndexProvider::new(&hsm).expect("java hash order");
         let a = hsm.variable_table().borrow().get("a").unwrap();
         let mut exp = HmExpression::new();
         exp.add_operand(Rc::clone(&a));
@@ -376,7 +376,7 @@ mod tests {
             a.borrow_mut().set_right_part(right);
             Rc::clone(&a)
         };
-        let provider = EquationIndexProvider::new(&hsm);
+        let provider = EquationIndexProvider::new(&hsm).expect("java hash order");
         let mut exp = HmExpression::new();
         exp.add_operand(Rc::clone(&a_handle));
         // Deep context: the AE's right part is inlined parenthesized.
@@ -396,7 +396,7 @@ mod tests {
             right.add_operand(Rc::clone(&a));
             a.borrow_mut().set_right_part(right);
         }
-        let provider = EquationIndexProvider::new(&hsm);
+        let provider = EquationIndexProvider::new(&hsm).expect("java hash order");
         let a = hsm.variable_table().borrow().get("a").unwrap();
         let result = build_expression_for(
             &provider,
@@ -415,7 +415,7 @@ mod tests {
     #[test]
     fn logical_operators_render_as_java() {
         let hsm = model();
-        let provider = EquationIndexProvider::new(&hsm);
+        let provider = EquationIndexProvider::new(&hsm).expect("java hash order");
         let x = hsm.variable_table().borrow().get("x").unwrap();
         let mut exp = HmExpression::new();
         exp.add_operand(Rc::clone(&x));
@@ -432,7 +432,7 @@ mod tests {
     #[test]
     fn function_mapping_and_quirk() {
         let hsm = model();
-        let provider = EquationIndexProvider::new(&hsm);
+        let provider = EquationIndexProvider::new(&hsm).expect("java hash order");
         let x = hsm.variable_table().borrow().get("x").unwrap();
 
         // sin(x)
@@ -473,7 +473,7 @@ mod tests {
     #[test]
     fn unknown_function_renders_null_call() {
         let hsm = model();
-        let provider = EquationIndexProvider::new(&hsm);
+        let provider = EquationIndexProvider::new(&hsm).expect("java hash order");
         let function = ExpFunctionOperand::new("myfun");
         let mut exp = HmExpression::new();
         exp.tokens_mut().push(ExpToken::Function(function));
@@ -484,7 +484,7 @@ mod tests {
     #[test]
     fn poliz_input_is_converted_first() {
         let hsm = model();
-        let provider = EquationIndexProvider::new(&hsm);
+        let provider = EquationIndexProvider::new(&hsm).expect("java hash order");
         let x = hsm.variable_table().borrow().get("x").unwrap();
         // Infix x * 2, stored as POLIZ.
         let mut infix = HmExpression::new();
@@ -500,7 +500,7 @@ mod tests {
     #[test]
     fn operand_without_variable_appends_nothing() {
         let hsm = model();
-        let provider = EquationIndexProvider::new(&hsm);
+        let provider = EquationIndexProvider::new(&hsm).expect("java hash order");
         let mut exp = HmExpression::new();
         exp.add(ExpToken::Operand(ExpOperand::new(None)));
         let rendered = build_expression_for(&provider, &exp, false, true).unwrap();

@@ -34,6 +34,7 @@ only at compile time.
 | `hsm-jvm/SourceCodeCompiler` (in-process javac) | `javac` | the `javac` subprocess |
 | — | `config` | javac/calcmodel resolution (`ISMA_` env vars) |
 | — | `double` | Java-compatible `double` literals |
+| — (Java `HashMap` semantics) | `java_hash_order` | Java `HashMap` iteration-order emulation so the baked equation/`y[idx]`/column order matches the Kotlin artifact |
 
 The converter / event-evaluator / expression-builder / index-provider services
 were deliberately deferred out of `lisma-hsm` (Task 04) into this crate, because
@@ -98,34 +99,45 @@ corpus and:
 
 1. **loadability** — loads every emitted `.class` through the unchanged
    `LismaModelRuntime` and instantiates it (proving calcmodel/JDK-only links);
-2. **stream parity** — for the models whose emitted shape is reproduced
-   byte-for-byte, compares the runner's result streams, byte-for-byte, against
-   the Kotlin-compiled `.class` (from the pre-built bundle compiler CLI) under
-   identical parameters.
+2. **stream parity** — compares the runner's result streams, byte-for-byte,
+   against the Kotlin-compiled `.class` (from the pre-built bundle compiler
+   CLI) under identical parameters, for the whole corpus.
 
-`tests/golden_source.rs` freezes the emitted Java source for the matching
-models (`LISMA_UPDATE_GOLDEN=1` regenerates). Both differential tests skip
-cleanly when the pre-built bundle is absent, keeping the crate headlessly
-testable; set `ISMA_COMPILER_CLI` / `ISMA_RUNNER_CLI` to override the bundle
-locators (the `e2e-tests` convention).
+`tests/golden_source.rs` freezes the emitted Java source for a set of models
+(`LISMA_UPDATE_GOLDEN=1` regenerates) as emitter-regression snapshots. Both
+differential tests skip cleanly when the pre-built bundle is absent, keeping the
+crate headlessly testable; set `ISMA_COMPILER_CLI` / `ISMA_RUNNER_CLI` to
+override the bundle locators (the `e2e-tests` convention).
 
-### Known divergence: ODE/AE iteration order (frozen-crate gap)
+**Result: 35 of the 36 corpus models produce byte-identical result streams to
+the Kotlin-compiled artifact.** The backend replays the Java `HashMap` iteration
+order of the Kotlin `HMVariableTable` (`java_hash_order`), so the baked
+`DaeSystem` column layout — and every `y[idx]` index — matches; there is no
+equation-ordering divergence.
 
-Some corpus models diverge from the Kotlin-compiled artifact **only** in the
-order of their differential/algebraic equations. The Kotlin
-`AnalyzedHybridSystemClassBuilder` renders `hsm.variableTable.odes` / `.algs` /
-`.setters` in `HashMap`/`HashSet` iteration order (hash-based, effectively
-arbitrary), while the frozen `lisma-hsm` IR stores these tables as
-insertion-ordered `indexmap`s. The equations and their values are identical —
-only their position (and thus the baked `y[idx]` indices and the runner's result
-column order) differs.
+### Known divergence: `ozone` solution values (frozen `lisma-fdm` gap)
 
-This gap lives in the **translator/IR layer (frozen crates), not the backend**,
-so it is reported rather than worked around here. Models unaffected by it
-(Ex1, ball, sedlo, 2equations) reproduce byte-for-byte and achieve identical
-result streams; the rest are covered by the loadability test. Fixing it
-(re-ordering the tables to Kotlin's hash order, or making the Kotlin side
-insertion-ordered) is an adjudication for the IR/translator owners.
+`ozone` — the only PDE model and the only one with *two* spatial variables
+(`z`, `x`) — is the single corpus model whose result stream is **not**
+byte-identical to the Kotlin-compiled artifact. The divergence is in the solution
+**values**; the result-column layout (names and order) is still byte-identical,
+and the parity test asserts exactly that invariant for it.
+
+The root cause is in the frozen `lisma-fdm` crate, not this backend. Dumping the
+converted HSM on both sides shows the Rust converter's two-spatial-variable grid
+indexing is transposed relative to the Kotlin `FDMConverter`: stencil neighbours
+and `___apx_<i>_<j>` grid references land on the swapped axis, and some grid
+references resolve to a bare `0` where the reference keeps a grid variable. The
+backend renders whatever HSM it is handed faithfully — the emitted-source diff
+mirrors the FDM-dump diff — so the wrong discretization flows through to the
+simulation values.
+
+`lisma-fdm`'s fixture validation hand-tuned its `ozone2d` fixture's spatial
+declaration order to the reference `HashMap` order (its test docs flag this as
+fragile) and never exercised the corpus model's `(z, x)` order. Fixing it is an
+adjudication for the `lisma-fdm` owner; this backend cannot work around a wrong
+HSM without re-implementing the converter, so `ozone` is reported rather than
+patched here.
 
 ### Reproduced reference quirks
 

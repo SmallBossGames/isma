@@ -1,22 +1,16 @@
 //! Golden/snapshot tests for the emitted Java source.
 //!
 //! The emitted source is a deterministic function of the analyzed HSM, so it is
-//! frozen as a golden file and compared byte-for-byte for the models whose
-//! emitted shape the Rust backend reproduces exactly.
+//! frozen as a golden file and compared byte-for-byte. These goldens are
+//! emitter-regression snapshots: [`MATCHING_MODELS`] were verified to match the
+//! Kotlin-compiled source byte-for-byte and guard the renderer against drift.
 //!
-//! # Known divergence: ODE/AE iteration order (frozen-crate gap)
-//!
-//! Some corpus models diverge from the Kotlin-compiled golden *only* in the
-//! order of their differential/algebraic equations. The Kotlin
-//! `AnalyzedHybridSystemClassBuilder` renders `hsm.variableTable.odes` /
-//! `.algs` / `.setters` in `HashMap`/`HashSet` iteration order (hash-based,
-//! effectively arbitrary), while the frozen `lisma-hsm` IR stores these tables
-//! as insertion-ordered `indexmap`s. The equations and their values are
-//! identical — only their position (and thus the baked `y[idx]` indices)
-//! differs. This gap lives in the translator/IR layer (frozen crates), not in
-//! the backend, so those models are covered here only by a "compiles cleanly"
-//! assertion, not a golden comparison. See the crate README for the full
-//! analysis.
+//! The backend replays the Kotlin artifact's `HashMap` iteration order (the
+//! `java_hash_order` module), so the equation/`y[idx]`/column ordering matches
+//! the Kotlin-compiled source for every corpus model - there is no ordering
+//! divergence. Whole-corpus behavioural parity (byte-identical result streams
+//! for 35 of 36 models; `ozone` diverges in values only, a frozen `lisma-fdm`
+//! gap) is asserted in `differential.rs`. See the crate README.
 //!
 //! To regenerate a golden: set `LISMA_UPDATE_GOLDEN=1` and run this test.
 
@@ -68,10 +62,11 @@ fn matching_models_reproduce_the_golden_source() {
 }
 
 /// Every corpus model must compile cleanly through the full Rust chain
-/// (parse -> translate -> FDM-if-PDE -> backend). Models outside
-/// [`MATCHING_MODELS`] diverge from the Kotlin golden only in ODE/AE ordering
-/// (see the module doc), so they are covered here by a successful-compile
-/// assertion rather than a byte comparison.
+/// (parse -> translate -> FDM-if-PDE -> backend). The byte-for-byte golden
+/// comparison is limited to [`MATCHING_MODELS`] (emitter-regression snapshots);
+/// whole-corpus parity is asserted at the result-stream level in
+/// `differential.rs`, so here every model is covered by a successful-compile
+/// assertion.
 #[test]
 fn all_corpus_models_compile_cleanly() {
     let models = match common::models_dir() {

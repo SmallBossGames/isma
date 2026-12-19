@@ -9,23 +9,35 @@
 //!    against calcmodel/JDK only (a stray reference to a deleted module would
 //!    fail class definition or instantiation).
 //!
-//! 2. **Stream parity** — for the models whose emitted shape the backend
-//!    reproduces byte-for-byte, the Rust-emitted `.class` and the
-//!    Kotlin-compiled `.class` (from the pre-built bundle compiler CLI) are run
-//!    through the unchanged `simulation-runner-cli` with identical parameters;
-//!    the raw result streams must be byte-identical.
+//! 2. **Stream parity** — the Rust-emitted `.class` and the Kotlin-compiled
+//!    `.class` (from the pre-built bundle compiler CLI) are run through the
+//!    unchanged `simulation-runner-cli` with identical parameters; the raw
+//!    result streams must be byte-identical. The backend replays the Kotlin
+//!    artifact's `HashMap` iteration order (the `java_hash_order` module), so
+//!    the baked `DaeSystem` column layout matches for every model except
+//!    [`KNOWN_DIVERGENT`].
 //!
-//! # Known divergence: ODE/AE iteration order (frozen-crate gap)
+//! # Result: 35 of 36 corpus models are byte-identical
 //!
-//! Models outside the parity set diverge from the Kotlin-compiled artifact
-//! *only* in the order of their differential/algebraic equations (Kotlin
-//! `HashMap`/`HashSet` hash-order vs the frozen `lisma-hsm` IR's insertion-order
-//! `indexmap`s). Because the runner derives the result-column layout from the
-//! model's baked-in `DaeSystem`, a different equation order yields a different
-//! column order in the stream — so byte-parity does not hold for those models
-//! even though the equations and values are identical. This gap lives in the
-//! translator/IR layer (frozen crates), not the backend. Those models are
-//! covered by the loadability test, not the parity test. See the crate README.
+//! # Known divergence: `ozone` solution values (frozen `lisma-fdm` gap)
+//!
+//! `ozone` — the only PDE model and the only one with *two* spatial variables
+//! (`z`, `x`) — is the single corpus model whose result stream is **not**
+//! byte-identical to the Kotlin-compiled artifact. The divergence is in the
+//! solution **values**; its result-column layout (names and order) is still
+//! byte-identical, and the parity test asserts exactly that invariant for it.
+//!
+//! The root cause is in the frozen `lisma-fdm` crate, not this backend: dumping
+//! the converted HSM on both sides shows the Rust converter's two-spatial-variable
+//! grid indexing is transposed relative to the Kotlin `FDMConverter` (stencil
+//! neighbours and `___apx_<i>_<j>` grid references land on the swapped axis, and
+//! some grid references resolve to a bare `0`). The backend renders whatever HSM
+//! it is given faithfully — the emitted-source diff mirrors the FDM-dump diff —
+//! so the wrong discretization flows through to the simulation. `lisma-fdm`'s
+//! fixture validation hand-tuned its `ozone2d` fixture's declaration order to the
+//! reference `HashMap` order and never exercised the corpus model's `(z, x)`
+//! order. Fixing it is an adjudication for the `lisma-fdm` owner; this backend
+//! cannot work around a wrong HSM without re-implementing the converter.
 //!
 //! Both tests skip cleanly when the pre-built bundle is absent, keeping the
 //! crate headlessly testable. Set `ISMA_COMPILER_CLI` / `ISMA_RUNNER_CLI` to
@@ -77,10 +89,12 @@ const MANIFEST: &[(&str, f64, f64, f64)] = &[
     ("ozone", 0.0, 100.0, 0.05),
 ];
 
-/// Models whose emitted shape the Rust backend reproduces byte-for-byte, so a
-/// true stream-parity assertion holds. Others are covered by loadability only
-/// (see the module doc).
-const PARITY_MODELS: &[&str] = &["Ex1", "ball", "sedlo", "2equations"];
+/// Models with a known divergence from the Kotlin-compiled artifact (see the
+/// module doc). Every other corpus model must produce a byte-identical result
+/// stream. `ozone`'s solution values diverge (frozen `lisma-fdm`
+/// two-spatial-variable gap) but its result-column layout still matches, so the
+/// parity test asserts that invariant for it instead of byte-identity.
+const KNOWN_DIVERGENT: &[&str] = &["ozone"];
 
 /// An integration method used identically for both artifacts in a parity run.
 const METHOD: &str = "Runge-Kutta 2-3";
@@ -325,24 +339,22 @@ fn all_corpus_models_load_via_runtime() {
 }
 
 /// The Rust-emitted and Kotlin-compiled `.class` produce byte-identical result
-/// streams for the models whose emitted shape the backend reproduces exactly.
+/// streams for every corpus model except the known divergence (`ozone`), whose
+/// result-column layout is still asserted to match. See the module doc.
 #[test]
-fn differential_stream_parity_on_matching_models() {
+fn differential_stream_parity_on_corpus() {
     let Some(bundle) = resolve_bundle() else {
         eprintln!("bundle not found; skipping differential test");
         return;
     };
     let models = corpus_models();
+    assert!(!models.is_empty(), "no corpus models found");
     let tmp = std::env::temp_dir().join("lisma-t07-diff");
     std::fs::create_dir_all(&tmp).unwrap();
-    let driver_dir = tmp.join("driver");
-    compile_driver(&bundle, &driver_dir).expect("compile load driver");
 
-    let mut compared = 0;
+    let mut identical = 0;
+    let mut layout_only = 0;
     for (name, source, start, end, step) in &models {
-        if !PARITY_MODELS.contains(&name.as_str()) {
-            continue;
-        }
         let rust_class = tmp.join(format!("{name}.rust.class"));
         let kotlin_class = tmp.join(format!("{name}.kotlin.class"));
 
@@ -355,24 +367,61 @@ fn differential_stream_parity_on_matching_models() {
         compile_kotlin(&bundle, source, &kotlin_class)
             .unwrap_or_else(|e| panic!("{name}: Kotlin compile failed: {e}"));
 
-        // Both load through the unchanged runtime.
-        load_model(&bundle, &driver_dir, &rust_class, *start)
-            .unwrap_or_else(|e| panic!("{name}: Rust class load failed: {e}"));
-        load_model(&bundle, &driver_dir, &kotlin_class, *start)
-            .unwrap_or_else(|e| panic!("{name}: Kotlin class load failed: {e}"));
-
-        // Identical parameters -> byte-identical streams.
+        // Identical parameters -> result streams.
         let rust_stream = run_runner(&bundle, &rust_class, *start, *end, *step)
             .unwrap_or_else(|e| panic!("{name}: Rust run failed: {e}"));
         let kotlin_stream = run_runner(&bundle, &kotlin_class, *start, *end, *step)
             .unwrap_or_else(|e| panic!("{name}: Kotlin run failed: {e}"));
 
-        assert_eq!(
-            rust_stream, kotlin_stream,
-            "{name}: result streams diverge from the Kotlin-compiled artifact"
-        );
-        compared += 1;
+        if KNOWN_DIVERGENT.contains(&name.as_str()) {
+            // Documented divergence (frozen `lisma-fdm` two-spatial-variable
+            // gap): the solution values differ, but the baked DaeSystem column
+            // layout - the result-column names and order the runner derives
+            // from it - must still match.
+            let (r_names, _) = parse_result_header(&rust_stream);
+            let (k_names, _) = parse_result_header(&kotlin_stream);
+            assert_eq!(
+                r_names, k_names,
+                "{name}: result-column layout diverges (only the values should)"
+            );
+            layout_only += 1;
+        } else {
+            assert_eq!(
+                rust_stream, kotlin_stream,
+                "{name}: result streams diverge from the Kotlin-compiled artifact"
+            );
+            identical += 1;
+        }
     }
-    assert!(compared > 0, "no parity models found");
-    eprintln!("stream parity verified on {compared} models");
+    assert!(identical > 0, "no parity models found");
+    eprintln!("stream parity verified: {identical} byte-identical + {layout_only} layout-only");
+}
+
+/// Parses the ISMA result-binary header (big-endian `short` column count, then
+/// per column a `short` name length + UTF-8 name). Returns the column names and
+/// the byte offset where the row data begins.
+fn parse_result_header(bytes: &[u8]) -> (Vec<String>, usize) {
+    use std::io::{Cursor, Read};
+    let mut cur = Cursor::new(bytes);
+    let mut cnt = [0u8; 2];
+    if cur.read_exact(&mut cnt).is_err() {
+        return (Vec::new(), 0);
+    }
+    let column_count = u16::from_be_bytes(cnt) as usize;
+    let mut names = Vec::with_capacity(column_count);
+    let mut pos = 2usize;
+    for _ in 0..column_count {
+        let mut len_bytes = [0u8; 2];
+        if cur.read_exact(&mut len_bytes).is_err() {
+            break;
+        }
+        let len = u16::from_be_bytes(len_bytes) as usize;
+        let mut name_bytes = vec![0u8; len];
+        if cur.read_exact(&mut name_bytes).is_err() {
+            break;
+        }
+        pos += 2 + len;
+        names.push(String::from_utf8_lossy(&name_bytes).into_owned());
+    }
+    (names, pos)
 }

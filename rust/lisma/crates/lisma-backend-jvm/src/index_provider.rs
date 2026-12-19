@@ -15,6 +15,8 @@ use std::collections::HashMap;
 
 use lisma_hsm::Hsm;
 
+use crate::java_hash_order;
+
 /// hsm-core `common/IndexProvider` — the array-code rendering context of the
 /// expression builder.
 pub trait IndexProvider {
@@ -49,24 +51,33 @@ pub struct EquationIndexProvider {
 
 impl EquationIndexProvider {
     /// Builds the index sets from the model's global ODE and algebraic
-    /// equation lists, in declaration order.
-    pub fn new(hsm: &Hsm) -> Self {
+    /// equation lists, in **`java.util.HashMap` iteration order** — the order
+    /// the Kotlin `EquationIndexProvider` assigns indices in (it streams
+    /// `variableTable.odes`/`.algs`, filtered views of a `HashMap`). The baked
+    /// `y[idx]` indices and the runner's result columns follow this order.
+    ///
+    /// Fails only if a variable table's key set collides densely enough to
+    /// treeify a `HashMap` bin (see [`java_hash_order`]) — unreachable for
+    /// real identifier sets, surfaced as a hard diagnostic rather than guessed.
+    pub fn new(hsm: &Hsm) -> Result<Self, String> {
         let table_handle = hsm.variable_table();
         let table = table_handle.borrow();
+        let odes = java_hash_order::ordered_odes(&table)?;
+        let algs = java_hash_order::ordered_algs(&table)?;
         let mut de_indices = HashMap::new();
-        for (index, ode) in table.get_odes().iter().enumerate() {
+        for (index, ode) in odes.iter().enumerate() {
             let code = ode.borrow().code().to_owned();
             de_indices.entry(code).or_insert(index);
         }
         let mut ae_indices = HashMap::new();
-        for (index, ae) in table.get_algs().iter().enumerate() {
+        for (index, ae) in algs.iter().enumerate() {
             let code = ae.borrow().code().to_owned();
             ae_indices.entry(code).or_insert(index);
         }
-        Self {
+        Ok(Self {
             de_indices,
             ae_indices,
-        }
+        })
     }
 
     /// The generated DE index of `code`, if the global table declares one.
@@ -125,7 +136,7 @@ mod tests {
             table.add(Rc::new(RefCell::new(HmVariable::algebraic("b"))));
         }
 
-        let provider = EquationIndexProvider::new(&hsm);
+        let provider = EquationIndexProvider::new(&hsm).expect("java hash order");
         assert_eq!(provider.get_differential_equation_index("x"), Some(0));
         assert_eq!(provider.get_differential_equation_index("y"), Some(1));
         assert_eq!(provider.get_algebraic_equation_index("a"), Some(0));
@@ -142,7 +153,7 @@ mod tests {
             table.add(Rc::new(RefCell::new(HmVariable::derivative("x"))));
             table.add(Rc::new(RefCell::new(HmVariable::algebraic("a"))));
         }
-        let provider = EquationIndexProvider::new(&hsm);
+        let provider = EquationIndexProvider::new(&hsm).expect("java hash order");
         assert_eq!(provider.get_differential_array_code("x"), "y[0]");
         assert_eq!(provider.get_algebraic_array_code("a"), "a.getValue(0)");
         assert_eq!(

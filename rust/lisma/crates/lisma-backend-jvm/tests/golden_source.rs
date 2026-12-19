@@ -51,6 +51,7 @@ fn matching_models_reproduce_the_golden_source() {
         let golden = golden_path(model);
         if std::env::var("LISMA_UPDATE_GOLDEN").is_ok() {
             std::fs::write(&golden, &source).unwrap();
+            checked += 1;
             continue;
         }
         let expected = std::fs::read_to_string(&golden).unwrap_or_else(|_| {

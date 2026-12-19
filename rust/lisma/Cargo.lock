@@ -49,6 +49,8 @@ name = "lisma-fdm"
 version = "0.1.0"
 dependencies = [
  "lisma-hsm",
+ "lisma-parser",
+ "lisma-translator",
 ]
 
 [[package]]

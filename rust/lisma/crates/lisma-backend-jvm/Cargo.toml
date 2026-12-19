@@ -1,0 +1,11 @@
+[package]
+name = "lisma-backend-jvm"
+description = "JVM codegen backend: HSM -> Java source -> javac -> .class"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+lisma-hsm = { path = "../lisma-hsm" }
+
+[lints]
+workspace = true

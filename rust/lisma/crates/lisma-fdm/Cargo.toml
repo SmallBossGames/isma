@@ -1,0 +1,11 @@
+[package]
+name = "lisma-fdm"
+description = "Finite-difference PDE -> ODE conversion over the HSM IR"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+lisma-hsm = { path = "../lisma-hsm" }
+
+[lints]
+workspace = true

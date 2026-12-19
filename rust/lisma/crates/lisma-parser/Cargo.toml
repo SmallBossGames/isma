@@ -1,0 +1,11 @@
+[package]
+name = "lisma-parser"
+description = "LISMA AST and recursive-descent/Pratt parser"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+lisma-lexer = { path = "../lisma-lexer" }
+
+[lints]
+workspace = true

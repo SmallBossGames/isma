@@ -1,0 +1,12 @@
+[package]
+name = "lisma-translator"
+description = "LISMA AST -> HSM lowering"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+lisma-parser = { path = "../lisma-parser" }
+lisma-hsm = { path = "../lisma-hsm" }
+
+[lints]
+workspace = true

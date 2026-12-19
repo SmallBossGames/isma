@@ -1,0 +1,16 @@
+[package]
+name = "lisma-lsp"
+description = "LISMA language server (semantic tokens); emits the isma-lsp binary"
+version.workspace = true
+edition.workspace = true
+autobins = false
+
+[[bin]]
+name = "isma-lsp"
+path = "src/main.rs"
+
+[dependencies]
+lisma-lexer = { path = "../lisma-lexer" }
+
+[lints]
+workspace = true

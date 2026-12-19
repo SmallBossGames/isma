@@ -1,0 +1,31 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/lisma-lexer",
+    "crates/lisma-parser",
+    "crates/lisma-hsm",
+    "crates/lisma-translator",
+    "crates/lisma-fdm",
+    "crates/lisma-backend-jvm",
+    "crates/lisma-compiler-cli",
+    "crates/lisma-lsp",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+
+[workspace.dependencies]
+# Shared dependencies are declared here as they are introduced.
+# Insertion-ordered maps/sets: the HSM IR mirrors hsm-core's LinkedHashMap /
+# LinkedHashSet iteration semantics (lisma-hsm).
+indexmap = "2"
+
+[workspace.lints.cargo]
+# Task 01 declares every crate's dependency edges up front so the front-end /
+# back-end and LSP boundaries are enforced from day one. The crates are still
+# empty, so cargo's warn-by-default `unused_dependencies` lint fires for each
+# edge. The edges are intentional and get used as crates are implemented;
+# allowing the lint also stops them being "cleaned up" by mistake. Remove this
+# section once the crates have bodies and the lint is quiet.
+unused_dependencies = "allow"

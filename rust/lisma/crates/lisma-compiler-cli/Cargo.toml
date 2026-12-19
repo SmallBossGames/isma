@@ -1,0 +1,14 @@
+[package]
+name = "lisma-compiler-cli"
+description = "LISMA compiler CLI: LISMA on stdin, .class on stdout"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+lisma-parser = { path = "../lisma-parser" }
+lisma-translator = { path = "../lisma-translator" }
+lisma-fdm = { path = "../lisma-fdm" }
+lisma-backend-jvm = { path = "../lisma-backend-jvm" }
+
+[lints]
+workspace = true

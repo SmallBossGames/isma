@@ -1,0 +1,10 @@
+[package]
+name = "lisma-lexer"
+description = "LISMA tokenizer, shared by the compiler front end and the language server"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+
+[lints]
+workspace = true

@@ -1,10 +1,17 @@
 # Внутреннее представление модели гибридной системы (HSM)
 
 > **Source:** `Внутреннее представление модели гибридной системы (HSM).doc` (2015–2016).
-> **Status:** actualized 2026-11-30 against the current `hsm-core` module.
-> Классы из оригинального документа в основном сохранились, но часть переименована,
-> часть удалена, часть добавлена. Ниже — актуальная картина по
-> `lisma-compiler/hsm-core/` (пакет `ru.nstu.isma.compiler.hsm.core`).
+> **Status:** actualized 2026-11-30 against the Kotlin `hsm-core` module;
+> **2026-12: Kotlin-модули компилятора (`hsm-core`, `hsm-fdm`,
+> `lisma-translator-hsm`, `hsm-jvm`, `lib`) удалены** — представление портировано
+> в Rust-воркспейс `rust/lisma/` (крейты `lisma-hsm`, `lisma-translator`,
+> `lisma-fdm`, `lisma-backend-jvm`), поведение сохранено (дифференциальные
+> тесты на всём корпусе `e2e-tests/models/`). Нижеописанные Kotlin-классы —
+> справочная модель данных; их Rust-эквиваленты несут те же имена сущностей
+> (HSM, HMVariable-таблица, выражения INFIX/POLIZ, автомат ГС).
+> Публичный интерфейс компиляции теперь — CLI-контракт `lisma-compiler-cli`
+> (LISMA на stdin, `.class` на stdout), см. AGENTS.md, раздел
+> «Rust toolchain».
 
 ## Назначение
 
@@ -14,17 +21,18 @@ HSM — универсальное внутреннее представлени
 
 ```mermaid
 flowchart LR
-    SRC["LISMA source"] --> TR["LismaTranslator\n(lisma-translator-hsm)"]
-    TR --> HSM["HSM (hsm-core)"]
-    HSM --> FDM["FDMConverter\n(hsm-fdm, только если isPDE)"]
+    SRC["LISMA source"] --> TR["lisma-translator\n(Rust)"]
+    TR --> HSM["HSM (lisma-hsm)"]
+    HSM --> FDM["lisma-fdm\n(только если isPDE)"]
     FDM --> HSM2["HSM (аппроксимированный)"]
-    HSM2 --> JVM["AnalyzedHybridSystemClassBuilder\n(hsm-jvm)"]
+    HSM2 --> JVM["lisma-backend-jvm\n(HSM → Java source → javac)"]
     JVM --> CLS["self-contained .class\n(equations, transitions, initial conditions\nas generated Java code)"]
     CLS --> RT["LismaModelRuntime.load\n(fresh classloader)"]
 ```
 
-Публичные API: `LismaCompiler.compile/validate` (`lisma-compiler/lib`),
-`LismaModelRuntime.load` (`lisma-compiler/runtime`).
+Публичные API: CLI `lisma-compiler-cli` (`rust/lisma/crates/lisma-compiler-cli`:
+compile/validate, LISMA на stdin, `.class` на stdout) и
+`LismaModelRuntime.load` (`lisma-compiler/runtime` — JVM, без изменений).
 
 ## Корневой объект
 
@@ -93,7 +101,7 @@ classDiagram
 | `HMSampledSpatialVariable` | дискретизация: `ApproximateType` (`BY_STEP` / `BY_NUMBER_OF_PIECES`) + `apxVal`; `getStepSize()`, `getPointsCount()` |
 | `HMBoundaryCondition` | краевое условие: `equation`, `derOrder`, `atApxVar`, `side` (`LEFT`/`RIGHT`/`BOTH`), `value` (выражение), `type` (`DIRICHLET`/`NEUMANN`) |
 
-Все дополнительные данные ДУЧП используются `FDMConverter` (`hsm-fdm`) для
+Все дополнительные данные ДУЧП используются FDM-конвертером (`rust/lisma/crates/lisma-fdm`) для
 аппроксимации краевой задачи методом конечных разностей до системы ОДУ.
 
 ## Выражения (пакет `exp/`)

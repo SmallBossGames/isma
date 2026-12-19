@@ -1,7 +1,7 @@
 # ISMA 22 — среда инструментального моделирования
 
 ISMA — среда математического моделирования гибридных систем и дифференциальных
-уравнений на Kotlin/JVM. Модели описываются на языке **LISMA**, компилируются в
+уравнений. Модели описываются на языке **LISMA**, компилируются в
 самодостаточный JVM-класс (промежуточное представление — HSM) и симулируются
 численным решателем на выбор интеграционного метода. Графический интерфейс —
 приложение на Rust (GPUI), запускающее компилятор, симулятор и языковой сервер
@@ -9,7 +9,9 @@ ISMA — среда математического моделирования г
 
 Исторически — НГТУ, 2015–2016; текущая версия перестроена на Kotlin, Gradle
 (Kotlin DSL) и JPMS; UI и GrIn переписаны на Rust (GPUI/gpui-kit) и живут
-git-сабмодулями в `rust/`.
+git-сабмодулями в `rust/`; компилятор LISMA и языковой сервер переписаны на
+Rust и живут в cargo-воркспейсе `rust/lisma/` (симулятор, runtime и calcmodel
+остались на Kotlin/JVM).
 
 ## Возможности
 
@@ -54,7 +56,8 @@ flowchart LR
 
 | Модуль | Описание |
 | --- | --- |
-| `lisma-compiler/` | Компилятор: `lib` (публичный API), `runtime` (запуск смоделированной модели), `hsm-core`, `hsm-fdm` (конечные разности), `hsm-jvm`, `lisma-translator-hsm` (грамматика ANTLR4), `cli` (CLI компиляции), `lisma-lsp` (языковой сервер) |
+| `rust/lisma/` | Компилятор LISMA + языковой сервер на Rust (cargo-воркспейс): `lisma-lexer`, `lisma-parser`, `lisma-hsm`, `lisma-translator`, `lisma-fdm`, `lisma-backend-jvm`, `lisma-compiler-cli` (CLI компиляции), `lisma-lsp` (бинарь `isma-lsp`) |
+| `lisma-compiler/` | JVM-runtime часть: `hsm-jvm-calcmodel` (типы расчётной модели, к которым линкуется сгенерированный `.class`), `runtime` (`LismaModelRuntime` — запуск смоделированной модели) |
 | `isma-solver/` | Решатель: `api`, `core`, `lib-rk` (общий цикл Рунге–Кутты), библиотеки 10 методов (`lib:euler` … `lib:radau5`), `cli` (CLI симуляции) |
 | `rust/isma-ui/` | UI на Rust (GPUI) — git-сабмодуль, отдельный cargo-проект |
 | `rust/grin/` | Визуализация функций на Rust (GPUI) — git-сабмодуль, отдельный cargo-проект |
@@ -75,12 +78,13 @@ flowchart LR
 ```bash
 git clone --recurse-submodules git@github.com:SmallBossGames/isma.git
 cd isma
-./gradlew build -x :e2e-tests:test   # компилятор, решатель, библиотеки
+./gradlew build -x :e2e-tests:test   # решатель, runtime, calcmodel, библиотеки
+(cd rust/lisma && cargo build --release)   # компилятор + языковой сервер (Rust)
 ```
 
 Сборка e2e-тестов вынесена отдельно: им нужен готовый бандл (см. ниже).
-`rust/isma-ui` и `rust/grin` — отдельные cargo-проекты, корневым обёртка их не
-собирает; они собираются `cargo build --release` (бандл-скрипты делают это сами).
+`rust/isma-ui`, `rust/grin` и `rust/lisma` — cargo-проекты, корневым Gradle-обёртка
+их не собирается; они собираются `cargo build --release` (бандл-скрипты делают это сами).
 
 ### Дистрибутивный бандл
 

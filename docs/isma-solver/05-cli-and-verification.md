@@ -50,13 +50,14 @@ progress from the TIME column.
 ## Build
 
 ```bash
-./gradlew build -x test                                        # all modules
-./gradlew :lisma-compiler:cli:installDist \
-          :isma-solver:cli:installDist                         # CLI distributions
+./gradlew build -x test                                        # JVM modules (runner etc.)
+(cd rust/lisma && cargo build --release)                       # Rust compiler CLI
+./gradlew :isma-solver:cli:installDist                         # runner CLI distribution
 ```
 
-Distributions:
-- `lisma-compiler/cli/build/install/lisma-compiler-cli/`
+Binaries:
+- Rust compiler CLI: `rust/lisma/target/release/lisma-compiler-cli`
+  (bundled at `build/bundle/lisma-compiler-cli-app/bin/lisma-compiler-cli`)
 - `isma-solver/cli/build/install/simulation-runner-cli/`
 
 ## Verification: `e2e-tests`

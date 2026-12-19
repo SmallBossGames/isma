@@ -3,7 +3,7 @@
 ## Model side
 
 A compiled `HybridSystem` has states, each with **guards** — the conditions
-that exit the state. The compiler (`lisma-compiler:hsm-jvm`) places a guard
+that exit the state. The compiler (`rust/lisma/crates/lisma-backend-jvm`) places a guard
 `g: S → T` in state S, and attaches to it an **event function group**: the
 guard split into atomic comparisons, each negated into canonical form so the
 atom is true exactly when `g_i(t, y) > 0` (e.g. guard `x < c` → event

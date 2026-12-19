@@ -5,15 +5,13 @@ rootProject.name = "isma"
 // rust/isma-ui and rust/grin are git submodules (standalone Rust/cargo projects),
 // deliberately kept out of this Gradle build; built separately by .ci-cd/build-bundle.sh
 
-include("lisma-compiler:hsm-core")
-include("lisma-compiler:hsm-fdm")
-include("lisma-compiler:lisma-translator-hsm")
-include("lisma-compiler:hsm-jvm")
+// The seven Kotlin compiler front-end + language-server modules were
+// rewritten in Rust (the rust/lisma/ cargo workspace) and deleted here after
+// differential parity (see docs/todo/rust-compiler-lsp/). The JVM runtime
+// side stays: calcmodel (types the emitted .class links against) + runtime
+// (LismaModelRuntime the runner loads models with).
 include("lisma-compiler:hsm-jvm-calcmodel")
-include("lisma-compiler:lib")
-include("lisma-compiler:cli")
 include("lisma-compiler:runtime")
-include("lisma-compiler:lisma-lsp")
 
 include("isma-solver:api")
 include("isma-solver:core")

@@ -1,5 +1,14 @@
 #!/bin/bash
 # Builds the application bundle for Linux and macOS; see build-bundle.ps1 for Windows.
+#
+# The LISMA compiler CLI and the language server are Rust binaries from the
+# `rust/lisma` cargo workspace; the simulation runner remains a JVM app built
+# by Gradle. Bundles are per-OS: the Rust binaries are host-platform-specific
+# and the runner needs a JVM, so build each bundle on its target OS.
+#
+# The Rust compiler invokes `javac` when compiling a model (ISMA_JAVAC wins,
+# else the walk-up default from rust/lisma/crates/lisma-backend-jvm), so a
+# JDK must be present wherever the bundle's compiler runs.
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -16,20 +25,23 @@ if [ ! -f rust/isma-ui/Cargo.toml ] || [ ! -f rust/grin/Cargo.toml ]; then
     git submodule update --init --recursive
 fi
 
-# isma-ui and grin are Rust applications (git submodules under rust/), built with cargo
+# Rust applications, built with cargo:
+#   rust/isma-ui — desktop UI (submodule)
+#   rust/grin    — GrIn analysis environment (submodule)
+#   rust/lisma   — LISMA compiler CLI (lisma-compiler-cli) + language server (isma-lsp)
 (cd rust/isma-ui && cargo build --release)
 (cd rust/grin && cargo build --release)
+(cd rust/lisma && cargo build --release)
 
-# Language server and standalone CLIs are JVM apps built in the main repo
-./gradlew :lisma-compiler:lisma-lsp:installDist
-./gradlew :lisma-compiler:cli:installDist
+# The simulation runner is a JVM app built in the main repo
 ./gradlew :isma-solver:cli:installDist
 
-mkdir -p "$BUNDLE_DIR/isma-ui-app/bin" "$BUNDLE_DIR/grin-app/bin"
+mkdir -p "$BUNDLE_DIR/isma-ui-app/bin" "$BUNDLE_DIR/grin-app/bin" \
+         "$BUNDLE_DIR/lisma-compiler-cli-app/bin" "$BUNDLE_DIR/isma-lsp-app/bin"
 cp "$PROJECT_ROOT/rust/isma-ui/target/release/isma-ui" "$BUNDLE_DIR/isma-ui-app/bin/isma-ui"
 cp "$PROJECT_ROOT/rust/grin/target/release/grin" "$BUNDLE_DIR/grin-app/bin/grin"
-cp -r "$PROJECT_ROOT/lisma-compiler/lisma-lsp/build/install/isma-lsp" "$BUNDLE_DIR/isma-lsp-app"
-cp -r "$PROJECT_ROOT/lisma-compiler/cli/build/install/lisma-compiler-cli" "$BUNDLE_DIR/lisma-compiler-cli-app"
+cp "$PROJECT_ROOT/rust/lisma/target/release/lisma-compiler-cli" "$BUNDLE_DIR/lisma-compiler-cli-app/bin/lisma-compiler-cli"
+cp "$PROJECT_ROOT/rust/lisma/target/release/isma-lsp" "$BUNDLE_DIR/isma-lsp-app/bin/isma-lsp"
 cp -r "$PROJECT_ROOT/isma-solver/cli/build/install/simulation-runner-cli" "$BUNDLE_DIR/simulation-runner-cli-app"
 
 cat > "$BUNDLE_DIR/run-ui.sh" << 'SCRIPT'

@@ -1,5 +1,14 @@
 # Builds the application bundle for Windows; see build-bundle.sh for Linux/macOS.
 #
+# The LISMA compiler CLI and the language server are Rust binaries from the
+# `rust\lisma` cargo workspace; the simulation runner remains a JVM app built
+# by Gradle. Bundles are per-OS: the Rust binaries are host-platform-specific
+# and the runner needs a JVM, so build each bundle on its target OS.
+#
+# The Rust compiler invokes `javac` when compiling a model (ISMA_JAVAC wins,
+# else the walk-up default from rust\lisma\crates\lisma-backend-jvm), so a
+# JDK must be present wherever the bundle's compiler runs.
+#
 # Usage: powershell -ExecutionPolicy Bypass -File .ci-cd\build-bundle.ps1
 #Requires -Version 5.1
 $ErrorActionPreference = 'Stop'
@@ -42,31 +51,35 @@ if (-not (Test-Path 'rust\isma-ui\Cargo.toml') -or -not (Test-Path 'rust\grin\Ca
     if ($LASTEXITCODE -ne 0) { throw "git submodule update failed (exit code $LASTEXITCODE)" }
 }
 
-# isma-ui and grin are Rust applications (git submodules under rust\), built with cargo
+# Rust applications, built with cargo:
+#   rust\isma-ui — desktop UI (submodule)
+#   rust\grin    — GrIn analysis environment (submodule)
+#   rust\lisma   — LISMA compiler CLI (lisma-compiler-cli) + language server (isma-lsp)
 Invoke-CargoRelease 'rust\isma-ui'
 Invoke-CargoRelease 'rust\grin'
+Invoke-CargoRelease 'rust\lisma'
 
-# Language server and standalone CLIs are JVM apps built in the main repo
-Invoke-GradleInstallDist '.' ':lisma-compiler:lisma-lsp:installDist'
-Invoke-GradleInstallDist '.' ':lisma-compiler:cli:installDist'
+# The simulation runner is a JVM app built in the main repo
 Invoke-GradleInstallDist '.' ':isma-solver:cli:installDist'
 
 New-Item -ItemType Directory -Path (Join-Path $BundleDir 'isma-ui-app\bin') | Out-Null
 New-Item -ItemType Directory -Path (Join-Path $BundleDir 'grin-app\bin') | Out-Null
+New-Item -ItemType Directory -Path (Join-Path $BundleDir 'lisma-compiler-cli-app\bin') | Out-Null
+New-Item -ItemType Directory -Path (Join-Path $BundleDir 'isma-lsp-app\bin') | Out-Null
 Copy-Item 'rust\isma-ui\target\release\isma-ui.exe' (Join-Path $BundleDir 'isma-ui-app\bin\isma-ui.exe')
 Copy-Item 'rust\grin\target\release\grin.exe' (Join-Path $BundleDir 'grin-app\bin\grin.exe')
-Copy-Item -Recurse 'lisma-compiler\lisma-lsp\build\install\isma-lsp' (Join-Path $BundleDir 'isma-lsp-app')
-Copy-Item -Recurse 'lisma-compiler\cli\build\install\lisma-compiler-cli' (Join-Path $BundleDir 'lisma-compiler-cli-app')
+Copy-Item 'rust\lisma\target\release\lisma-compiler-cli.exe' (Join-Path $BundleDir 'lisma-compiler-cli-app\bin\lisma-compiler-cli.exe')
+Copy-Item 'rust\lisma\target\release\isma-lsp.exe' (Join-Path $BundleDir 'isma-lsp-app\bin\isma-lsp.exe')
 Copy-Item -Recurse 'isma-solver\cli\build\install\simulation-runner-cli' (Join-Path $BundleDir 'simulation-runner-cli-app')
 
 $runUiBat = @'
 @echo off
 setlocal
 set "SCRIPT_DIR=%~dp0"
-set "ISMA_COMPILER=%SCRIPT_DIR%lisma-compiler-cli-app\bin\lisma-compiler-cli.bat"
+set "ISMA_COMPILER=%SCRIPT_DIR%lisma-compiler-cli-app\bin\lisma-compiler-cli.exe"
 set "ISMA_RUNNER=%SCRIPT_DIR%simulation-runner-cli-app\bin\simulation-runner-cli.bat"
 set "ISMA_GRIN=%SCRIPT_DIR%grin-app\bin\grin.exe"
-set "ISMA_LSP=%SCRIPT_DIR%isma-lsp-app\bin\isma-lsp.bat"
+set "ISMA_LSP=%SCRIPT_DIR%isma-lsp-app\bin\isma-lsp.exe"
 "%SCRIPT_DIR%isma-ui-app\bin\isma-ui.exe"
 '@
 

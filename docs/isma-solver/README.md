@@ -25,11 +25,12 @@ implicit, and hybrid methods to coexist.
 # Build everything (no tests)
 ./gradlew build -x test
 
-# Install the two CLI distributions
-./gradlew :lisma-compiler:cli:installDist :isma-solver:cli:installDist
+# Build the Rust compiler CLI + install the runner CLI distribution
+(cd rust/lisma && cargo build --release)
+./gradlew :isma-solver:cli:installDist
 
-# Compile a LISMA model
-cat model.lisma | lisma-compiler/cli/build/install/lisma-compiler-cli/bin/lisma-compiler-cli --out /tmp/model.class
+# Compile a LISMA model (Rust compiler CLI)
+cat model.lisma | rust/lisma/target/release/lisma-compiler-cli --out /tmp/model.class
 
 # Run a simulation (result binary on stdout)
 isma-solver/cli/build/install/simulation-runner-cli/bin/simulation-runner-cli \

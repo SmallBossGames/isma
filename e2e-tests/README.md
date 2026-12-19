@@ -26,7 +26,7 @@ A built bundle (or env-var overrides):
 
 ```bash
 ./.ci-cd/build-bundle.sh                          # from the repo root
-# or point at pre-built scripts directly:
+# or point at pre-built binaries directly:
 export ISMA_COMPILER_CLI=/path/to/lisma-compiler-cli
 export ISMA_RUNNER_CLI=/path/to/simulation-runner-cli
 ```
@@ -34,6 +34,38 @@ export ISMA_RUNNER_CLI=/path/to/simulation-runner-cli
 The locators resolve, in order: `ISMA_COMPILER_CLI` / `ISMA_RUNNER_CLI` env
 vars, then `build/bundle/...` found by walking up from the test working
 directory (repo-root convention, same as `run-ui.sh`).
+
+## Compiler cutover (Rust)
+
+Since 2026-12 the bundled compiler CLI is the **Rust** `lisma-compiler-cli`
+(`rust/lisma/crates/lisma-compiler-cli`; `.ci-cd/build-bundle.*` cargo-builds
+it into `build/bundle/lisma-compiler-cli-app/bin/`). This suite therefore
+passes with the Rust compiler by default — no env vars needed; the runner
+stays the Kotlin/Gradle `simulation-runner-cli`. To drive a specific Rust
+binary explicitly:
+
+```bash
+export ISMA_COMPILER_CLI=$PWD/rust/lisma/target/release/lisma-compiler-cli
+```
+
+**Transition-only differential gates** (while the Kotlin compiler CLI still
+existed, i.e. before the seven Kotlin modules were deleted): the two-compiler
+comparisons in the Rust workspace proved the Rust chain equivalent to the
+Kotlin one —
+
+- `rust/lisma/crates/lisma-backend-jvm/tests/differential.rs` — every corpus
+  model compiled through the full Rust chain vs the Kotlin-compiled `.class`
+  from the pre-cutover bundle, both run through the unchanged
+  `simulation-runner-cli`; result streams byte-identical (36/36).
+- `rust/lisma/crates/lisma-compiler-cli/tests/differential.rs` — CLI contract
+  (stdout bytes, exit codes, diagnostics) vs the Kotlin CLI.
+
+Both are run with
+`(cd rust/lisma && cargo test --release -p <crate> --test differential)`
+while a Kotlin CLI reference exists (`ISMA_KOTLIN_COMPILER_CLI` or a
+pre-cutover bundle / `installDist` walk-up); after the deletion they have no
+Kotlin reference left and are retired (the frozen goldens and this e2e suite
+carry the parity guarantee going forward).
 
 ## Running
 

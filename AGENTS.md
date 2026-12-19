@@ -1,12 +1,12 @@
 # ISMA (Инструментальное моделирование)
 
-Kotlin-based mathematical modeling and symbolic computation environment for educational and analytical purposes; desktop UI and GrIn are Rust (GPUI) applications kept as git submodules under `rust/`.
+Mathematical modeling and symbolic computation environment for educational and analytical purposes. The LISMA compiler and the language server, the desktop UI, and GrIn are Rust applications under `rust/`; the simulation runner, the model runtime, and calcmodel remain Kotlin/JVM. The desktop UI and GrIn are kept as git submodules under `rust/`; the LISMA compiler/LSP workspace `rust/lisma/` lives in this repo.
 
 ---
 
 ## Technology Stack
 
-- **Language:** Kotlin (compiler, solver, CLIs)
+- **Language:** Rust (LISMA compiler + LSP, UI, GrIn) and Kotlin (simulation runner, model runtime, calcmodel)
 - **UI Language:** Rust (GPUI/gpui-kit) — `rust/isma-ui`, `rust/grin`
 - **JVM Runtime:** Java Virtual Machine
 - **Build System:** Gradle with Kotlin DSL (`build.gradle.kts`)
@@ -32,14 +32,18 @@ Kotlin-based mathematical modeling and symbolic computation environment for educ
   - `crates/app/` - GPUI UI: window shell, menus, toolbar, side panel, canvas painting + gestures, modal dialogs
 
 ### Compiler Infrastructure
-- **lisma-compiler/** - LISMA compiler
-  - `lib/` - Minimal public compiler API (`LismaCompiler`: compile LISMA source to a self-contained `.class`, validate) for embedding into other JVM projects
+- **rust/lisma/** - LISMA compiler + language server, Rust cargo workspace (replaced the Kotlin front end; parity-proven — see "Rust toolchain" below)
+  - `crates/lisma-lexer/` - tokenizer, shared by the compiler and the LSP (the only shared component)
+  - `crates/lisma-parser/` - AST + parser
+  - `crates/lisma-hsm/` - HSM intermediate representation (backend-facing interface)
+  - `crates/lisma-translator/` - AST → HSM
+  - `crates/lisma-fdm/` - PDE → ODE approximation (finite differences)
+  - `crates/lisma-backend-jvm/` - JVM backend: HSM → Java source → `javac` → `.class`
+  - `crates/lisma-compiler-cli/` - compiler CLI binary `lisma-compiler-cli` (frozen CLI contract, see "Rust toolchain" below)
+  - `crates/lisma-lsp/` - language-server binary `isma-lsp` (depends only on the lexer)
+- **lisma-compiler/** - JVM runtime side (kept; the compiler front end moved to `rust/lisma/`)
   - `runtime/` - Minimal public API (`LismaModelRuntime.load`) to launch a model from a compiled `.class` file (fresh classloader per model; the class is the final artifact — equations, transitions and initial conditions as generated Java code)
-  - `hsm-core/` - Core compiler
-  - `hsm-fdm/` - Finite difference method backend
-  - `hsm-jvm/`, `hsm-jvm-calcmodel/` - JVM implementation
-  - `lisma-translator-hsm/` - LISMA → HSM translator (ANTLR4 grammar)
-  - `cli/` - Standalone LISMA compiler CLI: thin wrapper over `lib`; reads LISMA from stdin, writes the compiled `.class` file (self-contained analyzed hybrid-system class: equations, transitions and initial conditions as generated Java code) to stdout (`lisma-compiler-cli`); also supports `--validate`; launched by the UI as a separate process
+  - `hsm-jvm-calcmodel/` - Runtime types (`HybridSystem`, `DaeSystem`, `InitialStateProvider`, …) the emitted `.class` links against
 
 ### User Interface
 - **rust/isma-ui/** - Rust-based desktop UI *(git submodule → [isma-ui-rs](https://github.com/SmallBossGames/isma-ui-rs), standalone cargo project; see `rust/isma-ui/AGENTS.md` for details)*
@@ -56,10 +60,7 @@ Kotlin-based mathematical modeling and symbolic computation environment for educ
   - `cli/` - Batteries-included simulation runner CLI. Accepts a compiled `.class` file + simulation parameters, loads the model via `lisma-compiler:runtime`, runs the simulation (equation index provider, initials), and streams the result on stdout in the binary exchange format. Ships the integration-method libs itself; launched by the UI as a separate process per simulation.
 
 ### Language Server (LSP)
-- **lisma-compiler/lisma-lsp/** - Standalone LISMA language server: LSP over stdio (JSON-RPC 2.0, Content-Length framing), semantic tokens via ANTLR4 lexer
-  - `protocol/` - LSP framing + request dispatch
-  - `lsp/` - LISMA language service (semantic tokens) + token codec
-  - `smoke.py` - stdio smoke test
+- **rust/lisma/crates/lisma-lsp/** - Standalone LISMA language server (Rust, binary `isma-lsp`): LSP over stdio (JSON-RPC 2.0, Content-Length framing), semantic tokens via the `lisma-lexer` crate; `tests/lifecycle.rs` replays the UI's exact wire exchange, `tests/differential.rs` pins token parity vs the frozen Kotlin-server golden
   - *See `docs/isma-lsp/` for details*
 
 ### Documentation
@@ -73,7 +74,7 @@ Kotlin-based mathematical modeling and symbolic computation environment for educ
 
 ### Out-of-Process Architecture (UI + CLIs)
 
-The Rust UI (`rust/isma-ui`) launches the two standalone CLIs as separate processes, and the `lisma-compiler/lisma-lsp` language server as a separate process communicating via LSP over stdio (syntax highlighting): the LISMA compiler CLI (`lisma-compiler:cli`, a thin wrapper over the `lisma-compiler:lib` public API) to compile LISMA sources to a compiled `.class` file (LISMA on stdin, `.class` on stdout), and the simulation runner CLI (`isma-solver:cli`, batteries-included) to run each simulation, streaming the result on stdout in the ISMA exchange binary format.
+The Rust UI (`rust/isma-ui`) launches the two standalone CLIs as separate processes, and the `rust/lisma/crates/lisma-lsp` language server as a separate process communicating via LSP over stdio (syntax highlighting): the LISMA compiler CLI (`lisma-compiler-cli`, Rust, `rust/lisma/crates/lisma-compiler-cli`) to compile LISMA sources to a compiled `.class` file (LISMA on stdin, `.class` on stdout), and the simulation runner CLI (`isma-solver:cli`, batteries-included, JVM) to run each simulation, streaming the result on stdout in the ISMA exchange binary format.
 
 - **rust/isma-ui/crates/domain/src/external/** - Tool-process layer (Rust port of the Kotlin `external-services`):
   - `launcher.rs` - CLI process layer: path resolution + launch (`CliLauncher`), per-tool env vars
@@ -82,7 +83,53 @@ The Rust UI (`rust/isma-ui`) launches the two standalone CLIs as separate proces
   - `active.rs` - `ActiveSimulation` (streams the runner's binary stdout into a result file, exposes TIME values for progress)
   - `facade.rs` + `dtos.rs` - `SimulationServerFacade`: compile (model ID = local `.class` path), validate, run/monitor/cancel (local simulation IDs), result download, method listing; and its DTOs
 - **Tool resolution** — the UI resolves each tool through config layers (`isma.toml`, `isma.local.toml`, `<config dir>/isma-ui-rs/`); every key also has an `ISMA_`-prefixed env var that wins over the files: `ISMA_COMPILER` (compiler CLI), `ISMA_RUNNER` (simulation runner), `ISMA_GRIN` (GrIn executable), `ISMA_LSP` (language server)
-- **Bundle** — `.ci-cd/build-bundle.sh` (Linux/macOS) or `.ci-cd/build-bundle.ps1` (Windows) creates `build/bundle/` with all apps (Rust UI + GrIn binaries built by cargo, LSP, plus standalone `lisma-compiler-cli-app` and `simulation-runner-cli-app` distributions) + a launcher (`run-ui.sh`, `run-ui.command` for double-click on macOS, `run-ui.bat` on Windows) that wires all tool paths via env vars. Bundles are per-OS: the Rust binaries are host-platform-specific and the CLI apps need a JVM, so build each bundle on its target OS
+- **Bundle** — `.ci-cd/build-bundle.sh` (Linux/macOS) or `.ci-cd/build-bundle.ps1` (Windows) creates `build/bundle/` with all apps: the Rust UI + GrIn binaries (submodules, cargo-built), the Rust compiler CLI (`lisma-compiler-cli-app/bin/lisma-compiler-cli`) and LSP (`isma-lsp-app/bin/isma-lsp`, both from `rust/lisma`, cargo-built), plus the standalone `simulation-runner-cli-app` Gradle distribution — and a launcher (`run-ui.sh`, `run-ui.command` for double-click on macOS, `run-ui.bat` on Windows) that wires all tool paths via env vars (`ISMA_COMPILER`, `ISMA_RUNNER`, `ISMA_GRIN`, `ISMA_LSP`). Bundles are per-OS: the Rust binaries are host-platform-specific and the runner needs a JVM, so build each bundle on its target OS. The Rust compiler invokes `javac` at compile time (`ISMA_JAVAC` wins, else the walk-up default), so a JDK must be present wherever the bundle's compiler runs
+
+---
+
+## Rust toolchain (`rust/lisma/`)
+
+The LISMA compiler and language server are a cargo workspace at `rust/lisma/`
+(not a git submodule; built from this repo, not by the root Gradle build):
+
+```bash
+(cd rust/lisma && cargo build --release)   # binaries: target/release/lisma-compiler-cli, target/release/isma-lsp
+(cd rust/lisma && cargo test --release)    # full test suite (differentials skip cleanly without their references)
+```
+
+**CLI contract (frozen — the UI and the e2e harness depend on it):** `lisma-compiler-cli`
+reads LISMA source on stdin and writes the compiled `.class` to stdout (or
+`--out <path>`); `--validate` mode checks without emitting; diagnostics are
+`<row>:<col>:<message>` lines on stdout; exit codes `0` (success) / `1` (failure).
+
+**JVM dependency:** the backend generates Java source and invokes `javac`
+(the runner needs a JVM anyway, and the bundle still ships one). Resolution:
+`ISMA_JAVAC` / `ISMA_CALCMODEL_CLASSPATH` win, else walk-up defaults
+(`lisma-compiler/hsm-jvm-calcmodel/build/classes/java/main`, then the bundle's
+calcmodel jars). The calcmodel module is part of the kept JVM runtime side.
+
+**Parity gates** (behavioral parity with the old Kotlin toolchain is the
+acceptance bar; run from the repo root):
+
+| Gate | Command | Reference side |
+|---|---|---|
+| Corpus stream parity — all 36 `e2e-tests/models/*.lisma` compiled through the full Rust chain, run through the unchanged `simulation-runner-cli` with the manifest's parameters; result streams byte-identical | `(cd rust/lisma && cargo test --release -p lisma-backend-jvm --test differential)` | needs `build/bundle/`; the Kotlin-side `.class` came from the pre-cutover bundle compiler CLI — **transition-only**, run it while the Kotlin CLI still exists |
+| Emitted-source goldens — the generated Java source matches the frozen reference for representative models | `(cd rust/lisma && cargo test --release -p lisma-backend-jvm --test golden_source)` | frozen goldens (no Kotlin needed) |
+| LSP token parity — `semanticTokens/full` over the whole corpus | `(cd rust/lisma && cargo test --release -p lisma-lsp --test differential)` | frozen Kotlin-server golden `tests/golden/corpus.semtokens.json` (no Kotlin needed) |
+| UI wire exchange — the UI client's exact initialize→didOpen→semanticTokens→shutdown→exit frames, byte-identical to the Kotlin server | `(cd rust/lisma && cargo test --release -p lisma-lsp --test lifecycle)` | frozen frames (no Kotlin needed) |
+| CLI contract — stdout bytes + exit codes vs the Kotlin CLI (valid model, `--validate`, diagnostics, empty input, syntax-error positions) | `(cd rust/lisma && cargo test --release -p lisma-compiler-cli --test differential)` | `ISMA_KOTLIN_COMPILER_CLI` or walk-up `lisma-compiler/cli/build/install/...` then `build/bundle/lisma-compiler-cli-app` — **transition-only**: after the Kotlin CLI is deleted the walk-up finds the Rust CLI itself (degenerate Rust-vs-Rust compare); point `ISMA_KOTLIN_COMPILER_CLI` at a real Kotlin CLI to keep it meaningful |
+| End-to-end — every corpus model compiled with the bundled (Rust) compiler and simulated to cross-method agreement | `./gradlew :e2e-tests:test` | the bundle itself (`ISMA_COMPILER_CLI`/`ISMA_RUNNER_CLI` override the bundle locators) |
+
+**Known cosmetic divergences from the old Kotlin toolchain** (exit-code
+compatible; user-visible diagnostic differences):
+
+1. **Syntax-error wording:** the Rust parser reports `expected …, found …`
+   phrasing where ANTLR reported `mismatched input … expecting {...}` /
+   `no viable alternative at input …` / `missing ';' at '<EOF>'`. The
+   `row:col` positions match; only the message text differs.
+2. **Fatal translation errors:** the Rust CLI emits `-1:-1:<message>` on
+   stdout; the Kotlin CLI exited 1 with empty stdout and a stack trace on
+   stderr. Same exit code, different diagnostic channel/shape.
 
 ---
 
@@ -110,9 +157,10 @@ They are standalone Rust (cargo) projects, kept under `rust/` to make explicit t
 ## Build
 
 ```bash
-./gradlew build          # Build all modules
+./gradlew build          # Build all JVM modules (runner, runtime, calcmodel, solver, e2e-tests)
 ./gradlew :module:build  # Build specific module
 ./.ci-cd/build-bundle.sh # Build application distribution bundle (UI + CLIs)
+(cd rust/lisma && cargo build --release) # Build the Rust compiler CLI + LSP
 ```
 
 ## Architecture Rules

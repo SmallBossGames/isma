@@ -1,0 +1,50 @@
+HSM-DUMP v1
+isPDE: false
+initState: init
+
+[out]
+(none)
+
+[table global]
+  var Fc const value=4007851eb851eb85 right=4007851eb851eb85
+  var Fs const value=4017851eb851eb85 right=4017851eb851eb85
+  var Ktr const value=3fe3333333333333 right=3fe3333333333333
+  var TIME ode right=3ff0000000000000 initial=value=0000000000000000
+  var V ode right=0000000000000000 initial=value=0000000000000000
+  var Vp const value=4000000000000000 right=4000000000000000
+  var k const value=4000000000000000 right=4000000000000000
+  var m const value=3ff0000000000000 right=3ff0000000000000
+  var x ode right=0000000000000000 initial=value=0000000000000000
+  var z alg right=0000000000000000
+[state init]
+[  vars]
+  (none)
+[state stick]
+[  vars]
+  var V ode right=0000000000000000 initial=value=0000000000000000
+  var x ode right=Vp initial=value=0000000000000000
+  var z alg right=0000000000000000
+  setter V = 0000000000000000
+[state slip_shtrib]
+[  vars]
+  var V ode right=k x * Fs Fc V * - - m / initial=value=0000000000000000
+  var x ode right=Vp V - initial=value=0000000000000000
+  var z alg right=3ff0000000000000
+[state slip_amolton]
+[  vars]
+  var V ode right=k x * Fc - m / initial=value=0000000000000000
+  var x ode right=Vp V - initial=value=0000000000000000
+  var z alg right=4000000000000000
+[transitions]
+init -> stick guard: V 0000000000000000 <=
+slip_shtrib -> stick guard: V 0000000000000000 <=
+slip_amolton -> stick guard: V 0000000000000000 <=
+stick -> slip_shtrib guard: k x * Ktr m * 40239d013a92a305 * >= z 4000000000000000 != and V 0000000000000000 > V 3ff0000000000000 <= and or
+slip_amolton -> slip_shtrib guard: k x * Ktr m * 40239d013a92a305 * >= z 4000000000000000 != and V 0000000000000000 > V 3ff0000000000000 <= and or
+slip_shtrib -> slip_amolton guard: k x * Ktr m * 40239d013a92a305 * >= V 3ff0000000000000 > and
+
+[pseudo states]
+(none)
+
+[linear]
+(none)

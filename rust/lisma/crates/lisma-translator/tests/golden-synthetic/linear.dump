@@ -1,0 +1,28 @@
+HSM-DUMP v1
+isPDE: false
+initState: init
+
+[out]
+(none)
+
+[table global]
+  var TIME ode right=3ff0000000000000 initial=value=0000000000000000
+  var x1 linear col=0
+  var x2 linear col=1
+  var x3 linear col=2
+[state init]
+[  vars]
+  (none)
+[transitions]
+(none)
+
+[pseudo states]
+(none)
+
+[linear]
+var x1 col: 0
+var x2 col: 1
+var x3 col: 2
+eq 0: lhs [4000000000000000, 4008000000000000, 3ff0000000000000] rhs 4024000000000000
+eq 1: lhs [3ff0000000000000, 3ff0000000000000, 3ff0000000000000] rhs 4018000000000000
+eq 2: lhs [0000000000000000, 0000000000000000, 4014000000000000] rhs 402e000000000000

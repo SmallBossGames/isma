@@ -1,0 +1,27 @@
+// States: multiple `from` sources, setters in state bodies, guard
+// expressions of every operator kind, and pseudo states with else.
+// (`on` is a reserved keyword — the states are named idle/hot/mid.)
+const t1 = 5;
+const t2 = 10;
+q' = 1;
+w' = 1;
+
+state idle (q < t1) {
+  set q = 0;
+  w' = w + 1;
+} from init, hot;
+
+state hot (q > t2) {
+  q' = q * 2;
+} from idle;
+
+state mid (q >= t1 and q <= t2 or q == t1) {
+  set w = 2;
+} from hot, idle;
+
+if (q > t2) {
+  set q = t2;
+} else {
+  set q = t1;
+  w' = 0;
+}

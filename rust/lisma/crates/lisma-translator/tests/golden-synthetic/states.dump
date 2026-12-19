@@ -1,0 +1,46 @@
+HSM-DUMP v1
+isPDE: false
+initState: init
+
+[out]
+(none)
+
+[table global]
+  var TIME ode right=3ff0000000000000 initial=value=0000000000000000
+  var q ode right=3ff0000000000000 initial=value=0000000000000000
+  var t1 const value=4014000000000000 right=4014000000000000
+  var t2 const value=4024000000000000 right=4024000000000000
+  var w ode right=3ff0000000000000 initial=value=0000000000000000
+[state init]
+[  vars]
+  (none)
+[state idle]
+[  vars]
+  var w ode right=w 3ff0000000000000 + initial=value=0000000000000000
+  setter q = 0000000000000000
+[state hot]
+[  vars]
+  var q ode right=q 4000000000000000 * initial=value=0000000000000000
+[state mid]
+[  vars]
+  (none)
+  setter w = 4000000000000000
+[transitions]
+init -> idle guard: q t1 <
+hot -> idle guard: q t1 <
+idle -> hot guard: q t2 >
+hot -> mid guard: q t1 >= q t2 <= and q t1 == or
+idle -> mid guard: q t1 >= q t2 <= and q t1 == or
+
+[pseudo states]
+pseudo:0 condition: q t2 >
+[  vars]
+  (none)
+  setter q = t2
+pseudo:1 condition: q t2 > un!
+[  vars]
+  var w ode right=0000000000000000 initial=value=0000000000000000
+  setter q = t1
+
+[linear]
+(none)

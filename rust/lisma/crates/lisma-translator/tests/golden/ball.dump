@@ -1,0 +1,35 @@
+HSM-DUMP v1
+isPDE: false
+initState: init
+
+[out]
+(none)
+
+[table global]
+  var TIME ode right=3ff0000000000000 initial=value=0000000000000000
+  var g const value=40239eb851eb851f right=40239eb851eb851f
+  var v ode right=40239d013a92a305 un- initial=value=0000000000000000
+  var y ode right=v initial=code=y@init_cond right=4024000000000000 value=4024000000000000
+[state init]
+[  vars]
+  (none)
+[state vzlet]
+[  vars]
+  var v ode right=40239d013a92a305 un- initial=value=0000000000000000
+  var y ode right=v initial=value=0000000000000000
+  setter v = v un-
+[state padenie]
+[  vars]
+  var v ode right=40239d013a92a305 un- initial=value=0000000000000000
+  var y ode right=v initial=value=0000000000000000
+[transitions]
+init -> vzlet guard: y 0000000000000000 <
+padenie -> vzlet guard: y 0000000000000000 <
+init -> padenie guard: v 0000000000000000 <
+vzlet -> padenie guard: v 0000000000000000 <
+
+[pseudo states]
+(none)
+
+[linear]
+(none)

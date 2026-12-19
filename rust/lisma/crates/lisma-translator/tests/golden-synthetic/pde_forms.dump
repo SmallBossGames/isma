@@ -1,0 +1,32 @@
+HSM-DUMP v1
+isPDE: true
+initState: init
+
+[out]
+(none)
+
+[table global]
+  var TIME ode right=3ff0000000000000 initial=value=0000000000000000
+  var k const value=4010000000000000 right=4010000000000000
+  var u pde right=u initial=value=0000000000000000 spatial=[x:1] params=[x[right=4008000000000000,value=4008000000000000],y[right=k,value=4010000000000000],z[right=4000000000000000 3ff0000000000000 +,value=4008000000000000]] bounds=[[type=DIRICHLET der=0 side=left spatial=x eq=u value=0000000000000000],[type=DIRICHLET der=0 side=right spatial=y eq=u value=3ff0000000000000],[type=NEUMANN der=1 side=both spatial=x eq=u value=0000000000000000],[type=NEUMANN der=1 side=left spatial=y eq=u value=3ff0000000000000]]
+  var uconst@0000000000000000 uconst value=0000000000000000
+  var uconst@0000000000000000 uconst value=0000000000000000
+  var uconst@4000000000000000 uconst value=4000000000000000
+  var uconst@4014000000000000 uconst value=4014000000000000
+  var uconst@4024000000000000 uconst value=4024000000000000
+  var uconst@c000000000000000 uconst value=c000000000000000
+  var v pde right=D(v,z),3 initial=value=0000000000000000 spatial=[] params=[] bounds=[]
+  var x sspatial from=0000000000000000 to=4024000000000000 apxType=byStep apxVal=3ff0000000000000
+  var y sspatial from=0000000000000000 to=4014000000000000 apxType=byPieces apxVal=4008000000000000
+  var z spatial from=c000000000000000 to=4000000000000000
+[state init]
+[  vars]
+  (none)
+[transitions]
+(none)
+
+[pseudo states]
+(none)
+
+[linear]
+(none)

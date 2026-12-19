@@ -1,0 +1,18 @@
+// Macros: simple, nested (spliced at definition time), const-referencing,
+// cycle-indexed (defined inside the cycle), and the user-function
+// (math function) link.
+const c = 2;
+macro m = c * 3;
+macro q = m + 1;
+x' = q * 2;
+y' = 5;
+
+// A table variable called as a function becomes an EXPMathFunction.
+f = 0;
+z' = f(x) + y;
+
+// Cycle-indexed macro, defined and used inside the cycle.
+for i = 1:2 {
+  macro n[i] = 4;
+  w[i]' = n[i] + x;
+}

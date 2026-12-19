@@ -1,0 +1,29 @@
+HSM-DUMP v1
+isPDE: false
+initState: init
+
+[out]
+(none)
+
+[table global]
+  var TIME ode right=3ff0000000000000 initial=value=0000000000000000
+  var y1 ode right=409c200000000000 un- y1 * 408c200000000000 y2 * + initial=code=y1@init_cond right=0000000000000000 value=0000000000000000
+  var y2 ode right=y1 3fc999999999999a y2 * - y3 + initial=code=y2@init_cond right=0000000000000000 value=0000000000000000
+  var y3 ode right=y2 3fc999999999999a y3 * - y4 + initial=code=y3@init_cond right=0000000000000000 value=0000000000000000
+  var y4 ode right=y3 3fc999999999999a y4 * - y5 + initial=code=y4@init_cond right=0000000000000000 value=0000000000000000
+  var y5 ode right=y4 3fc999999999999a y5 * - y6 + initial=code=y5@init_cond right=0000000000000000 value=0000000000000000
+  var y6 ode right=y5 3fc999999999999a y6 * - y7 + initial=code=y6@init_cond right=0000000000000000 value=0000000000000000
+  var y7 ode right=y6 3fc999999999999a y7 * - y8 + initial=code=y7@init_cond right=0000000000000000 value=0000000000000000
+  var y8 ode right=y7 3fc999999999999a y8 * - y9 + initial=code=y8@init_cond right=0000000000000000 value=0000000000000000
+  var y9 ode right=408f400000000000 y8 * 409f400000000000 y9 * - 408f400000000000 + initial=code=y9@init_cond right=0000000000000000 value=0000000000000000
+[state init]
+[  vars]
+  (none)
+[transitions]
+(none)
+
+[pseudo states]
+(none)
+
+[linear]
+(none)

@@ -1,0 +1,46 @@
+HSM-DUMP v1
+isPDE: false
+initState: init
+
+[out]
+(none)
+
+[table global]
+  var Frx ode right=3ff0000000000000 wp - Fry * Rr3 Frx * - Rr2 Fsx * + initial=value=0000000000000000
+  var Fry ode right=3ff0000000000000 wp - un- Frx * Rr3 Fry * - Rr2 Fsy * + initial=value=0000000000000000
+  var Fsx ode right=3ff0000000000000 Rs1 Fsx * - Rs2 Frx * + Fsy + initial=value=0000000000000000
+  var Fsy ode right=Rs1 un- Fsy * Rs2 Fry * + Fsx - initial=value=0000000000000000
+  var Ir alg right=Irx sin(s w1 * t * 400921fb54442d18 4000000000000000 / +) * Iry sin(s w1 * t *) * -
+  var Irx alg right=d Frx Ls * Fsx Lu * - *
+  var Iry alg right=d Fry Ls * Fsy Lu * - *
+  var Is alg right=Isx sin(w1 t * 400921fb54442d18 4000000000000000 / +) * Isy sin(w1 t *) * -
+  var Isx alg right=d Fsx Lr * Frx Lu * - *
+  var Isy alg right=d Fsy Lr * Fry Lu * - *
+  var Lr const value=400bf7ced916872b right=400bf7ced916872b
+  var Ls const value=400ba5e353f7ced9 right=400ba5e353f7ced9
+  var Lu const value=400b333333333333 right=400b333333333333
+  var Mc const value=0000000000000000 right=0000000000000000
+  var Rr2 const value=3fd2c083126e978d right=3fd2c083126e978d
+  var Rr3 const value=3fd3020c49ba5e35 right=3fd3020c49ba5e35
+  var Rs1 const value=3fde6b50b0f27bb3 right=3fde6b50b0f27bb3
+  var Rs2 const value=3fdd9652bd3c3611 right=3fdd9652bd3c3611
+  var TIME ode right=3ff0000000000000 initial=value=0000000000000000
+  var a2 const value=401a0b295e9e1b09 right=401a0b295e9e1b09
+  var d alg right=3ff0000000000000 Lr Ls * Lu Lu * - /
+  var pi const value=400921cac083126f right=400921cac083126f
+  var s alg right=w1 wp - w1 /
+  var t ode right=3ff0000000000000 initial=value=0000000000000000
+  var tj const value=403adeb851eb851f right=403adeb851eb851f
+  var w1 const value=3ff0000000000000 right=3ff0000000000000
+  var wp ode right=3ff0000000000000 tj / a2 Fsy Frx * Fsx Fry * - * Mc - * initial=value=0000000000000000
+[state init]
+[  vars]
+  (none)
+[transitions]
+(none)
+
+[pseudo states]
+(none)
+
+[linear]
+(none)

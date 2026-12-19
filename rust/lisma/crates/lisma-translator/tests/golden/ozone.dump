@@ -1,0 +1,42 @@
+HSM-DUMP v1
+isPDE: true
+initState: init
+
+[out]
+(none)
+
+[table global]
+  var C1 pde right=Kh D(C1,x),2,s(x) * R1 + initial=code=C1@init_cond right=pow(4024000000000000,4018000000000000) 3ff0000000000000 pow(3fb999999999999a x * 3ff0000000000000 -,4000000000000000) - pow(3fb999999999999a x * 3ff0000000000000 -,4010000000000000) 4000000000000000 / + * 3ff0000000000000 pow(3fb999999999999a z * 4010000000000000 -,4000000000000000) - pow(3fb999999999999a z * 4010000000000000 -,4010000000000000) 4000000000000000 / + * value=- spatial=[] params=[] bounds=[[type=DIRICHLET der=0 side=both spatial=z eq=C1 value=0000000000000000],[type=DIRICHLET der=0 side=both spatial=x eq=C1 value=0000000000000000]]
+  var C2 pde right=Kh D(C2,x),2,s(x) * R2 + initial=code=C2@init_cond right=pow(4024000000000000,4028000000000000) 3ff0000000000000 pow(3fb999999999999a x * 3ff0000000000000 -,4000000000000000) - pow(3fb999999999999a x * 3ff0000000000000 -,4010000000000000) 4000000000000000 / + * 3ff0000000000000 pow(3fb999999999999a z * 4010000000000000 -,4000000000000000) - pow(3fb999999999999a z * 4010000000000000 -,4010000000000000) 4000000000000000 / + * value=- spatial=[] params=[] bounds=[[type=DIRICHLET der=0 side=both spatial=z eq=C2 value=0000000000000000],[type=DIRICHLET der=0 side=both spatial=x eq=C2 value=0000000000000000]]
+  var Kh alg right=4010000000000000 pow(4024000000000000,4018000000000000 un-) *
+  var Kv alg right=pow(4024000000000000,4020000000000000 un-) exp(z 4014000000000000 /) *
+  var R1 alg right=k1 un- C1 * k2 C1 * C2 * - 401d99999999999a pow(4024000000000000,4030000000000000) * k3 * + k4 C2 * +
+  var R2 alg right=k1 C1 * k2 C1 * C2 * - k4 C2 * -
+  var TIME ode right=3ff0000000000000 initial=value=0000000000000000
+  var k1 const value=40181fbe76c8b439 right=40181fbe76c8b439
+  var k2 const value=3cc0ca1763f85f97 right=4012a3d70a3d70a4 pow(4024000000000000,4030000000000000 un-) *
+  var k3 alg right=exp(40369eb851eb851f un- sin(400921fb54442d18 time * 40e5180000000000 /) /)
+  var k4 alg right=exp(401e676c8b439581 un- sin(400921fb54442d18 time * 40e5180000000000 /) /)
+  var pi const value=400921ff2e48e8a7 right=400921ff2e48e8a7
+  var time ode right=3ff0000000000000 initial=value=0000000000000000
+  var uconst@0000000000000000 uconst value=0000000000000000
+  var uconst@4034000000000000 uconst value=4034000000000000
+  var uconst@403e000000000000 uconst value=403e000000000000
+  var uconst@4049000000000000 uconst value=4049000000000000
+  var x sspatial from=0000000000000000 to=4034000000000000 apxType=byStep apxVal=4014000000000000
+  var z sspatial from=403e000000000000 to=4049000000000000 apxType=byStep apxVal=4014000000000000
+[state init]
+[  vars]
+  (none)
+[state st1]
+[  vars]
+  var k3 alg right=0000000000000000
+  var k4 alg right=0000000000000000
+[transitions]
+init -> st1 guard: time 40e516c000000000 >
+
+[pseudo states]
+(none)
+
+[linear]
+(none)

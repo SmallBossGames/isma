@@ -1,0 +1,20 @@
+// PDE forms: the `pde` keyword, parameterised terms (literal / identifier /
+// bracketed coefficients), mixed DD, dx/dy/dz and dx2 spatial functions,
+// plain and apx/step spatial variables, Neumann and Dirichlet edges on
+// all sides, and the ODE -> PDE conversion.
+const k = 4;
+var x[0, 10] step 1;
+var y[0, 5] apx 3;
+var z[-2, 2];
+
+pde D(u, x) = u;
+pde D(u, y, 2) + D(u, z) = u * 2;
+pde 3 * D(u, x) + k * D(u, y) + [2 + 1] * D(u, z) = u;
+pde DD(u, x, y) = u;
+pde dx(u) + dy(u) + dz(u) + dx2(u) = u;
+
+edge u = 0 on x left;
+edge u = 1 on y right;
+edge D(u, x) = 0 on x both;
+edge D(u, y) = 1 on y left;
+v' = D(v, z, 3);

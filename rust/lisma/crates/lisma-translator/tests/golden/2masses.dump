@@ -1,0 +1,58 @@
+HSM-DUMP v1
+isPDE: false
+initState: init
+
+[out]
+(none)
+
+[table global]
+  var TIME ode right=3ff0000000000000 initial=value=0000000000000000
+  var a1 alg right=0000000000000000
+  var a2 alg right=0000000000000000
+  var k1 const value=3ff0000000000000 right=3ff0000000000000
+  var k2 const value=4000000000000000 right=4000000000000000
+  var m1 const value=3ff0000000000000 right=3ff0000000000000
+  var m2 const value=3ff0000000000000 right=3ff0000000000000
+  var n1 const value=3ff0000000000000 right=3ff0000000000000
+  var n2 const value=4000000000000000 right=4000000000000000
+  var st ode right=0000000000000000 initial=value=0000000000000000
+  var v1 ode right=0000000000000000 initial=value=0000000000000000
+  var v2 ode right=0000000000000000 initial=value=0000000000000000
+  var x1 ode right=0000000000000000 initial=code=x1@init_cond right=0000000000000000 value=0000000000000000
+  var x2 ode right=0000000000000000 initial=code=x2@init_cond right=4008000000000000 value=4008000000000000
+[state init]
+[  vars]
+  (none)
+[state separate]
+[  vars]
+  var a1 alg right=k1 n1 x1 - * m1 /
+  var a2 alg right=k2 n2 x2 - * m2 /
+  var st ode right=0000000000000000 initial=value=0000000000000000
+  var v1 ode right=k1 n1 x1 - * m1 / initial=value=0000000000000000
+  var v2 ode right=k2 n2 x2 - * m2 / initial=value=0000000000000000
+  var x1 ode right=v1 initial=value=0000000000000000
+  var x2 ode right=v2 initial=value=0000000000000000
+  setter st = 4024000000000000
+[state together]
+[  vars]
+  var a1 alg right=k1 n1 * k2 n2 * + x1 k1 k2 + * - m1 m2 + /
+  var a2 alg right=k1 n1 * k2 n2 * + x2 k1 k2 + * - m1 m2 + /
+  var st ode right=st un- initial=value=0000000000000000
+  var v1 ode right=k1 n1 * k2 n2 * + x1 k1 k2 + * - m1 m2 + / initial=value=0000000000000000
+  var v2 ode right=k1 n1 * k2 n2 * + x2 k1 k2 + * - m1 m2 + / initial=value=0000000000000000
+  var x1 ode right=v1 initial=value=0000000000000000
+  var x2 ode right=v2 initial=value=0000000000000000
+  setter st = 4024000000000000
+  setter v1 = m1 v1 * m2 v2 * + m1 m2 + /
+  setter v2 = v1
+[transitions]
+init -> separate guard: st abs(k1 n1 * k2 n2 * - x1 k1 k2 - * -) <
+together -> separate guard: st abs(k1 n1 * k2 n2 * - x1 k1 k2 - * -) <
+init -> together guard: x1 x2 >= v1 v2 >= and
+separate -> together guard: x1 x2 >= v1 v2 >= and
+
+[pseudo states]
+(none)
+
+[linear]
+(none)

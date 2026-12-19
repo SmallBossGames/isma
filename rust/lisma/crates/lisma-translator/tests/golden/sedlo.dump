@@ -1,0 +1,48 @@
+HSM-DUMP v1
+isPDE: false
+initState: init
+
+[out]
+(none)
+
+[table global]
+  var L1 const value=3ffb99999999999a right=3ffb99999999999a
+  var L2 const value=bffb99999999999a right=3ffb99999999999a un-
+  var TIME ode right=3ff0000000000000 initial=value=0000000000000000
+  var x1 ode right=L1 x1 * initial=code=x1@init_cond right=3f50624dd2f1a9fc value=3f50624dd2f1a9fc
+  var x2 ode right=L2 x2 * initial=code=x2@init_cond right=3ff0000000000000 value=3ff0000000000000
+[state init]
+[  vars]
+  (none)
+[state st1]
+[  vars]
+  (none)
+  setter x1 = 3f50624dd2f1a9fc
+  setter x2 = 3ff0000000000000
+[state st2]
+[  vars]
+  (none)
+  setter x1 = 3f50624dd2f1a9fc un-
+  setter x2 = 3ff0000000000000 un-
+[state st3]
+[  vars]
+  (none)
+  setter x1 = 3f50624dd2f1a9fc
+  setter x2 = 3ff0000000000000 un-
+[state st4]
+[  vars]
+  (none)
+  setter x1 = 3f50624dd2f1a9fc un-
+  setter x2 = 3ff0000000000000
+[transitions]
+init -> st1 guard: x1 3ff0000000000000 < x2 3f5205bc01a36e2f < and
+st4 -> st1 guard: x1 3ff0000000000000 < x2 3f5205bc01a36e2f < and
+st1 -> st2 guard: x1 3ff0000000000000 > x2 3f50624dd2f1a9fc < and
+st2 -> st3 guard: x1 3ff0000000000000 un- < x2 3f50624dd2f1a9fc un- > and
+st3 -> st4 guard: x1 3ff0000000000000 > x2 3f50624dd2f1a9fc un- > and
+
+[pseudo states]
+(none)
+
+[linear]
+(none)

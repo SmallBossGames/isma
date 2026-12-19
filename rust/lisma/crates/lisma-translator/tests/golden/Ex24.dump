@@ -1,0 +1,70 @@
+HSM-DUMP v1
+isPDE: false
+initState: init
+
+[out]
+(none)
+
+[table global]
+  var TIME ode right=3ff0000000000000 initial=value=0000000000000000
+  var y1 ode right=4000000000000000 un- y1 * y2 + initial=code=y1@init_cond right=3ff0000000000000 value=3ff0000000000000
+  var y10 ode right=y9 4000000000000000 y10 * - y11 + initial=code=y10@init_cond right=0000000000000000 value=0000000000000000
+  var y11 ode right=y10 4000000000000000 y11 * - y12 + initial=code=y11@init_cond right=0000000000000000 value=0000000000000000
+  var y12 ode right=y11 4000000000000000 y12 * - y13 + initial=code=y12@init_cond right=0000000000000000 value=0000000000000000
+  var y13 ode right=y12 4000000000000000 y13 * - y14 + initial=code=y13@init_cond right=0000000000000000 value=0000000000000000
+  var y14 ode right=y13 4000000000000000 y14 * - y15 + initial=code=y14@init_cond right=0000000000000000 value=0000000000000000
+  var y15 ode right=y14 4000000000000000 y15 * - y16 + initial=code=y15@init_cond right=0000000000000000 value=0000000000000000
+  var y16 ode right=y15 4000000000000000 y16 * - y17 + initial=code=y16@init_cond right=0000000000000000 value=0000000000000000
+  var y17 ode right=y16 4000000000000000 y17 * - y18 + initial=code=y17@init_cond right=0000000000000000 value=0000000000000000
+  var y18 ode right=y17 4000000000000000 y18 * - y19 + initial=code=y18@init_cond right=0000000000000000 value=0000000000000000
+  var y19 ode right=y18 4000000000000000 y19 * - y20 + initial=code=y19@init_cond right=0000000000000000 value=0000000000000000
+  var y2 ode right=y1 4000000000000000 y2 * - y3 + initial=code=y2@init_cond right=0000000000000000 value=0000000000000000
+  var y20 ode right=y19 4000000000000000 y20 * - y21 + initial=code=y20@init_cond right=0000000000000000 value=0000000000000000
+  var y21 ode right=y20 4000000000000000 y21 * - y22 + initial=code=y21@init_cond right=0000000000000000 value=0000000000000000
+  var y22 ode right=y21 4000000000000000 y22 * - y23 + initial=code=y22@init_cond right=0000000000000000 value=0000000000000000
+  var y23 ode right=y22 4000000000000000 y23 * - y24 + initial=code=y23@init_cond right=0000000000000000 value=0000000000000000
+  var y24 ode right=y23 4000000000000000 y24 * - y25 + initial=code=y24@init_cond right=0000000000000000 value=0000000000000000
+  var y25 ode right=y24 4000000000000000 y25 * - y26 + initial=code=y25@init_cond right=0000000000000000 value=0000000000000000
+  var y26 ode right=y25 4000000000000000 y26 * - y27 + initial=code=y26@init_cond right=0000000000000000 value=0000000000000000
+  var y27 ode right=y26 4000000000000000 y27 * - y28 + initial=code=y27@init_cond right=0000000000000000 value=0000000000000000
+  var y28 ode right=y27 4000000000000000 y28 * - y29 + initial=code=y28@init_cond right=0000000000000000 value=0000000000000000
+  var y29 ode right=y28 4000000000000000 y29 * - y30 + initial=code=y29@init_cond right=0000000000000000 value=0000000000000000
+  var y3 ode right=y2 4000000000000000 y3 * - y4 + initial=code=y3@init_cond right=0000000000000000 value=0000000000000000
+  var y30 ode right=y29 4000000000000000 y30 * - y31 + initial=code=y30@init_cond right=0000000000000000 value=0000000000000000
+  var y31 ode right=y30 4000000000000000 y31 * - y32 + initial=code=y31@init_cond right=0000000000000000 value=0000000000000000
+  var y32 ode right=y31 4000000000000000 y32 * - y33 + initial=code=y32@init_cond right=0000000000000000 value=0000000000000000
+  var y33 ode right=y32 4000000000000000 y33 * - y34 + initial=code=y33@init_cond right=0000000000000000 value=0000000000000000
+  var y34 ode right=y33 4000000000000000 y34 * - y35 + initial=code=y34@init_cond right=0000000000000000 value=0000000000000000
+  var y35 ode right=y34 4000000000000000 y35 * - y36 + initial=code=y35@init_cond right=0000000000000000 value=0000000000000000
+  var y36 ode right=y35 4000000000000000 y36 * - y37 + initial=code=y36@init_cond right=0000000000000000 value=0000000000000000
+  var y37 ode right=y36 4000000000000000 y37 * - y38 + initial=code=y37@init_cond right=0000000000000000 value=0000000000000000
+  var y38 ode right=y37 4000000000000000 y38 * - y39 + initial=code=y38@init_cond right=0000000000000000 value=0000000000000000
+  var y39 ode right=y38 4000000000000000 y39 * - y40 + initial=code=y39@init_cond right=0000000000000000 value=0000000000000000
+  var y4 ode right=y3 4000000000000000 y4 * - y5 + initial=code=y4@init_cond right=0000000000000000 value=0000000000000000
+  var y40 ode right=y39 4000000000000000 y40 * - y41 + initial=code=y40@init_cond right=0000000000000000 value=0000000000000000
+  var y41 ode right=y40 4000000000000000 y41 * - y42 + initial=code=y41@init_cond right=0000000000000000 value=0000000000000000
+  var y42 ode right=y41 4000000000000000 y42 * - y43 + initial=code=y42@init_cond right=0000000000000000 value=0000000000000000
+  var y43 ode right=y42 4000000000000000 y43 * - y44 + initial=code=y43@init_cond right=0000000000000000 value=0000000000000000
+  var y44 ode right=y43 4000000000000000 y44 * - y45 + initial=code=y44@init_cond right=0000000000000000 value=0000000000000000
+  var y45 ode right=y44 4000000000000000 y45 * - y46 + initial=code=y45@init_cond right=0000000000000000 value=0000000000000000
+  var y46 ode right=y45 4000000000000000 y46 * - y47 + initial=code=y46@init_cond right=0000000000000000 value=0000000000000000
+  var y47 ode right=y46 4000000000000000 y47 * - y48 + initial=code=y47@init_cond right=0000000000000000 value=0000000000000000
+  var y48 ode right=y47 4000000000000000 y48 * - y49 + initial=code=y48@init_cond right=0000000000000000 value=0000000000000000
+  var y49 ode right=y48 4000000000000000 y49 * - y50 + initial=code=y49@init_cond right=0000000000000000 value=0000000000000000
+  var y5 ode right=y4 4000000000000000 y5 * - y6 + initial=code=y5@init_cond right=0000000000000000 value=0000000000000000
+  var y50 ode right=y49 4000000000000000 y50 * - initial=code=y50@init_cond right=0000000000000000 value=0000000000000000
+  var y6 ode right=y5 4000000000000000 y6 * - y7 + initial=code=y6@init_cond right=0000000000000000 value=0000000000000000
+  var y7 ode right=y6 4000000000000000 y7 * - y8 + initial=code=y7@init_cond right=0000000000000000 value=0000000000000000
+  var y8 ode right=y7 4000000000000000 y8 * - y9 + initial=code=y8@init_cond right=0000000000000000 value=0000000000000000
+  var y9 ode right=y8 4000000000000000 y9 * - y10 + initial=code=y9@init_cond right=0000000000000000 value=0000000000000000
+[state init]
+[  vars]
+  (none)
+[transitions]
+(none)
+
+[pseudo states]
+(none)
+
+[linear]
+(none)

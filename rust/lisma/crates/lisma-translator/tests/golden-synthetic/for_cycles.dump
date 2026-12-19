@@ -1,0 +1,43 @@
+HSM-DUMP v1
+isPDE: false
+initState: init
+
+[out]
+(none)
+
+[table global]
+  var TIME ode right=3ff0000000000000 initial=value=0000000000000000
+  var a1 ode right=a1 4000000000000000 * initial=value=0000000000000000
+  var a2 ode right=a1 initial=value=0000000000000000
+  var a3 ode right=a2 initial=value=0000000000000000
+  var g5 ode right=3ff0000000000000 initial=value=0000000000000000
+  var h1 ode right=h1 3ff0000000000000 + initial=value=0000000000000000
+  var h2 ode right=h2 3ff0000000000000 + initial=value=0000000000000000
+  var h7 ode right=h7 3ff0000000000000 + initial=value=0000000000000000
+  var h8 ode right=h8 3ff0000000000000 + initial=value=0000000000000000
+  var pa1 ode right=0000000000000000 initial=value=0000000000000000
+  var pa2 ode right=0000000000000000 initial=value=0000000000000000
+  var sa1 ode right=0000000000000000 initial=value=0000000000000000
+  var sa2 ode right=0000000000000000 initial=value=0000000000000000
+[state init]
+[  vars]
+  (none)
+[state s1]
+[  vars]
+  var sa1 ode right=sa1 3ff0000000000000 + initial=value=0000000000000000
+  var sa2 ode right=sa2 3ff0000000000000 + initial=value=0000000000000000
+[transitions]
+init -> s1 guard: TIME 4024000000000000 >
+
+[pseudo states]
+pseudo:0 condition: pa1 0000000000000000 >
+[  vars]
+  (none)
+  setter pa1 = 3ff0000000000000
+pseudo:1 condition: pa2 0000000000000000 >
+[  vars]
+  (none)
+  setter pa2 = 3ff0000000000000
+
+[linear]
+(none)

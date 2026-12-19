@@ -1,0 +1,28 @@
+HSM-DUMP v1
+isPDE: false
+initState: init
+
+[out]
+(none)
+
+[table global]
+  var TIME ode right=3ff0000000000000 initial=value=0000000000000000
+  var a const value=4022000000000000 right=4022000000000000
+  var b const value=4022000000000000 right=4022000000000000
+  var bare const value=401c000000000000 right=401c000000000000
+  var chained const value=4022000000000000 right=4022000000000000
+  var w ode right=w initial=value=0000000000000000
+  var x ode right=3ff0000000000000 initial=code=x@init_cond right=4008000000000000 value=4008000000000000
+  var y ode right=4000000000000000 initial=code=y@init_cond right=4010000000000000 value=4010000000000000
+  var z ode right=z initial=value=0000000000000000
+[state init]
+[  vars]
+  (none)
+[transitions]
+(none)
+
+[pseudo states]
+(none)
+
+[linear]
+(none)

@@ -1,0 +1,27 @@
+HSM-DUMP v1
+isPDE: false
+initState: init
+
+[out]
+(none)
+
+[table global]
+  var TIME ode right=3ff0000000000000 initial=value=0000000000000000
+  var c const value=4000000000000000 right=4000000000000000
+  var f alg right=0000000000000000
+  var w1 ode right=4010000000000000 x + initial=value=0000000000000000
+  var w2 ode right=4010000000000000 x + initial=value=0000000000000000
+  var x ode right=c 4008000000000000 * 3ff0000000000000 + 4000000000000000 * initial=value=0000000000000000
+  var y ode right=4014000000000000 initial=value=0000000000000000
+  var z ode right=f(x) y + initial=value=0000000000000000
+[state init]
+[  vars]
+  (none)
+[transitions]
+(none)
+
+[pseudo states]
+(none)
+
+[linear]
+(none)

@@ -1,0 +1,10 @@
+// Initial conditions: batch form, def const defaults, bare and chained
+// constants, derivative forms (quotes, der(x, n)).
+def const 7;
+const bare;
+const chained = a = b = 9;
+x' = 1;
+y' = 2;
+ic x' = 3, y' = 4;
+z'' = z;
+der(w, 2) = w;

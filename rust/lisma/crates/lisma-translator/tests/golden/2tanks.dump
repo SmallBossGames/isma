@@ -1,0 +1,95 @@
+HSM-DUMP v1
+isPDE: false
+initState: init
+
+[out]
+(none)
+
+[table global]
+  var B alg right=0000000000000000
+  var H const value=3fd8f5c28f5c28f6 right=3fd8f5c28f5c28f6
+  var K1 alg right=3f283f91e646f156 exp(3ed92a737110e454 un- pow(p1,4008000000000000) *) * L1 *
+  var K2 alg right=3f2d9f4d37c1376d exp(3ed7e85411d00c1c un- pow(p2,4008000000000000) *) * L2 *
+  var L1 alg right=0000000000000000
+  var L2 alg right=0000000000000000
+  var L_minus const value=3fd3333333333333 right=3fd3333333333333
+  var L_plus const value=3feccccccccccccd right=3feccccccccccccd
+  var S1 alg right=400921fb54442d18 pow(d1,4000000000000000) * 4010000000000000 /
+  var S2 alg right=400921fb54442d18 pow(d2,4000000000000000) * 4010000000000000 /
+  var TIME ode right=3ff0000000000000 initial=value=0000000000000000
+  var TIME1 const value=404e000000000000 right=404e000000000000
+  var TIME2 const value=4055400000000000 right=4055400000000000
+  var V12 alg right=K1 sqrt(h1 h2 H - B * -) *
+  var VInput alg right=3f1d208871e530d8
+  var Vout alg right=K2 sqrt(h2) *
+  var d1 const value=3fbeb851eb851eb8 right=3fbeb851eb851eb8
+  var d2 const value=3fa999999999999a right=3fa999999999999a
+  var h1 ode right=VInput V12 - S1 / initial=value=0000000000000000
+  var h2 ode right=V12 Vout - S2 / initial=value=0000000000000000
+  var p1 ode right=0000000000000000 initial=code=p1@init_cond right=4054000000000000 value=4054000000000000
+  var p2 ode right=0000000000000000 initial=code=p2@init_cond right=4054000000000000 value=4054000000000000
+  var st alg right=0000000000000000
+[state init]
+[  vars]
+  (none)
+[state V12closed]
+[  vars]
+  var p1 ode right=0000000000000000 initial=value=0000000000000000
+  var st alg right=3ff0000000000000
+[state V12open]
+[  vars]
+  var p1 ode right=3ff0000000000000 un- initial=value=0000000000000000
+  var st alg right=4000000000000000
+[state VoutOpen]
+[  vars]
+  var p1 ode right=3ff0000000000000 un- initial=value=0000000000000000
+  var p2 ode right=3ff0000000000000 un- initial=value=0000000000000000
+  var st alg right=4008000000000000
+[state full]
+[  vars]
+  var p1 ode right=3ff0000000000000 un- initial=value=0000000000000000
+  var p2 ode right=3ff0000000000000 un- initial=value=0000000000000000
+  var st alg right=4010000000000000
+[state empty]
+[  vars]
+  var p1 ode right=3ff0000000000000 un- initial=value=0000000000000000
+  var p2 ode right=3ff0000000000000 initial=value=0000000000000000
+  var st alg right=4014000000000000
+[transitions]
+init -> V12closed guard: TIME 0000000000000000 >
+V12closed -> V12open guard: TIME TIME1 >
+V12open -> VoutOpen guard: TIME TIME2 >
+VoutOpen -> full guard: h2 L_plus >=
+empty -> full guard: h2 L_plus >=
+full -> empty guard: h2 L_minus <=
+
+[pseudo states]
+pseudo:0 condition: h2 H >
+[  vars]
+  var B alg right=3ff0000000000000
+pseudo:1 condition: h2 H <=
+[  vars]
+  var B alg right=0000000000000000
+pseudo:2 condition: p1 4054000000000000 <
+[  vars]
+  var L1 alg right=3ff0000000000000
+pseudo:3 condition: p1 4054000000000000 >=
+[  vars]
+  var L1 alg right=0000000000000000
+pseudo:4 condition: p2 4054000000000000 <
+[  vars]
+  var L2 alg right=3ff0000000000000
+pseudo:5 condition: p2 4054000000000000 >=
+[  vars]
+  var L2 alg right=0000000000000000
+pseudo:6 condition: p1 0000000000000000 <
+[  vars]
+  var p1 ode right=0000000000000000 initial=value=0000000000000000
+  setter p1 = 3ee4f8b588e368f1
+pseudo:7 condition: p2 0000000000000000 <
+[  vars]
+  var p2 ode right=0000000000000000 initial=value=0000000000000000
+  setter p2 = 3ee4f8b588e368f1
+
+[linear]
+(none)

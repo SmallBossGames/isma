@@ -1,0 +1,24 @@
+HSM-DUMP v1
+isPDE: false
+initState: init
+
+[out]
+(none)
+
+[table global]
+  var TIME ode right=3ff0000000000000 initial=value=0000000000000000
+  var y1 ode right=3ff0000000000000 un- 403e000000000000 y1 * y2 * 4044800000000000 y1 + / * initial=code=y1@init_cond right=4093380000000000 value=4093380000000000
+  var y2 ode right=3ff8000000000000 y2 * y3 * 3f60624dd2f1a9fc y3 + 3fcd70a3d70a3d71 y3 + * 4037000000000000 y4 + * / initial=code=y2@init_cond right=3ff07ae147ae147b value=3ff07ae147ae147b
+  var y3 ode right=403e000000000000 y1 * y2 * 4044800000000000 y1 + / 4051c00000000000 3ff8000000000000 y2 * y3 * 3f60624dd2f1a9fc y3 + 3fcd70a3d70a3d71 y3 + * 4037000000000000 y4 + * / * - 4070900000000000 y2 * y3 * 4008cccccccccccd y3 + / - initial=code=y3@init_cond right=0000000000000000 value=0000000000000000
+  var y4 ode right=4070900000000000 y2 * y3 * 4008cccccccccccd y3 + / 4093500000000000 y2 * y3 * 402ccccccccccccd y4 + 402899999999999a y4 + * / - initial=code=y4@init_cond right=0000000000000000 value=0000000000000000
+[state init]
+[  vars]
+  (none)
+[transitions]
+(none)
+
+[pseudo states]
+(none)
+
+[linear]
+(none)

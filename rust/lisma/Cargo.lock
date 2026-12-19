@@ -28,7 +28,10 @@ dependencies = [
 name = "lisma-backend-jvm"
 version = "0.1.0"
 dependencies = [
+ "lisma-fdm",
  "lisma-hsm",
+ "lisma-parser",
+ "lisma-translator",
 ]
 
 [[package]]

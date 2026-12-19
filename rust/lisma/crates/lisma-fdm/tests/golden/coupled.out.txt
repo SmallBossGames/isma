@@ -1,0 +1,73 @@
+VAR C1___apx_1
+kind: derivative
+rp: poliz v:Kh c:0 c:2 v:C1___apx_1 op:* op:- v:C1___apx_2 op:+ c:25 op:/ op:* v:R1___apx_1 op:+
+initial: const C1@init_cond value 1
+initial_rp: poliz fn:sqrt[( c:1 v:x___apx_1 v:x___apx_1 op:* op:+)]
+VAR C1___apx_2
+kind: derivative
+rp: poliz v:Kh v:C1___apx_1 c:2 v:C1___apx_2 op:* op:- v:C1___apx_3 op:+ c:25 op:/ op:* v:R1___apx_2 op:+
+initial: const C1@init_cond value 5.0990195135927845
+initial_rp: poliz fn:sqrt[( c:1 v:x___apx_2 v:x___apx_2 op:* op:+)]
+VAR C1___apx_3
+kind: derivative
+rp: poliz v:Kh v:C1___apx_2 c:2 v:C1___apx_3 op:* op:- v:C1___apx_4 op:+ c:25 op:/ op:* v:R1___apx_3 op:+
+initial: const C1@init_cond value 10.04987562112089
+initial_rp: poliz fn:sqrt[( c:1 v:x___apx_3 v:x___apx_3 op:* op:+)]
+VAR C1___apx_4
+kind: derivative
+rp: poliz v:Kh v:C1___apx_3 c:2 v:C1___apx_4 op:* op:- c:0 op:+ c:25 op:/ op:* v:R1___apx_4 op:+
+initial: const C1@init_cond value 15.033296378372908
+initial_rp: poliz fn:sqrt[( c:1 v:x___apx_4 v:x___apx_4 op:* op:+)]
+VAR Kh
+kind: const
+rp: infix c:0.000004
+value: 0.000004
+VAR Kv___apx_1
+kind: algebraic
+rp: poliz c:0.00000001 fn:exp[( v:x___apx_1 c:5 op:/)] op:*
+VAR Kv___apx_2
+kind: algebraic
+rp: poliz c:0.00000001 fn:exp[( v:x___apx_2 c:5 op:/)] op:*
+VAR Kv___apx_3
+kind: algebraic
+rp: poliz c:0.00000001 fn:exp[( v:x___apx_3 c:5 op:/)] op:*
+VAR Kv___apx_4
+kind: algebraic
+rp: poliz c:0.00000001 fn:exp[( v:x___apx_4 c:5 op:/)] op:*
+VAR R1___apx_1
+kind: algebraic
+rp: poliz c:2 v:k1 v:C1___apx_1 op:* op:-
+VAR R1___apx_2
+kind: algebraic
+rp: poliz c:2 v:k1 v:C1___apx_2 op:* op:-
+VAR R1___apx_3
+kind: algebraic
+rp: poliz c:2 v:k1 v:C1___apx_3 op:* op:-
+VAR R1___apx_4
+kind: algebraic
+rp: poliz c:2 v:k1 v:C1___apx_4 op:* op:-
+VAR TIME
+kind: derivative
+rp: infix c:1
+initial: unnamed_const <unnamed_const> value 0
+initial_rp: infix c:0
+VAR k1
+kind: const
+rp: infix c:0.5
+value: 0.5
+VAR x___apx_1
+kind: const
+rp: none
+value: 0
+VAR x___apx_2
+kind: const
+rp: none
+value: 5
+VAR x___apx_3
+kind: const
+rp: none
+value: 10
+VAR x___apx_4
+kind: const
+rp: none
+value: 15

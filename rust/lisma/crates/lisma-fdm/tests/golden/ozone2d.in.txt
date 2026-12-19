@@ -1,0 +1,49 @@
+VAR C1
+kind: partial_derivative
+rp: poliz v:Kh pde v:C1 s1:x s2:none o:2 op:* v:R1 op:+
+spatial: x:2
+params: 
+bound: side BOTH var x order 0 type DIRICHLET value poliz c:0
+initial: const C1@init_cond value 1
+initial_rp: infix c:1
+VAR C2
+kind: partial_derivative
+rp: poliz v:Kh pde v:C2 s1:x s2:none o:2 op:* v:R2 op:+
+spatial: x:2
+params: 
+bound: side BOTH var x order 0 type DIRICHLET value poliz c:0
+initial: const C2@init_cond value 2
+initial_rp: infix c:2
+VAR Kh
+kind: const
+rp: infix c:0.000004
+value: 0.000004
+VAR R1
+kind: algebraic
+rp: poliz c:2 v:k1 v:C1 op:* op:-
+VAR R2
+kind: algebraic
+rp: poliz c:3 v:k2 v:C2 op:* op:-
+VAR TIME
+kind: derivative
+rp: infix c:1
+initial: unnamed_const <unnamed_const> value 0
+initial_rp: infix c:0
+VAR k1
+kind: const
+rp: infix c:0.5
+value: 0.5
+VAR k2
+kind: const
+rp: infix c:0.25
+value: 0.25
+VAR x
+kind: sampled_spatial
+apx: BY_STEP <unnamed_const> value 5
+from: <unnamed_const> value 0
+to: <unnamed_const> value 20
+VAR z
+kind: sampled_spatial
+apx: BY_STEP <unnamed_const> value 5
+from: <unnamed_const> value 30
+to: <unnamed_const> value 50

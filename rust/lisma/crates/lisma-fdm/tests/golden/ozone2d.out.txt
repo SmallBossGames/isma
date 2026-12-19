@@ -1,0 +1,305 @@
+VAR C1___apx_1_1
+kind: derivative
+rp: poliz v:Kh c:0 c:2 v:C1___apx_1_1 op:* op:- v:C1___apx_2_1 op:+ c:25 op:/ op:* v:R1___apx_1_1 op:+
+initial: const C1@init_cond value 1
+initial_rp: infix c:1
+VAR C1___apx_1_2
+kind: derivative
+rp: poliz v:Kh c:0 c:2 v:C1___apx_1_2 op:* op:- v:C1___apx_2_2 op:+ c:25 op:/ op:* v:R1___apx_1_2 op:+
+initial: const C1@init_cond value 1
+initial_rp: infix c:1
+VAR C1___apx_1_3
+kind: derivative
+rp: poliz v:Kh c:0 c:2 v:C1___apx_1_3 op:* op:- v:C1___apx_2_3 op:+ c:25 op:/ op:* v:R1___apx_1_3 op:+
+initial: const C1@init_cond value 1
+initial_rp: infix c:1
+VAR C1___apx_1_4
+kind: derivative
+rp: poliz v:Kh c:0 c:2 v:C1___apx_1_4 op:* op:- v:C1___apx_2_4 op:+ c:25 op:/ op:* v:R1___apx_1_4 op:+
+initial: const C1@init_cond value 1
+initial_rp: infix c:1
+VAR C1___apx_2_1
+kind: derivative
+rp: poliz v:Kh v:C1___apx_1_1 c:2 v:C1___apx_2_1 op:* op:- v:C1___apx_3_1 op:+ c:25 op:/ op:* v:R1___apx_2_1 op:+
+initial: const C1@init_cond value 1
+initial_rp: infix c:1
+VAR C1___apx_2_2
+kind: derivative
+rp: poliz v:Kh v:C1___apx_1_2 c:2 v:C1___apx_2_2 op:* op:- v:C1___apx_3_2 op:+ c:25 op:/ op:* v:R1___apx_2_2 op:+
+initial: const C1@init_cond value 1
+initial_rp: infix c:1
+VAR C1___apx_2_3
+kind: derivative
+rp: poliz v:Kh v:C1___apx_1_3 c:2 v:C1___apx_2_3 op:* op:- v:C1___apx_3_3 op:+ c:25 op:/ op:* v:R1___apx_2_3 op:+
+initial: const C1@init_cond value 1
+initial_rp: infix c:1
+VAR C1___apx_2_4
+kind: derivative
+rp: poliz v:Kh v:C1___apx_1_4 c:2 v:C1___apx_2_4 op:* op:- v:C1___apx_3_4 op:+ c:25 op:/ op:* v:R1___apx_2_4 op:+
+initial: const C1@init_cond value 1
+initial_rp: infix c:1
+VAR C1___apx_3_1
+kind: derivative
+rp: poliz v:Kh v:C1___apx_2_1 c:2 v:C1___apx_3_1 op:* op:- v:C1___apx_4_1 op:+ c:25 op:/ op:* v:R1___apx_3_1 op:+
+initial: const C1@init_cond value 1
+initial_rp: infix c:1
+VAR C1___apx_3_2
+kind: derivative
+rp: poliz v:Kh v:C1___apx_2_2 c:2 v:C1___apx_3_2 op:* op:- v:C1___apx_4_2 op:+ c:25 op:/ op:* v:R1___apx_3_2 op:+
+initial: const C1@init_cond value 1
+initial_rp: infix c:1
+VAR C1___apx_3_3
+kind: derivative
+rp: poliz v:Kh v:C1___apx_2_3 c:2 v:C1___apx_3_3 op:* op:- v:C1___apx_4_3 op:+ c:25 op:/ op:* v:R1___apx_3_3 op:+
+initial: const C1@init_cond value 1
+initial_rp: infix c:1
+VAR C1___apx_3_4
+kind: derivative
+rp: poliz v:Kh v:C1___apx_2_4 c:2 v:C1___apx_3_4 op:* op:- v:C1___apx_4_4 op:+ c:25 op:/ op:* v:R1___apx_3_4 op:+
+initial: const C1@init_cond value 1
+initial_rp: infix c:1
+VAR C1___apx_4_1
+kind: derivative
+rp: poliz v:Kh v:C1___apx_3_1 c:2 v:C1___apx_4_1 op:* op:- c:0 op:+ c:25 op:/ op:* v:R1___apx_4_1 op:+
+initial: const C1@init_cond value 1
+initial_rp: infix c:1
+VAR C1___apx_4_2
+kind: derivative
+rp: poliz v:Kh v:C1___apx_3_2 c:2 v:C1___apx_4_2 op:* op:- c:0 op:+ c:25 op:/ op:* v:R1___apx_4_2 op:+
+initial: const C1@init_cond value 1
+initial_rp: infix c:1
+VAR C1___apx_4_3
+kind: derivative
+rp: poliz v:Kh v:C1___apx_3_3 c:2 v:C1___apx_4_3 op:* op:- c:0 op:+ c:25 op:/ op:* v:R1___apx_4_3 op:+
+initial: const C1@init_cond value 1
+initial_rp: infix c:1
+VAR C1___apx_4_4
+kind: derivative
+rp: poliz v:Kh v:C1___apx_3_4 c:2 v:C1___apx_4_4 op:* op:- c:0 op:+ c:25 op:/ op:* v:R1___apx_4_4 op:+
+initial: const C1@init_cond value 1
+initial_rp: infix c:1
+VAR C2___apx_1_1
+kind: derivative
+rp: poliz v:Kh c:0 c:2 v:C2___apx_1_1 op:* op:- v:C2___apx_2_1 op:+ c:25 op:/ op:* v:R2___apx_1_1 op:+
+initial: const C2@init_cond value 2
+initial_rp: infix c:2
+VAR C2___apx_1_2
+kind: derivative
+rp: poliz v:Kh c:0 c:2 v:C2___apx_1_2 op:* op:- v:C2___apx_2_2 op:+ c:25 op:/ op:* v:R2___apx_1_2 op:+
+initial: const C2@init_cond value 2
+initial_rp: infix c:2
+VAR C2___apx_1_3
+kind: derivative
+rp: poliz v:Kh c:0 c:2 v:C2___apx_1_3 op:* op:- v:C2___apx_2_3 op:+ c:25 op:/ op:* v:R2___apx_1_3 op:+
+initial: const C2@init_cond value 2
+initial_rp: infix c:2
+VAR C2___apx_1_4
+kind: derivative
+rp: poliz v:Kh c:0 c:2 v:C2___apx_1_4 op:* op:- v:C2___apx_2_4 op:+ c:25 op:/ op:* v:R2___apx_1_4 op:+
+initial: const C2@init_cond value 2
+initial_rp: infix c:2
+VAR C2___apx_2_1
+kind: derivative
+rp: poliz v:Kh v:C2___apx_1_1 c:2 v:C2___apx_2_1 op:* op:- v:C2___apx_3_1 op:+ c:25 op:/ op:* v:R2___apx_2_1 op:+
+initial: const C2@init_cond value 2
+initial_rp: infix c:2
+VAR C2___apx_2_2
+kind: derivative
+rp: poliz v:Kh v:C2___apx_1_2 c:2 v:C2___apx_2_2 op:* op:- v:C2___apx_3_2 op:+ c:25 op:/ op:* v:R2___apx_2_2 op:+
+initial: const C2@init_cond value 2
+initial_rp: infix c:2
+VAR C2___apx_2_3
+kind: derivative
+rp: poliz v:Kh v:C2___apx_1_3 c:2 v:C2___apx_2_3 op:* op:- v:C2___apx_3_3 op:+ c:25 op:/ op:* v:R2___apx_2_3 op:+
+initial: const C2@init_cond value 2
+initial_rp: infix c:2
+VAR C2___apx_2_4
+kind: derivative
+rp: poliz v:Kh v:C2___apx_1_4 c:2 v:C2___apx_2_4 op:* op:- v:C2___apx_3_4 op:+ c:25 op:/ op:* v:R2___apx_2_4 op:+
+initial: const C2@init_cond value 2
+initial_rp: infix c:2
+VAR C2___apx_3_1
+kind: derivative
+rp: poliz v:Kh v:C2___apx_2_1 c:2 v:C2___apx_3_1 op:* op:- v:C2___apx_4_1 op:+ c:25 op:/ op:* v:R2___apx_3_1 op:+
+initial: const C2@init_cond value 2
+initial_rp: infix c:2
+VAR C2___apx_3_2
+kind: derivative
+rp: poliz v:Kh v:C2___apx_2_2 c:2 v:C2___apx_3_2 op:* op:- v:C2___apx_4_2 op:+ c:25 op:/ op:* v:R2___apx_3_2 op:+
+initial: const C2@init_cond value 2
+initial_rp: infix c:2
+VAR C2___apx_3_3
+kind: derivative
+rp: poliz v:Kh v:C2___apx_2_3 c:2 v:C2___apx_3_3 op:* op:- v:C2___apx_4_3 op:+ c:25 op:/ op:* v:R2___apx_3_3 op:+
+initial: const C2@init_cond value 2
+initial_rp: infix c:2
+VAR C2___apx_3_4
+kind: derivative
+rp: poliz v:Kh v:C2___apx_2_4 c:2 v:C2___apx_3_4 op:* op:- v:C2___apx_4_4 op:+ c:25 op:/ op:* v:R2___apx_3_4 op:+
+initial: const C2@init_cond value 2
+initial_rp: infix c:2
+VAR C2___apx_4_1
+kind: derivative
+rp: poliz v:Kh v:C2___apx_3_1 c:2 v:C2___apx_4_1 op:* op:- c:0 op:+ c:25 op:/ op:* v:R2___apx_4_1 op:+
+initial: const C2@init_cond value 2
+initial_rp: infix c:2
+VAR C2___apx_4_2
+kind: derivative
+rp: poliz v:Kh v:C2___apx_3_2 c:2 v:C2___apx_4_2 op:* op:- c:0 op:+ c:25 op:/ op:* v:R2___apx_4_2 op:+
+initial: const C2@init_cond value 2
+initial_rp: infix c:2
+VAR C2___apx_4_3
+kind: derivative
+rp: poliz v:Kh v:C2___apx_3_3 c:2 v:C2___apx_4_3 op:* op:- c:0 op:+ c:25 op:/ op:* v:R2___apx_4_3 op:+
+initial: const C2@init_cond value 2
+initial_rp: infix c:2
+VAR C2___apx_4_4
+kind: derivative
+rp: poliz v:Kh v:C2___apx_3_4 c:2 v:C2___apx_4_4 op:* op:- c:0 op:+ c:25 op:/ op:* v:R2___apx_4_4 op:+
+initial: const C2@init_cond value 2
+initial_rp: infix c:2
+VAR Kh
+kind: const
+rp: infix c:0.000004
+value: 0.000004
+VAR R1___apx_1_1
+kind: algebraic
+rp: poliz c:2 v:k1 v:C1___apx_1_1 op:* op:-
+VAR R1___apx_1_2
+kind: algebraic
+rp: poliz c:2 v:k1 v:C1___apx_1_2 op:* op:-
+VAR R1___apx_1_3
+kind: algebraic
+rp: poliz c:2 v:k1 v:C1___apx_1_3 op:* op:-
+VAR R1___apx_1_4
+kind: algebraic
+rp: poliz c:2 v:k1 v:C1___apx_1_4 op:* op:-
+VAR R1___apx_2_1
+kind: algebraic
+rp: poliz c:2 v:k1 v:C1___apx_2_1 op:* op:-
+VAR R1___apx_2_2
+kind: algebraic
+rp: poliz c:2 v:k1 v:C1___apx_2_2 op:* op:-
+VAR R1___apx_2_3
+kind: algebraic
+rp: poliz c:2 v:k1 v:C1___apx_2_3 op:* op:-
+VAR R1___apx_2_4
+kind: algebraic
+rp: poliz c:2 v:k1 v:C1___apx_2_4 op:* op:-
+VAR R1___apx_3_1
+kind: algebraic
+rp: poliz c:2 v:k1 v:C1___apx_3_1 op:* op:-
+VAR R1___apx_3_2
+kind: algebraic
+rp: poliz c:2 v:k1 v:C1___apx_3_2 op:* op:-
+VAR R1___apx_3_3
+kind: algebraic
+rp: poliz c:2 v:k1 v:C1___apx_3_3 op:* op:-
+VAR R1___apx_3_4
+kind: algebraic
+rp: poliz c:2 v:k1 v:C1___apx_3_4 op:* op:-
+VAR R1___apx_4_1
+kind: algebraic
+rp: poliz c:2 v:k1 v:C1___apx_4_1 op:* op:-
+VAR R1___apx_4_2
+kind: algebraic
+rp: poliz c:2 v:k1 v:C1___apx_4_2 op:* op:-
+VAR R1___apx_4_3
+kind: algebraic
+rp: poliz c:2 v:k1 v:C1___apx_4_3 op:* op:-
+VAR R1___apx_4_4
+kind: algebraic
+rp: poliz c:2 v:k1 v:C1___apx_4_4 op:* op:-
+VAR R2___apx_1_1
+kind: algebraic
+rp: poliz c:3 v:k2 v:C2___apx_1_1 op:* op:-
+VAR R2___apx_1_2
+kind: algebraic
+rp: poliz c:3 v:k2 v:C2___apx_1_2 op:* op:-
+VAR R2___apx_1_3
+kind: algebraic
+rp: poliz c:3 v:k2 v:C2___apx_1_3 op:* op:-
+VAR R2___apx_1_4
+kind: algebraic
+rp: poliz c:3 v:k2 v:C2___apx_1_4 op:* op:-
+VAR R2___apx_2_1
+kind: algebraic
+rp: poliz c:3 v:k2 v:C2___apx_2_1 op:* op:-
+VAR R2___apx_2_2
+kind: algebraic
+rp: poliz c:3 v:k2 v:C2___apx_2_2 op:* op:-
+VAR R2___apx_2_3
+kind: algebraic
+rp: poliz c:3 v:k2 v:C2___apx_2_3 op:* op:-
+VAR R2___apx_2_4
+kind: algebraic
+rp: poliz c:3 v:k2 v:C2___apx_2_4 op:* op:-
+VAR R2___apx_3_1
+kind: algebraic
+rp: poliz c:3 v:k2 v:C2___apx_3_1 op:* op:-
+VAR R2___apx_3_2
+kind: algebraic
+rp: poliz c:3 v:k2 v:C2___apx_3_2 op:* op:-
+VAR R2___apx_3_3
+kind: algebraic
+rp: poliz c:3 v:k2 v:C2___apx_3_3 op:* op:-
+VAR R2___apx_3_4
+kind: algebraic
+rp: poliz c:3 v:k2 v:C2___apx_3_4 op:* op:-
+VAR R2___apx_4_1
+kind: algebraic
+rp: poliz c:3 v:k2 v:C2___apx_4_1 op:* op:-
+VAR R2___apx_4_2
+kind: algebraic
+rp: poliz c:3 v:k2 v:C2___apx_4_2 op:* op:-
+VAR R2___apx_4_3
+kind: algebraic
+rp: poliz c:3 v:k2 v:C2___apx_4_3 op:* op:-
+VAR R2___apx_4_4
+kind: algebraic
+rp: poliz c:3 v:k2 v:C2___apx_4_4 op:* op:-
+VAR TIME
+kind: derivative
+rp: infix c:1
+initial: unnamed_const <unnamed_const> value 0
+initial_rp: infix c:0
+VAR k1
+kind: const
+rp: infix c:0.5
+value: 0.5
+VAR k2
+kind: const
+rp: infix c:0.25
+value: 0.25
+VAR x___apx_1
+kind: const
+rp: none
+value: 0
+VAR x___apx_2
+kind: const
+rp: none
+value: 5
+VAR x___apx_3
+kind: const
+rp: none
+value: 10
+VAR x___apx_4
+kind: const
+rp: none
+value: 15
+VAR z___apx_1
+kind: const
+rp: none
+value: 30
+VAR z___apx_2
+kind: const
+rp: none
+value: 35
+VAR z___apx_3
+kind: const
+rp: none
+value: 40
+VAR z___apx_4
+kind: const
+rp: none
+value: 45

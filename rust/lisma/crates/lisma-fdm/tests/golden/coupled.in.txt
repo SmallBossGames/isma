@@ -1,0 +1,32 @@
+VAR C1
+kind: partial_derivative
+rp: poliz v:Kh pde v:C1 s1:x s2:none o:2 op:* v:R1 op:+
+spatial: x:2
+params: 
+bound: side BOTH var x order 0 type DIRICHLET value poliz c:0
+initial: const C1@init_cond value none
+initial_rp: poliz fn:sqrt[( c:1 v:x v:x op:* op:+)]
+VAR Kh
+kind: const
+rp: infix c:0.000004
+value: 0.000004
+VAR Kv
+kind: algebraic
+rp: poliz c:0.00000001 fn:exp[( v:x c:5 op:/)] op:*
+VAR R1
+kind: algebraic
+rp: poliz c:2 v:k1 v:C1 op:* op:-
+VAR TIME
+kind: derivative
+rp: infix c:1
+initial: unnamed_const <unnamed_const> value 0
+initial_rp: infix c:0
+VAR k1
+kind: const
+rp: infix c:0.5
+value: 0.5
+VAR x
+kind: sampled_spatial
+apx: BY_STEP <unnamed_const> value 5
+from: <unnamed_const> value 0
+to: <unnamed_const> value 20

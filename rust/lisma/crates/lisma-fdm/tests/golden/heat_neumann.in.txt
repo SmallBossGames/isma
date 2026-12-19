@@ -1,0 +1,31 @@
+VAR T
+kind: partial_derivative
+rp: poliz v:a pde v:T s1:x s2:none o:2 op:* v:pxc op:/
+spatial: x:2
+params: 
+bound: side LEFT var x order 0 type DIRICHLET value poliz v:three_twenty_three
+bound: side RIGHT var x order 1 type NEUMANN value poliz c:5
+initial: const T@init_cond value 323
+initial_rp: poliz v:three_twenty_three
+VAR TIME
+kind: derivative
+rp: infix c:1
+initial: unnamed_const <unnamed_const> value 0
+initial_rp: infix c:0
+VAR a
+kind: const
+rp: infix c:1
+value: 1
+VAR pxc
+kind: const
+rp: infix c:1
+value: 1
+VAR three_twenty_three
+kind: const
+rp: infix c:323
+value: 323
+VAR x
+kind: sampled_spatial
+apx: BY_STEP <unnamed_const> value 0.25
+from: <unnamed_const> value 0
+to: <unnamed_const> value 1

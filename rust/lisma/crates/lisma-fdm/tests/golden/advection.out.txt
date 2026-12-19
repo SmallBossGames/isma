@@ -1,0 +1,49 @@
+VAR TIME
+kind: derivative
+rp: infix c:1
+initial: unnamed_const <unnamed_const> value 0
+initial_rp: infix c:0
+VAR c
+kind: const
+rp: infix c:1.5
+value: 1.5
+VAR ten
+kind: const
+rp: infix c:10
+value: 10
+VAR u___apx_1
+kind: derivative
+rp: poliz v:c v:u___apx_2 c:0 op:- c:2 c:0.25 op:* op:/ op:*
+initial: const u@init_cond value 10
+initial_rp: poliz v:ten v:x___apx_1 op:+
+VAR u___apx_2
+kind: derivative
+rp: poliz v:c v:u___apx_3 v:u___apx_1 op:- c:2 c:0.25 op:* op:/ op:*
+initial: const u@init_cond value 10.25
+initial_rp: poliz v:ten v:x___apx_2 op:+
+VAR u___apx_3
+kind: derivative
+rp: poliz v:c v:u___apx_4 v:u___apx_2 op:- c:2 c:0.25 op:* op:/ op:*
+initial: const u@init_cond value 10.5
+initial_rp: poliz v:ten v:x___apx_3 op:+
+VAR u___apx_4
+kind: derivative
+rp: poliz v:c c:0 v:u___apx_3 op:- c:2 c:0.25 op:* op:/ op:*
+initial: const u@init_cond value 10.75
+initial_rp: poliz v:ten v:x___apx_4 op:+
+VAR x___apx_1
+kind: const
+rp: none
+value: 0
+VAR x___apx_2
+kind: const
+rp: none
+value: 0.25
+VAR x___apx_3
+kind: const
+rp: none
+value: 0.5
+VAR x___apx_4
+kind: const
+rp: none
+value: 0.75

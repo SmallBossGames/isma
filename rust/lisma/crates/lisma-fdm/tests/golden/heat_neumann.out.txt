@@ -1,0 +1,53 @@
+VAR TIME
+kind: derivative
+rp: infix c:1
+initial: unnamed_const <unnamed_const> value 0
+initial_rp: infix c:0
+VAR T___apx_1
+kind: derivative
+rp: poliz v:a v:three_twenty_three c:2 v:T___apx_1 op:* op:- v:T___apx_2 op:+ c:0.0625 op:/ op:* v:pxc op:/
+initial: const T@init_cond value 323
+initial_rp: poliz v:three_twenty_three
+VAR T___apx_2
+kind: derivative
+rp: poliz v:a v:T___apx_1 c:2 v:T___apx_2 op:* op:- v:T___apx_3 op:+ c:0.0625 op:/ op:* v:pxc op:/
+initial: const T@init_cond value 323
+initial_rp: poliz v:three_twenty_three
+VAR T___apx_3
+kind: derivative
+rp: poliz v:a v:T___apx_2 c:2 v:T___apx_3 op:* op:- v:T___apx_4 op:+ c:0.0625 op:/ op:* v:pxc op:/
+initial: const T@init_cond value 323
+initial_rp: poliz v:three_twenty_three
+VAR T___apx_4
+kind: derivative
+rp: poliz v:a c:5 op:* v:pxc op:/
+initial: const T@init_cond value 323
+initial_rp: poliz v:three_twenty_three
+VAR a
+kind: const
+rp: infix c:1
+value: 1
+VAR pxc
+kind: const
+rp: infix c:1
+value: 1
+VAR three_twenty_three
+kind: const
+rp: infix c:323
+value: 323
+VAR x___apx_1
+kind: const
+rp: none
+value: 0
+VAR x___apx_2
+kind: const
+rp: none
+value: 0.25
+VAR x___apx_3
+kind: const
+rp: none
+value: 0.5
+VAR x___apx_4
+kind: const
+rp: none
+value: 0.75

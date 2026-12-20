@@ -12,8 +12,4 @@ path = "src/main.rs"
 simulation-api = { path = "../simulation-api" }
 simulation-methods = { path = "../simulation-methods" }
 libloading = { workspace = true }
-
-# Scaffold phase (Task 01): the dependencies above enforce the crate
-# boundary before Tasks 02–07 land, so they are momentarily unused.
-[lints.cargo]
-unused_dependencies = "allow"
+libc = { workspace = true }

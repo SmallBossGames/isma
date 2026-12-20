@@ -15,3 +15,6 @@ edition = "2024"
 # libloading is the native-artifact loader boundary — a dependency of the
 # runner bin only (simulation-api/simulation-methods stay pure computation).
 libloading = "0.9"
+# libc backs the runner's signal interception (SIGTERM/SIGINT → cancellation
+# flag; std has no signal API). Runner bin only, like libloading.
+libc = "0.2"

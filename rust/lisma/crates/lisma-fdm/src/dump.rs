@@ -1,8 +1,8 @@
-//! Canonical structural dump of an HSM variable table — the differential
-//! format shared with the Kotlin reference driver.
+//! Canonical structural dump of an HSM variable table — the regression
+//! format the differential goldens are frozen in.
 //!
-//! The format is line-based and deliberately order-sensitive so two
-//! implementations can be compared byte-for-byte:
+//! The format is line-based and deliberately order-sensitive so dumps can be
+//! compared byte-for-byte:
 //!
 //! ```text
 //! VAR <code>

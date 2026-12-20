@@ -1,36 +1,26 @@
-//! End-to-end differential harness.
+//! End-to-end loadability harness.
 //!
-//! Two levels of verification, both driving the **unchanged** JVM toolchain:
+//! Every corpus model is compiled through the full Rust chain
+//! (parse → translate → FDM-if-PDE → backend → `javac`) and the emitted
+//! `.class` is loaded through the **unchanged** `LismaModelRuntime` and
+//! instantiated. This proves the artifact contract: the class is loadable by
+//! the runtime the simulation runner uses, and links against calcmodel/JDK
+//! only (a stray reference to a deleted module would fail class definition or
+//! instantiation).
 //!
-//! 1. **Loadability** — every corpus model is compiled through the full Rust
-//!    chain (parse → translate → FDM-if-PDE → backend → `javac`) and the
-//!    emitted `.class` is loaded through `LismaModelRuntime` and instantiated.
-//!    This proves the artifact is loadable by the unchanged runtime and links
-//!    against calcmodel/JDK only (a stray reference to a deleted module would
-//!    fail class definition or instantiation).
+//! This test used to also compare result streams byte-for-byte against the
+//! Kotlin-compiled artifact. That parity check is retired: byte-parity with
+//! the old toolchain was dropped by decision (equation/column order follows
+//! the IR's declaration order), and the bundle compiler CLI is the Rust
+//! compiler itself, so no Kotlin reference exists anymore. The contract is
+//! unchanged either way — streams are self-describing and artifacts from
+//! either toolchain stay loadable. Whole-corpus behavioural verification is
+//! the `e2e-tests` gradle suite (cross-method agreement).
 //!
-//! 2. **Stream parity** — the Rust-emitted `.class` and the Kotlin-compiled
-//!    `.class` (from the pre-built bundle compiler CLI) are run through the
-//!    unchanged `simulation-runner-cli` with identical parameters; the raw
-//!    result streams must be byte-identical. The backend replays the Kotlin
-//!    artifact's `HashMap` iteration order (the `java_hash_order` module), so
-//!    the baked `DaeSystem` column layout matches for every model.
-//!
-//! # Result: all 36 corpus models are byte-identical
-//!
-//! `ozone` — the only PDE model and the only one with *two* spatial variables
-//! (`z`, `x`) — used to be the single corpus model whose result stream was not
-//! byte-identical: the Rust FDM converter collected its approximated variables
-//! in the IR's declaration order instead of the reference's `HashMap` key
-//! order, transposing the two-spatial-variable grid. Fixed in `lisma-fdm`
-//! (the converter now replays the reference's `HashMap` key order — verified
-//! byte-identical on both the converted-HSM dump and the emitted source, and
-//! pinned by the corpus `ozone` fixture golden there), so the full chain now
-//! matches for the whole corpus.
-//!
-//! Both tests skip cleanly when the pre-built bundle is absent, keeping the
-//! crate headlessly testable. Set `ISMA_COMPILER_CLI` / `ISMA_RUNNER_CLI` to
-//! override the bundle locators (the `e2e-tests` convention).
+//! The test skips cleanly when the pre-built bundle is absent, keeping the
+//! crate headlessly testable. Set `ISMA_RUNNER_CLI` to override the runner
+//! locator (its `../lib` jars provide the runtime/calcmodel classpath; the
+//! `e2e-tests` convention).
 
 mod common;
 
@@ -78,9 +68,6 @@ const MANIFEST: &[(&str, f64, f64, f64)] = &[
     ("ozone", 0.0, 100.0, 0.05),
 ];
 
-/// An integration method used identically for both artifacts in a parity run.
-const METHOD: &str = "Runge-Kutta 2-3";
-
 const LOAD_MODEL_DRIVER: &str = r#"
 import ru.nstu.isma.lisma.runtime.LismaModelRuntime;
 import ru.nstu.isma.lisma.runtime.CompiledLismaModel;
@@ -99,8 +86,6 @@ public class LoadModel {
 "#;
 
 struct Bundle {
-    compiler_cli: PathBuf,
-    runner_cli: PathBuf,
     /// Classpath of the runner's lib jars (runtime + calcmodel + kotlin-stdlib),
     /// used to compile and run the load driver.
     runner_lib_cp: String,
@@ -109,26 +94,20 @@ struct Bundle {
 }
 
 fn resolve_bundle() -> Option<Bundle> {
-    // Env-var overrides win (the e2e-tests locator convention).
-    let compiler = std::env::var("ISMA_COMPILER_CLI").ok().map(PathBuf::from);
-    let runner = std::env::var("ISMA_RUNNER_CLI").ok().map(PathBuf::from);
-    let (compiler_cli, runner_cli, lib_dir) = match (compiler, runner) {
-        (Some(c), Some(r)) => {
-            let lib = r
-                .parent()
-                .map(|p| p.join("../lib"))
-                .unwrap_or_else(|| PathBuf::from("."));
-            (c, r, lib)
-        }
-        _ => {
+    // The env-var override wins (the e2e-tests locator convention); the
+    // runner's lib jars provide the classpath.
+    let lib_dir = match std::env::var("ISMA_RUNNER_CLI").ok().map(PathBuf::from) {
+        Some(runner) => runner
+            .parent()
+            .map(|p| p.join("../lib"))
+            .unwrap_or_else(|| PathBuf::from(".")),
+        None => {
             let bundle = common::bundle_dir()?;
-            let c = bundle.join("lisma-compiler-cli-app/bin/lisma-compiler-cli");
-            let r = bundle.join("simulation-runner-cli-app/bin/simulation-runner-cli");
             let lib = bundle.join("simulation-runner-cli-app/lib");
-            if !c.exists() || !r.exists() {
+            if !lib.exists() {
                 return None;
             }
-            (c, r, lib)
+            lib
         }
     };
 
@@ -148,42 +127,9 @@ fn resolve_bundle() -> Option<Bundle> {
 
     let bundle_root = common::bundle_dir().unwrap_or_else(|| PathBuf::from("."));
     Some(Bundle {
-        compiler_cli,
-        runner_cli,
         runner_lib_cp: cp_parts.join(":"),
         bundle_root,
     })
-}
-
-/// Compiles LISMA source into `out` via the bundle's Kotlin compiler CLI
-/// (source on stdin, `--out <path>`, exit 0).
-fn compile_kotlin(bundle: &Bundle, source: &str, out: &Path) -> Result<(), String> {
-    let mut child = Command::new(&bundle.compiler_cli)
-        .arg("--out")
-        .arg(out)
-        .stdin(std::process::Stdio::piped())
-        .stdout(std::process::Stdio::piped())
-        .stderr(std::process::Stdio::piped())
-        .spawn()
-        .map_err(|e| format!("spawn compiler CLI: {e}"))?;
-    use std::io::Write;
-    child
-        .stdin
-        .take()
-        .unwrap()
-        .write_all(source.as_bytes())
-        .map_err(|e| format!("write source: {e}"))?;
-    let output = child
-        .wait_with_output()
-        .map_err(|e| format!("wait compiler CLI: {e}"))?;
-    if !output.status.success() {
-        return Err(format!(
-            "compiler CLI exit {:?}: {}",
-            output.status.code(),
-            String::from_utf8_lossy(&output.stdout)
-        ));
-    }
-    Ok(())
 }
 
 /// Compiles the load driver against the runner's lib jars; returns its class
@@ -238,39 +184,6 @@ fn load_model(
     Ok(stdout)
 }
 
-/// Runs the unchanged runner CLI on `class_file`; returns the raw result stream.
-fn run_runner(
-    bundle: &Bundle,
-    class_file: &Path,
-    start: f64,
-    end: f64,
-    step: f64,
-) -> Result<Vec<u8>, String> {
-    let output = Command::new(&bundle.runner_cli)
-        .args([
-            "--model",
-            &class_file.to_string_lossy(),
-            "--start",
-            &start.to_string(),
-            "--end",
-            &end.to_string(),
-            "--step",
-            &step.to_string(),
-            "--method",
-            METHOD,
-        ])
-        .output()
-        .map_err(|e| format!("spawn runner: {e}"))?;
-    if !output.status.success() {
-        return Err(format!(
-            "runner exit {:?}: {}",
-            output.status.code(),
-            String::from_utf8_lossy(&output.stderr)
-        ));
-    }
-    Ok(output.stdout)
-}
-
 fn corpus_models() -> Vec<(String, String, f64, f64, f64)> {
     let models = match common::models_dir() {
         Some(m) => m,
@@ -318,47 +231,4 @@ fn all_corpus_models_load_via_runtime() {
         loaded += 1;
     }
     eprintln!("loaded {loaded} corpus models via LismaModelRuntime");
-}
-
-/// The Rust-emitted and Kotlin-compiled `.class` produce byte-identical result
-/// streams for every corpus model. See the module doc.
-#[test]
-fn differential_stream_parity_on_corpus() {
-    let Some(bundle) = resolve_bundle() else {
-        eprintln!("bundle not found; skipping differential test");
-        return;
-    };
-    let models = corpus_models();
-    assert!(!models.is_empty(), "no corpus models found");
-    let tmp = std::env::temp_dir().join("lisma-t07-diff");
-    std::fs::create_dir_all(&tmp).unwrap();
-
-    let mut identical = 0;
-    for (name, source, start, end, step) in &models {
-        let rust_class = tmp.join(format!("{name}.rust.class"));
-        let kotlin_class = tmp.join(format!("{name}.kotlin.class"));
-
-        // Rust chain -> .class.
-        let bytes = common::compile_to_class(source, &common::test_config(&bundle.bundle_root))
-            .unwrap_or_else(|e| panic!("{name}: Rust chain failed: {e}"));
-        std::fs::write(&rust_class, &bytes).unwrap();
-
-        // Kotlin bundle compiler CLI -> .class.
-        compile_kotlin(&bundle, source, &kotlin_class)
-            .unwrap_or_else(|e| panic!("{name}: Kotlin compile failed: {e}"));
-
-        // Identical parameters -> result streams.
-        let rust_stream = run_runner(&bundle, &rust_class, *start, *end, *step)
-            .unwrap_or_else(|e| panic!("{name}: Rust run failed: {e}"));
-        let kotlin_stream = run_runner(&bundle, &kotlin_class, *start, *end, *step)
-            .unwrap_or_else(|e| panic!("{name}: Kotlin run failed: {e}"));
-
-        assert_eq!(
-            rust_stream, kotlin_stream,
-            "{name}: result streams diverge from the Kotlin-compiled artifact"
-        );
-        identical += 1;
-    }
-    assert!(identical > 0, "no parity models found");
-    eprintln!("stream parity verified: {identical} byte-identical");
 }

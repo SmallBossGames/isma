@@ -6,6 +6,3 @@ edition.workspace = true
 
 [dependencies]
 lisma-lexer = { path = "../lisma-lexer" }
-
-[lints]
-workspace = true

@@ -25,7 +25,6 @@ non-PDE model degenerates to computing constant values.
 | `fdm/FDMIndexIterator`, `fdm/FDMIndexedApxVar` | `grid`       | grid-point enumeration, per-point constants     |
 | `core/service/PDEInitialValueCalculator`  | `initial_value`   | compile-time constant/initial evaluation        |
 | `fdm/FDMStatic` (`APX_PREFIX`)            | `converter`       | the `___apx` name prefix                        |
-| — (Java `HashMap` key-set order)          | `java_hash_order` | the reference's iteration-order emulation       |
 | (differential tooling)                    | `dump`            | canonical structural dump of a variable table   |
 
 `fdm/FDMContext` is deliberately **not** ported: it is legacy scaffolding with
@@ -41,22 +40,25 @@ into stencils, re-map initial conditions) → initial condition phase (empty in
 the reference) → bounds phase (empty in the reference) → finish (remove the
 source PDEs/spatial variables, evaluate the new ODEs' initial values).
 
-## Parity with the Kotlin reference
+## Conversion tests
 
 `cargo test -p lisma-fdm` runs:
 
 * unit tests for the stencils, the initial-value calculator (degree-based
   `sin`/`cos`, the unary-plus fall-through bug), and the error paths;
 * `tests/differential.rs`, which converts the PDE fixtures — five hand-built
-  (mirroring the driver's `Fixtures.java`) plus the corpus `ozone` model
-  through the real front-end chain (parse → translate) — with this crate and
-  the reference `FDMConverter` (separate Java driver), and compares the
-  canonical dumps (input and converted stages) byte-for-byte.
+  (mirroring the reference driver's `Fixtures.java`) plus the corpus `ozone`
+  model through the real front-end chain (parse → translate) — and compares
+  the canonical dumps (input and converted stages) byte-for-byte against the
+  frozen goldens, plus scenario assertions on live conversion output (stencil
+  shapes, boundary substitution, grid replication counts).
 
-The goldens in `tests/golden/` freeze the reference discretization (stencil
+The goldens in `tests/golden/` freeze the converter's discretization (stencil
 shapes, grid indexing, boundary substitution, `___apx` naming, computed initial
-values). The driver and the regeneration procedure are documented in the header
-of `tests/differential.rs`; `dump.rs` is the Rust side of the dump format.
+values) as regression snapshots; `LISMA_UPDATE_GOLDEN=1` regenerates them.
+They originally froze the Kotlin reference converter's output — the reference
+modules were deleted in the cutover — so they now pin this converter. `dump.rs`
+is the Rust side of the dump format.
 
 ### Reference quirks preserved on purpose
 
@@ -73,17 +75,15 @@ of `tests/differential.rs`; `dump.rs` is the Rust side of the dump format.
 * **Neumann BCs replace the whole derivative** at the boundary grid point
   (`derOrder > 0` branches in `addSubst`); Dirichlet conditions replace only
   the missing stencil neighbour.
-* **`HashMap` key-set iteration order.** The reference's `preparePhase`
-  iterates its `HashMap`-backed variable table, so the approximated-variable
-  order — which fixes which `___apx` name component belongs to which spatial
-  variable and which grid axis the odometer counts fastest — is hash-based,
-  not declaration-based. The converter replays the IR's insertion-ordered keys
-  through a faithful model of `java.util.HashMap` (`java_hash_order`, a
-  replica of the backend's canonical copy) and collects in that order: the
-  conversion is independent of the model's declaration order and matches the
-  reference for any order. The `ozone2d` fixture declares `z` before `x` (the
-  corpus order) while the reference driver declares `x` before `z` — the
-  frozen goldens match either way, pinning this.
+* **Declaration-order collection.** The reference's `preparePhase` iterated
+  its `HashMap`-backed variable table, so its approximated-variable order —
+  which fixes which `___apx` name component belongs to which spatial variable
+  and which grid axis the odometer counts fastest — was hash-based. The
+  converter consumes the IR's insertion-ordered table directly, so the
+  collection order is the model's declaration order. Byte-parity with the old
+  toolchain's hash order was dropped by decision; the `ozone`/`ozone2d`
+  fixtures declare `z` before `x` (the corpus order) and the goldens pin the
+  declaration-order output.
 * **`BY_NUMBER_OF_PIECES n`** yields `n` grid points at `from + (i-1)·step`
   with `step = (to - from)/n` — the domain endpoint is *not* a grid point.
 

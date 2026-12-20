@@ -9,10 +9,12 @@
 //! runtime is generated code — no serialized HSM, no compiler-internal
 //! module at runtime.
 //!
-//! The rendering is byte-faithful to the reference (including the template's
+//! The rendering is byte-faithful to the reference's template (including its
 //! idiosyncratic indentation), so the emitted source is golden-stable against
-//! the Kotlin compiler; parity of behavior, however, only needs the numeric
+//! renderer drift; parity of behavior, however, only needs the numeric
 //! content to agree (the runner reads the `DaeSystem`, not the formatting).
+//! Equation order follows the IR's declaration order (byte-parity with the
+//! reference's `HashMap` iteration order was dropped by decision).
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -20,6 +22,7 @@ use std::rc::Rc;
 use lisma_hsm::HmExpression;
 use lisma_hsm::HmTransaction;
 use lisma_hsm::HmVariable;
+use lisma_hsm::HmVariableTable;
 use lisma_hsm::Hsm;
 use lisma_hsm::{INIT_STATE, TIME};
 
@@ -28,13 +31,22 @@ type VarHandle = Rc<RefCell<HmVariable>>;
 
 use crate::events;
 use crate::index_provider::EquationIndexProvider;
-use crate::java_hash_order;
 
 /// hsm-core `HSM.INIT_STATE` — the state every model is created with.
 const INIT_STATE_CODE: &str = INIT_STATE;
 /// `HybridSystem.INIT_PSEUDO_STATE` — the synthetic pseudo state holding the
 /// per-pseudo-state guards.
 const INIT_PSEUDO_STATE: &str = "initPseudo";
+
+/// The table's setters in declaration order (the IR's `IndexMap` order) —
+/// the order `render_setters` emits a state's setter map in.
+fn setters_in_declaration_order(table: &HmVariableTable) -> Vec<(String, HmExpression)> {
+    table
+        .setters()
+        .iter()
+        .map(|(key, expression)| (key.clone(), expression.clone()))
+        .collect()
+}
 
 /// The calcmodel types the emitted class imports, in the reference's order.
 const IMPORT_CLASSES: [&str; 12] = [
@@ -65,14 +77,14 @@ impl<'a> ClassBuilder<'a> {
         hsm: &'a Hsm,
         package_name: impl Into<String>,
         class_name: impl Into<String>,
-    ) -> Result<Self, String> {
-        let indices = EquationIndexProvider::new(hsm)?;
-        Ok(Self {
+    ) -> Self {
+        let indices = EquationIndexProvider::new(hsm);
+        Self {
             hsm,
             package_name: package_name.into(),
             class_name: class_name.into(),
             indices,
-        })
+        }
     }
 
     /// `buildSourceCode()` — the full class source.
@@ -94,7 +106,7 @@ impl<'a> ClassBuilder<'a> {
     fn render_initial_state(&self) -> Result<String, String> {
         let table_handle = self.hsm.variable_table();
         let table = table_handle.borrow();
-        let odes = java_hash_order::ordered_odes(&table)?;
+        let odes = table.get_odes();
         let mut assignments = Vec::with_capacity(odes.len());
         for ode in &odes {
             let code = ode.borrow().code().to_owned();
@@ -122,8 +134,8 @@ impl<'a> ClassBuilder<'a> {
     fn render_dae_system(&self) -> Result<String, String> {
         let table_handle = self.hsm.variable_table();
         let table = table_handle.borrow();
-        let des = self.render_differential_equations(&java_hash_order::ordered_odes(&table)?)?;
-        let aes = self.render_algebraic_equations(&java_hash_order::ordered_algs(&table)?)?;
+        let des = self.render_differential_equations(&table.get_odes())?;
+        let aes = self.render_algebraic_equations(&table.get_algs())?;
 
         Ok(format!(
             "private static DaeSystem buildDaeSystem() {{\n    return new DaeSystem(\n        new DifferentialEquation[] {{{des}}},\n        new AlgebraicEquation[] {{{aes}}}\n    );\n}}"
@@ -135,11 +147,11 @@ impl<'a> ClassBuilder<'a> {
         let table_handle = self.hsm.variable_table();
         let table = table_handle.borrow();
         let mut entries = Vec::new();
-        let init_setters: Vec<(String, HmExpression)> = java_hash_order::ordered_setters(&table)?;
+        let init_setters = setters_in_declaration_order(&table);
         entries.push(self.render_state_put(
             INIT_STATE_CODE,
-            &java_hash_order::ordered_odes(&table)?,
-            &java_hash_order::ordered_algs(&table)?,
+            &table.get_odes(),
+            &table.get_algs(),
             &self.get_transactions(INIT_STATE_CODE),
             &init_setters,
         )?);
@@ -151,12 +163,11 @@ impl<'a> ClassBuilder<'a> {
                 continue;
             }
             let state_table = state.variables().borrow();
-            let state_setters: Vec<(String, HmExpression)> =
-                java_hash_order::ordered_setters(&state_table)?;
+            let state_setters = setters_in_declaration_order(&state_table);
             entries.push(self.render_state_put(
                 state.code(),
-                &java_hash_order::ordered_odes(&state_table)?,
-                &java_hash_order::ordered_algs(&state_table)?,
+                &state_table.get_odes(),
+                &state_table.get_algs(),
                 &self.get_transactions(state.code()),
                 &state_setters,
             )?);
@@ -232,12 +243,11 @@ impl<'a> ClassBuilder<'a> {
     ) -> Result<String, String> {
         let code = pseudo_state.code().to_owned();
         let state_table = pseudo_state.variables().borrow();
-        let pseudo_setters: Vec<(String, HmExpression)> =
-            java_hash_order::ordered_setters(&state_table)?;
+        let pseudo_setters = setters_in_declaration_order(&state_table);
         Ok(format!(
             "pseudoStates.put(\"{code}\", new HybridSystem.State(\"{code}\",\n    List.of({}),\n    List.of({}),\n    List.of(),\n    List.of({})));",
-            self.render_differential_equations(&java_hash_order::ordered_odes(&state_table)?)?,
-            self.render_algebraic_equations(&java_hash_order::ordered_algs(&state_table)?)?,
+            self.render_differential_equations(&state_table.get_odes())?,
+            self.render_algebraic_equations(&state_table.get_algs())?,
             self.render_setters(&pseudo_setters)?,
         ))
     }

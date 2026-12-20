@@ -32,7 +32,7 @@ Mathematical modeling and symbolic computation environment for educational and a
   - `crates/app/` - GPUI UI: window shell, menus, toolbar, side panel, canvas painting + gestures, modal dialogs
 
 ### Compiler Infrastructure
-- **rust/lisma/** - LISMA compiler + language server, Rust cargo workspace (replaced the Kotlin front end; parity-proven — see "Rust toolchain" below)
+- **rust/lisma/** - LISMA compiler + language server, Rust cargo workspace (replaced the Kotlin front end; contract-verified — see "Rust toolchain" below)
   - `crates/lisma-lexer/` - tokenizer, shared by the compiler and the LSP (the only shared component)
   - `crates/lisma-parser/` - AST + parser
   - `crates/lisma-hsm/` - HSM intermediate representation (backend-facing interface)
@@ -108,13 +108,18 @@ reads LISMA source on stdin and writes the compiled `.class` to stdout (or
 (`lisma-compiler/hsm-jvm-calcmodel/build/classes/java/main`, then the bundle's
 calcmodel jars). The calcmodel module is part of the kept JVM runtime side.
 
-**Parity gates** (behavioral parity with the old Kotlin toolchain is the
-acceptance bar; run from the repo root):
+**Verification gates** (the acceptance bar is the artifact contract — every
+emitted `.class` loads through the unchanged runtime — plus behavioural
+verification; run from the repo root). Byte-parity with the old Kotlin
+toolchain was dropped by decision (2026-12): equation/`y[idx]`/column order
+follows the IR's declaration order, so recompiled models emit columns in a
+different order than the old toolchain's artifacts — the contract is
+unchanged (streams are self-describing; old artifacts stay loadable).
 
 | Gate | Command | Reference side |
 |---|---|---|
-| Corpus stream parity — all 36 `e2e-tests/models/*.lisma` compiled through the full Rust chain, run through the unchanged `simulation-runner-cli` with the manifest's parameters; result streams byte-identical | `(cd rust/lisma && cargo test --release -p lisma-backend-jvm --test differential)` | needs `build/bundle/`; the Kotlin-side `.class` came from the pre-cutover bundle compiler CLI — **transition-only**, run it while the Kotlin CLI still exists |
-| Emitted-source goldens — the generated Java source matches the frozen reference for representative models | `(cd rust/lisma && cargo test --release -p lisma-backend-jvm --test golden_source)` | frozen goldens (no Kotlin needed) |
+| Corpus loadability — all 36 `e2e-tests/models/*.lisma` compiled through the full Rust chain, loaded + instantiated through the unchanged `LismaModelRuntime` | `(cd rust/lisma && cargo test --release -p lisma-backend-jvm --test differential)` | needs `build/bundle/` (skips cleanly without it) |
+| Emitted-source goldens — the generated Java source matches the frozen golden (declaration order) for representative models | `(cd rust/lisma && cargo test --release -p lisma-backend-jvm --test golden_source)` | frozen goldens (no Kotlin needed) |
 | LSP token parity — `semanticTokens/full` over the whole corpus | `(cd rust/lisma && cargo test --release -p lisma-lsp --test differential)` | frozen Kotlin-server golden `tests/golden/corpus.semtokens.json` (no Kotlin needed) |
 | UI wire exchange — the UI client's exact initialize→didOpen→semanticTokens→shutdown→exit frames, byte-identical to the Kotlin server | `(cd rust/lisma && cargo test --release -p lisma-lsp --test lifecycle)` | frozen frames (no Kotlin needed) |
 | CLI contract — stdout bytes + exit codes vs the Kotlin CLI (valid model, `--validate`, diagnostics, empty input, syntax-error positions) | `(cd rust/lisma && cargo test --release -p lisma-compiler-cli --test differential)` | `ISMA_KOTLIN_COMPILER_CLI` or walk-up `lisma-compiler/cli/build/install/...` then `build/bundle/lisma-compiler-cli-app` — **transition-only**: after the Kotlin CLI is deleted the walk-up finds the Rust CLI itself (degenerate Rust-vs-Rust compare); point `ISMA_KOTLIN_COMPILER_CLI` at a real Kotlin CLI to keep it meaningful |

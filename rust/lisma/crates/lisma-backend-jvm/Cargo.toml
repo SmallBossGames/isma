@@ -13,6 +13,3 @@ lisma-hsm = { path = "../lisma-hsm" }
 lisma-parser = { path = "../lisma-parser" }
 lisma-translator = { path = "../lisma-translator" }
 lisma-fdm = { path = "../lisma-fdm" }
-
-[lints]
-workspace = true

@@ -1236,7 +1236,11 @@ impl Translator {
             ));
             return Ok(());
         }
-        // TODO костыль — PDE initial values are not computed here.
+        // PDE variables are skipped here by design: their initial values are
+        // computed by the FDM conversion stage (`lisma-fdm`), not from the
+        // IR's const expressions. The Kotlin original (`CalcConstVisitor`)
+        // carried the same skip under a "temporary crutch" TODO — the
+        // behavior is preserved verbatim.
         if variable.borrow().is_partial_derivative() {
             return Ok(());
         }

@@ -29,7 +29,6 @@
 //! | `fdm/FDMIndexedApxVar`                 |                   | per-point constant variables   |
 //! | `core/service/PDEInitialValueCalculator` | [`initial_value`] | compile-time constant/initial evaluation |
 //! | `fdm/FDMStatic` (`APX_PREFIX`)         | [`converter`]     | the `___apx` name prefix       |
-//! | — (Java `HashMap` key-set order)       | [`java_hash_order`] | the reference's iteration-order emulation |
 //! | (differential tooling)                 | [`dump`]          | canonical structural dump of   |
 //! |                                        |                   | a variable table (parity test) |
 //!
@@ -46,14 +45,14 @@
 //!   boundary, uncalculable constant, …). All reference messages are kept
 //!   verbatim, including their typos (`Calculator don't undastand …`,
 //!   `Cant find mapped variable`).
-//! - **Iteration order.** hsm-core's `HMVariableTable` is a `HashMap`, so its
-//!   `keySet()` order is hash-based, not declaration-based; the IR port's
-//!   table is insertion-ordered (see `lisma-hsm`). The converter therefore
-//!   replays the key sequence through a faithful model of Java's `HashMap`
-//!   ([`java_hash_order`], a replica of the backend's canonical copy) and
-//!   collects the approximated variables/equations in that order — the
-//!   `___apx` name components and the grid enumeration then match the Kotlin
-//!   reference for any spatial-variable declaration order.
+//! - **Iteration order.** hsm-core's `HMVariableTable` was a `HashMap`, so
+//!   its `keySet()` order was hash-based. The IR table is insertion-ordered
+//!   (see `lisma-hsm`) and the converter consumes it directly: the
+//!   approximated variables/equations are collected in declaration order,
+//!   and the `___apx` name components and grid enumeration follow it.
+//!   Byte-parity with the old toolchain's hash order was dropped by
+//!   decision — the artifact contract is unchanged; result streams are
+//!   self-describing.
 //! - **Shared right parts.** Java shares the original right-part expression
 //!   object between the source equation and all its grid copies; the port
 //!   clones per copy. `correctRightParts` never mutates the old expression in
@@ -80,7 +79,6 @@ mod converter;
 pub mod dump;
 mod grid;
 mod initial_value;
-mod java_hash_order;
 
 use std::error;
 use std::fmt;

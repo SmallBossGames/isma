@@ -14,6 +14,3 @@ lisma-hsm = { path = "../lisma-hsm" }
 # driver's input.
 lisma-parser = { path = "../lisma-parser" }
 lisma-translator = { path = "../lisma-translator" }
-
-[lints]
-workspace = true

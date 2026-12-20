@@ -31,7 +31,6 @@ use lisma_hsm::{
 use crate::Diagnostic;
 use crate::grid::IndexIterator;
 use crate::initial_value;
-use crate::java_hash_order::java_hash_order;
 
 /// hsm-core `FDMStatic.APX_PREFIX` — the generated-name infix.
 pub const APX_PREFIX: &str = "___apx";
@@ -41,11 +40,11 @@ pub const APX_PREFIX: &str = "___apx";
 /// pipeline.
 pub(crate) struct Converter {
     variable_table: Rc<RefCell<HmVariableTable>>,
-    /// Sampled spatial variables to approximate, in the reference's Java
-    /// `HashMap` key order ([`Converter::prepare_phase`]).
+    /// Sampled spatial variables to approximate, in the IR's declaration
+    /// order ([`Converter::prepare_phase`]).
     approximated_variables: Vec<Rc<RefCell<HmVariable>>>,
-    /// Equations to replicate over the grid: PDEs first (in the reference's
-    /// Java `HashMap` key order), then the passive closure. Membership is
+    /// Equations to replicate over the grid: PDEs first (in declaration
+    /// order), then the passive closure. Membership is
     /// checked by identity (`Rc::ptr_eq`) — hsm-core used Java reference
     /// equality (`LinkedList.contains` on classes without `equals`).
     approximated_equations: Vec<Rc<RefCell<HmVariable>>>,
@@ -206,23 +205,15 @@ impl Converter {
 
     /// `preparePhase` — classify variables and build the grid iterator.
     fn prepare_phase(&mut self) -> Result<(), Diagnostic> {
-        // hsm-core's `preparePhase` iterates `vT.keySet()` — a Java `HashMap`
-        // view, so the collection order is hash-based, not declaration-based.
-        // The IR table is insertion-ordered; replay the keys through a model
-        // of the reference's `HashMap` ([`crate::java_hash_order`]) so the
+        // hsm-core's `preparePhase` iterated its `HashMap`-backed table's
+        // `keySet()`, so the collection order was hash-based. The IR table
+        // is insertion-ordered and the converter consumes it directly: the
         // approximated-variable order — which fixes the `___apx` name
-        // components and the fastest grid axis — matches the reference for
-        // any spatial-variable declaration order.
-        let ordered: Vec<Rc<RefCell<HmVariable>>> = {
-            let table = self.variable_table.borrow();
-            let keys = table.key_set();
-            let variables = table.variables();
-            java_hash_order(&keys)
-                .map_err(|error| Diagnostic::new(error.to_string()))?
-                .into_iter()
-                .map(|index| Rc::clone(&variables[index]))
-                .collect()
-        };
+        // components and the fastest grid axis — is the model's declaration
+        // order. Byte-parity with the old toolchain's hash order was dropped
+        // by decision; the artifact contract is unchanged (result streams
+        // are self-describing).
+        let ordered: Vec<Rc<RefCell<HmVariable>>> = self.variable_table.borrow().variables();
 
         // Remember all approximated variables and PDEs.
         for variable in &ordered {

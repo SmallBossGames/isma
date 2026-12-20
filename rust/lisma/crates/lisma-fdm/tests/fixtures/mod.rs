@@ -1,6 +1,6 @@
-//! PDE fixtures mirroring the Kotlin differential driver
-//! (`/tmp/fdm-driver/Fixtures.java`), plus the corpus `ozone` model run
-//! through the real front-end chain (parse → translate). The hand-built
+//! PDE fixtures mirroring the old Kotlin differential driver's
+//! `Fixtures.java`, plus the corpus `ozone` model run through the real
+//! front-end chain (parse → translate). The hand-built
 //! fixtures construct the IR directly; object-sharing patterns follow the
 //! real pipeline:
 //!
@@ -12,13 +12,11 @@
 //!   `CalcConstVisitor` would have computed one; constants whose right part
 //!   references a spatial variable stay uncalculated (value `None`).
 //!
-//! Declaration order is irrelevant to the conversion: the reference iterates
-//! its `HashMap`-backed variable table, and the converter replays that order
-//! ([`lisma_fdm`'s `java_hash_order` replica]). The two-spatial-variable
-//! fixture therefore declares its spatial variables in the corpus `ozone`
-//! order — `z` before `x` — while the reference driver declares `x` before
-//! `z`; the frozen goldens (from the reference) must match either way, which
-//! pins the order-independence.
+//! Approximated variables are collected in the IR's declaration order
+//! (byte-parity with the old toolchain's `HashMap` order was dropped by
+//! decision): the two-spatial-variable fixture declares its spatial
+//! variables in corpus `ozone` order — `z` before `x` — and the goldens pin
+//! that enumeration.
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -52,10 +50,9 @@ pub fn build(name: &str) -> Hsm {
 
 /// The corpus `ozone` model (`e2e-tests/models/ozone.lisma` — the only PDE
 /// model in the corpus, and the one with two spatial variables) through the
-/// real front-end chain: parse → translate. The goldens freeze the Kotlin
-/// reference driver's dumps of both stages (`/tmp/t07/driver/OzoneFdmDump.java`
-/// builds the same chain), so this fixture pins the corpus model that
-/// exposed the two-spatial-variable grid-axis gap.
+/// real front-end chain: parse → translate. The goldens freeze the
+/// converter's dumps of both stages, so this fixture pins the corpus model
+/// that exposed the two-spatial-variable grid-axis gap.
 fn corpus_ozone() -> Hsm {
     let path = models_dir()
         .expect("e2e-tests/models not found above the crate")
@@ -451,16 +448,14 @@ fn coupled() -> Hsm {
 /// `C1(t0) = 1`, `C2(t0) = 2`, `C1 = 0` / `C2 = 0` on x both sides.
 ///
 /// The spatial variables are declared in the corpus `ozone` order (`z` before
-/// `x`) — opposite to the reference driver's declaration — pinning that the
-/// `___apx` name components follow the reference's `HashMap` key order, not
-/// the declaration order.
+/// `x`); the converter emits approximated variables in declaration order, so
+/// the goldens pin that enumeration.
 fn ozone2d() -> Hsm {
     let mut model = Hsm::new();
     let table = model.variable_table();
 
-    // Corpus ozone declares `z` first; the reference driver declares `x`
-    // first. The converter replays the reference's `HashMap` key order, so
-    // the frozen goldens match regardless (see the module doc).
+    // Corpus ozone declares `z` first; the converter replays declaration
+    // order, so the goldens pin `z` before `x` (see the module doc).
     // Sampled but not differentiated (the real ozone shape) — still replicated.
     let _z = sampled(&table, "z", ApproximateType::ByStep, 30.0, 50.0, 5.0);
     let x = sampled(&table, "x", ApproximateType::ByStep, 0.0, 20.0, 5.0);

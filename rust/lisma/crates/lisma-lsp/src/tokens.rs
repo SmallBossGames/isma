@@ -12,13 +12,18 @@ pub enum LismaTokenType {
     Number = 2,
 }
 
-/// Legend order: index in this list is the wire `tokenType` value.
-pub const LSP_TOKEN_LEGEND: [&str; 3] = ["keyword", "comment", "number"];
+/// Legend order: index in this list is the wire `tokenType` value — derived
+/// from the enum's [`LismaTokenType::legend_name`], mirroring the Kotlin
+/// `LSP_TOKEN_LEGEND = LismaTokenType.entries.map { it.legendName }`.
+pub const LSP_TOKEN_LEGEND: [&str; 3] = [
+    LismaTokenType::Keyword.legend_name(),
+    LismaTokenType::Comment.legend_name(),
+    LismaTokenType::Number.legend_name(),
+];
 
 impl LismaTokenType {
-    /// Legend name of the type. The wire legend is [`LSP_TOKEN_LEGEND`]; this
-    /// mirrors the Kotlin enum's `legendName` property.
-    #[allow(dead_code)]
+    /// Legend name of the type — the single source of [`LSP_TOKEN_LEGEND`],
+    /// mirroring the Kotlin enum's `legendName` property.
     pub const fn legend_name(self) -> &'static str {
         match self {
             Self::Keyword => "keyword",

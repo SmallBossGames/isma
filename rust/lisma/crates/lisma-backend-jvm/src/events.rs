@@ -290,7 +290,7 @@ mod tests {
     fn render_guard(hsm: &Hsm, infix: &HmExpression) -> String {
         let poliz = infix_to_poliz(infix);
         let group = evaluate(&poliz).unwrap();
-        let provider = EquationIndexProvider::new(hsm).expect("java hash order");
+        let provider = EquationIndexProvider::new(hsm);
         crate::expression_builder::build_expression_for(
             &provider,
             &group.expressions()[0],
@@ -366,7 +366,7 @@ mod tests {
         // with '||' (the reference inverts the combining operator).
         assert_eq!(group.operator_code(), Some(OperatorCode::Or));
         assert_eq!(group.expressions().len(), 2);
-        let provider = EquationIndexProvider::new(&hsm).expect("java hash order");
+        let provider = EquationIndexProvider::new(&hsm);
         assert_eq!(
             crate::expression_builder::build_expression_for(
                 &provider,
@@ -409,7 +409,7 @@ mod tests {
         let poliz = infix_to_poliz(&infix);
         let group = evaluate(&poliz).unwrap();
         assert_eq!(group.expressions().len(), 2);
-        let provider = EquationIndexProvider::new(&hsm).expect("java hash order");
+        let provider = EquationIndexProvider::new(&hsm);
         assert_eq!(
             crate::expression_builder::build_expression_for(
                 &provider,

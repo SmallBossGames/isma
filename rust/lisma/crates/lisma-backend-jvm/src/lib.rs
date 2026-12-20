@@ -37,19 +37,18 @@
 //! | `hsm-jvm/SourceCodeCompiler` (in-process javac)   | [`javac`]               | the `javac` subprocess       |
 //! | —                                                  | [`config`]              | javac/calcmodel resolution (`ISMA_` env vars) |
 //! | —                                                  | [`double`]              | Java-compatible `double` literals |
-//! | — (Java `HashMap` iteration order)                | [`java_hash_order`]     | Java `HashMap` iteration-order emulation |
 //!
-//! # Parity
+//! # Contract & order
 //!
 //! The rendering is a faithful port of `AnalyzedHybridSystemClassBuilder`
-//! (the reference's Java `HashMap` iteration order replayed via
-//! [`java_hash_order`], its expression-rendering quirks, the template's exact
-//! whitespace). Parity is *observable*, not assumed: `tests/differential.rs`
-//! runs the full Rust chain (parse → translate → FDM for PDE models → this
-//! backend) over the corpus and compares the runner's result streams,
-//! byte-for-byte, against the Kotlin-compiled classes — 35 of 36 models are
-//! byte-identical. See the crate `README.md` for the one divergence (`ozone`,
-//! a frozen `lisma-fdm` gap).
+//! (its expression-rendering quirks, the template's exact whitespace). The
+//! equation/`y[idx]`/column order follows the IR's declaration order —
+//! byte-parity with the old Kotlin toolchain's `HashMap` order was dropped
+//! by decision; the artifact contract is unchanged (result streams are
+//! self-describing, old artifacts stay loadable). `tests/differential.rs`
+//! verifies every corpus model's emitted `.class` loads through the
+//! unchanged `LismaModelRuntime`; `tests/golden_source.rs` pins the emitted
+//! source against renderer drift. See the crate `README.md`.
 
 mod builder;
 mod config;
@@ -58,7 +57,6 @@ mod double;
 mod events;
 mod expression_builder;
 mod index_provider;
-mod java_hash_order;
 mod javac;
 
 pub use config::Config;
@@ -105,8 +103,7 @@ impl Diagnostic {
 ///
 /// Pure IR → source: no `javac`, no configuration, no filesystem access.
 pub fn generate_source(hsm: &lisma_hsm::Hsm) -> Result<String, Vec<Diagnostic>> {
-    let builder = builder::ClassBuilder::new(hsm, GENERATED_PACKAGE_NAME, GENERATED_CLASS_NAME)
-        .map_err(|message| vec![Diagnostic::new(message)])?;
+    let builder = builder::ClassBuilder::new(hsm, GENERATED_PACKAGE_NAME, GENERATED_CLASS_NAME);
     builder
         .build_source_code()
         .map_err(|message| vec![Diagnostic::new(message)])

@@ -20,12 +20,3 @@ edition = "2024"
 # Insertion-ordered maps/sets: the HSM IR mirrors hsm-core's LinkedHashMap /
 # LinkedHashSet iteration semantics (lisma-hsm).
 indexmap = "2"
-
-[workspace.lints.cargo]
-# Task 01 declares every crate's dependency edges up front so the front-end /
-# back-end and LSP boundaries are enforced from day one. The crates are still
-# empty, so cargo's warn-by-default `unused_dependencies` lint fires for each
-# edge. The edges are intentional and get used as crates are implemented;
-# allowing the lint also stops them being "cleaned up" by mistake. Remove this
-# section once the crates have bodies and the lint is quiet.
-unused_dependencies = "allow"

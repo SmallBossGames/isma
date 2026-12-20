@@ -7,6 +7,3 @@ edition.workspace = true
 [dependencies]
 lisma-parser = { path = "../lisma-parser" }
 lisma-hsm = { path = "../lisma-hsm" }
-
-[lints]
-workspace = true

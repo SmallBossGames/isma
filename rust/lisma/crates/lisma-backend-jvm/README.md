@@ -34,7 +34,6 @@ only at compile time.
 | `hsm-jvm/SourceCodeCompiler` (in-process javac) | `javac` | the `javac` subprocess |
 | — | `config` | javac/calcmodel resolution (`ISMA_` env vars) |
 | — | `double` | Java-compatible `double` literals |
-| — (Java `HashMap` semantics) | `java_hash_order` | Java `HashMap` iteration-order emulation so the baked equation/`y[idx]`/column order matches the Kotlin artifact |
 
 The converter / event-evaluator / expression-builder / index-provider services
 were deliberately deferred out of `lisma-hsm` (Task 04) into this crate, because
@@ -91,46 +90,40 @@ backend never shells out to Gradle and stays headlessly testable
 wires per-tool env vars the same way it wires `ISMA_COMPILER` / `ISMA_RUNNER`.
 Only the calcmodel classes are needed on the classpath.
 
-## Parity
+## Contract verification
 
-Parity is *observable*, not assumed. `tests/differential.rs` runs the full Rust
-chain (parse → translate → FDM for PDE models → this backend → `javac`) over the
-corpus and:
+The artifact contract is *observable*, not assumed:
 
-1. **loadability** — loads every emitted `.class` through the unchanged
-   `LismaModelRuntime` and instantiates it (proving calcmodel/JDK-only links);
-2. **stream parity** — compares the runner's result streams, byte-for-byte,
-   against the Kotlin-compiled `.class` (from the pre-built bundle compiler
-   CLI) under identical parameters, for the whole corpus.
+- **loadability** — `tests/differential.rs` runs the full Rust chain
+  (parse → translate → FDM for PDE models → this backend → `javac`) over the
+  whole corpus and loads every emitted `.class` through the unchanged
+  `LismaModelRuntime`, instantiating it (proving calcmodel/JDK-only links);
+- **emitter stability** — `tests/golden_source.rs` freezes the emitted Java
+  source for a set of models (`LISMA_UPDATE_GOLDEN=1` regenerates) as
+  regression snapshots;
+- **behaviour** — the `e2e-tests` gradle suite compiles every corpus model
+  with the bundled compiler and checks cross-method agreement of the result
+  streams.
 
-`tests/golden_source.rs` freezes the emitted Java source for a set of models
-(`LISMA_UPDATE_GOLDEN=1` regenerates) as emitter-regression snapshots. Both
-differential tests skip cleanly when the pre-built bundle is absent, keeping the
-crate headlessly testable; set `ISMA_COMPILER_CLI` / `ISMA_RUNNER_CLI` to
-override the bundle locators (the `e2e-tests` convention).
+The loadability test skips cleanly when the pre-built bundle is absent,
+keeping the crate headlessly testable; set `ISMA_RUNNER_CLI` to override the
+runner locator (its `../lib` jars provide the runtime/calcmodel classpath;
+the `e2e-tests` convention).
 
-**Result: all 36 corpus models produce byte-identical result streams to the
-Kotlin-compiled artifact.** The backend replays the Java `HashMap` iteration
-order of the Kotlin `HMVariableTable` (`java_hash_order`), so the baked
-`DaeSystem` column layout — and every `y[idx]` index — matches; there is no
-equation-ordering divergence.
+### Equation order: declaration order, by decision
 
-### `ozone`: the two-spatial-variable PDE case (resolved)
-
-`ozone` — the only PDE model in the corpus and the only one with *two* spatial
-variables (`z`, `x`) — used to be the single model whose result stream was not
-byte-identical. The root cause was in `lisma-fdm`, not this backend: the Kotlin
-`FDMConverter` collects its approximated variables in its `HashMap`-backed
-variable table's key order, so the `___apx` name components follow the hash
-order (`x` before `z` for ozone's keys), while the Rust converter followed the
-IR's declaration order (`z` before `x`) and transposed the grid. The fix (in
-`lisma-fdm`) replays the reference's `HashMap` key order through a faithful
-model of Java's `HashMap`, making the conversion independent of declaration
-order — see that crate's README and its corpus-`ozone` fixture goldens.
-
-Parity is now verified at every level for `ozone`: the converted HSM dump, the
-emitted Java source (a `golden_source.rs` snapshot), and the runner's result
-stream are all byte-identical to the Kotlin chain.
+The equation/`y[idx]`/column order follows the IR's **declaration order**.
+The Kotlin reference collected its variables in `java.util.HashMap` iteration
+order, and this backend once replayed that order (`java_hash_order`) to keep
+result streams byte-identical to the old toolchain's artifacts. That
+byte-parity was dropped by decision (2026-12): the contract is unchanged —
+the generated class keeps its name, constructor and `InitialStateProvider`/
+`HybridSystem` links, so artifacts compiled by either toolchain stay
+loadable — while result streams are self-describing (column names travel in
+the header). Recompiled models therefore emit columns in declaration order,
+and equation indices are no longer stable across toolchain versions. The
+`ozone` model (two spatial variables declared `z`, `x`) enumerates its grid
+in declaration order as a result.
 
 ### Reproduced reference quirks
 

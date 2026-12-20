@@ -11,6 +11,3 @@ path = "src/main.rs"
 
 [dependencies]
 lisma-lexer = { path = "../lisma-lexer" }
-
-[lints]
-workspace = true

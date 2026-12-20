@@ -1,62 +1,47 @@
-//! Differential test: the Rust converter vs the Kotlin `FDMConverter`.
+//! Golden test: the converter's output dumps vs the frozen goldens.
 //!
 //! # What this proves
 //!
-//! For each PDE fixture (see [`fixtures`]), the converted HSM — dumped in the
-//! canonical format of [`lisma_fdm::dump`] — is byte-identical to the dump
-//! produced by the reference Kotlin pipeline
-//! (`hsm-fdm`'s `FDMConverter` + `hsm-core`'s `PDEInitialValueCalculator`)
-//! for the same fixture. The goldens freeze the reference discretization:
-//! stencil shapes, grid indexing, boundary substitution, `___apx` naming and
-//! the computed initial values. Five fixtures are hand-built (mirroring the
-//! driver's `Fixtures.java`); `ozone` is the corpus model itself, run through
-//! the real front-end chain against the reference driver's dumps of both
-//! stages.
+//! For each PDE fixture (see [`fixtures`]), the input and converted HSM —
+//! dumped in the canonical format of [`lisma_fdm::dump`] — match the frozen
+//! goldens byte-for-byte: the discretization (stencil shapes, grid indexing,
+//! boundary substitution, `___apx` naming, computed initial values) cannot
+//! drift without a golden diff. Five fixtures are hand-built (mirroring the
+//! reference driver's `Fixtures.java`); `ozone` is the corpus model itself,
+//! run through the real front-end chain.
+//!
+//! The goldens originally froze the Kotlin reference converter's output; the
+//! reference modules were deleted in the cutover, so they are now regression
+//! pins of this converter. Approximated variables are collected in the IR's
+//! declaration order (byte-parity with the old toolchain's `HashMap` order
+//! was dropped by decision) — the fixtures declare in corpus order (`z`
+//! before `x` for the two-spatial-variable cases).
 //!
 //! # Regenerating the goldens
 //!
-//! The Kotlin driver lives outside the repo (scratch tooling, `/tmp`):
-//!
-//! 1. Build the reference modules:
-//!    `./gradlew :lisma-compiler:hsm-core:classes :lisma-compiler:hsm-fdm:classes`
-//! 2. Recreate the driver (`/tmp/fdm-driver/`) with three Java files —
-//!    `Dump.java` (the canonical dumper, format mirrored by
-//!    [`lisma_fdm::dump`]), `Fixtures.java` (mirrors [`fixtures`]), and
-//!    `FdmDump.java` (main: build fixture -> dump input -> `convert()` ->
-//!    dump output). Compile with `javac -cp
-//!    hsm-core/build/classes/merged:hsm-fdm/build/classes/kotlin/main:<kotlin-stdlib.jar>`.
-//! 3. Run `java FdmDump <fixture> <dir>` for each hand-built fixture name in
-//!    [`fixtures::FIXTURES`] and copy the `.in.txt`/`.out.txt` files over
-//!    `tests/golden/`.
-//! 4. For the corpus `ozone` fixture, run `/tmp/t07/driver/OzoneFdmDump.java`
-//!    (`java OzoneFdmDump <e2e-tests/models/ozone.lisma> <in.txt> <out.txt>`,
-//!    classpath: `hsm-core` + `hsm-fdm` + `lisma-translator-hsm` merged
-//!    classes + antlr4-runtime + kotlin-stdlib) and copy the two dumps over
-//!    `tests/golden/ozone.in.txt` / `ozone.out.txt`.
-//!
-//! Declaration order is not part of the contract: the reference collects its
-//! approximated variables in its `HashMap` key order and the converter
-//! replays that order, so the two-spatial-variable fixture intentionally
-//! declares `z` before `x` (the corpus `ozone` order) while the reference
-//! driver declares `x` before `z` — the frozen goldens must match either way.
-//! If a JDK change ever flips the reference's iteration order, regenerate the
-//! goldens (no declaration-order swap needed).
+//! Set `LISMA_UPDATE_GOLDEN=1` and run this test; the `.in.txt`/`.out.txt`
+//! files under `tests/golden/` are rewritten from the live conversion.
 
 #[path = "fixtures/mod.rs"]
 mod fixtures;
 
 use lisma_fdm::dump::dump;
 
-fn golden(stage: &str, name: &str) -> String {
-    std::fs::read_to_string(format!(
+fn golden_path(stage: &str, name: &str) -> String {
+    format!(
         "{}/tests/golden/{name}.{stage}.txt",
         env!("CARGO_MANIFEST_DIR")
-    ))
-    .unwrap_or_else(|e| panic!("golden {name}.{stage}.txt unreadable: {e}"))
+    )
+}
+
+fn golden(stage: &str, name: &str) -> String {
+    std::fs::read_to_string(golden_path(stage, name))
+        .unwrap_or_else(|e| panic!("golden {name}.{stage}.txt unreadable: {e}"))
 }
 
 #[test]
-fn converted_models_match_the_kotlin_converter() {
+fn converted_models_match_the_goldens() {
+    let update = std::env::var("LISMA_UPDATE_GOLDEN").is_ok();
     for name in fixtures::FIXTURES {
         if name == "ozone" && !fixtures::has_corpus() {
             eprintln!("corpus models not found; skipping the ozone fixture");
@@ -64,20 +49,30 @@ fn converted_models_match_the_kotlin_converter() {
         }
         let model = fixtures::build(name);
         let input = dump(&model.variable_table().borrow());
-        assert_eq!(
-            input,
-            golden("in", name),
-            "fixture {name}: input dump differs from the reference"
-        );
+        if update {
+            std::fs::write(golden_path("in", name), &input)
+                .unwrap_or_else(|e| panic!("write golden: {e}"));
+        } else {
+            assert_eq!(
+                input,
+                golden("in", name),
+                "fixture {name}: input dump differs from the golden"
+            );
+        }
 
         let converted = lisma_fdm::convert(model)
             .unwrap_or_else(|e| panic!("fixture {name}: conversion failed: {e}"));
         let output = dump(&converted.variable_table().borrow());
-        assert_eq!(
-            output,
-            golden("out", name),
-            "fixture {name}: converted dump differs from the reference"
-        );
+        if update {
+            std::fs::write(golden_path("out", name), &output)
+                .unwrap_or_else(|e| panic!("write golden: {e}"));
+        } else {
+            assert_eq!(
+                output,
+                golden("out", name),
+                "fixture {name}: converted dump differs from the golden"
+            );
+        }
     }
 }
 

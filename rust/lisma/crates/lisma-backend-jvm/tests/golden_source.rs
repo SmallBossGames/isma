@@ -1,27 +1,24 @@
 //! Golden/snapshot tests for the emitted Java source.
 //!
-//! The emitted source is a deterministic function of the analyzed HSM, so it is
-//! frozen as a golden file and compared byte-for-byte. These goldens are
-//! emitter-regression snapshots: [`MATCHING_MODELS`] were verified to match the
-//! Kotlin-compiled source byte-for-byte and guard the renderer against drift.
+//! The emitted source is a deterministic function of the analyzed HSM, so it
+//! is frozen as a golden file and compared byte-for-byte: emitter-regression
+//! snapshots that guard the renderer against drift. Equation/`y[idx]`/column
+//! order follows the IR's declaration order (byte-parity with the old
+//! Kotlin toolchain's `HashMap` order was dropped by decision).
 //!
-//! The backend replays the Kotlin artifact's `HashMap` iteration order (the
-//! `java_hash_order` module), so the equation/`y[idx]`/column ordering matches
-//! the Kotlin-compiled source for every corpus model - there is no ordering
-//! divergence. Whole-corpus behavioural parity (byte-identical result streams
-//! for all 36 corpus models) is asserted in `differential.rs`. See the crate
+//! Whole-corpus verification: `differential.rs` loads every corpus model's
+//! emitted `.class` through the unchanged runtime; the `e2e-tests` gradle
+//! suite checks cross-method agreement of the result streams. See the crate
 //! README.
 //!
 //! To regenerate a golden: set `LISMA_UPDATE_GOLDEN=1` and run this test.
 
 mod common;
 
-/// Models whose emitted source the Rust backend reproduces byte-for-byte.
-/// `ozone` (the PDE model with two spatial variables) joined once the
-/// `lisma-fdm` grid-axis fix made its converted HSM — and with it the emitted
-/// source — byte-identical to the Kotlin-compiled one; it has no pseudo-states,
-/// so its source carries no run-varying generated codes.
-const MATCHING_MODELS: &[&str] = &["Ex1", "ball", "sedlo", "2equations", "ozone"];
+/// Models whose emitted source is frozen as a golden. `ozone` (the PDE model
+/// with two spatial variables) has no pseudo-states, so its source carries no
+/// run-varying generated codes — safe to pin byte-for-byte.
+const GOLDEN_MODELS: &[&str] = &["Ex1", "ball", "sedlo", "2equations", "ozone"];
 
 fn golden_path(model: &str) -> String {
     format!(
@@ -31,7 +28,7 @@ fn golden_path(model: &str) -> String {
 }
 
 #[test]
-fn matching_models_reproduce_the_golden_source() {
+fn golden_models_reproduce_the_golden_source() {
     let models = match common::models_dir() {
         Some(m) => m,
         None => {
@@ -41,7 +38,7 @@ fn matching_models_reproduce_the_golden_source() {
     };
 
     let mut checked = 0;
-    for model in MATCHING_MODELS {
+    for model in GOLDEN_MODELS {
         let path = models.join(format!("{model}.lisma"));
         if !path.exists() {
             continue;
@@ -63,15 +60,15 @@ fn matching_models_reproduce_the_golden_source() {
         );
         checked += 1;
     }
-    assert!(checked > 0, "no matching models found to check");
+    assert!(checked > 0, "no golden models found to check");
 }
 
 /// Every corpus model must compile cleanly through the full Rust chain
 /// (parse -> translate -> FDM-if-PDE -> backend). The byte-for-byte golden
-/// comparison is limited to [`MATCHING_MODELS`] (emitter-regression snapshots);
-/// whole-corpus parity is asserted at the result-stream level in
-/// `differential.rs`, so here every model is covered by a successful-compile
-/// assertion.
+/// comparison is limited to [`GOLDEN_MODELS`] (emitter-regression snapshots);
+/// whole-corpus verification is the loadability check in `differential.rs`
+/// plus the `e2e-tests` suite, so here every model is covered by a
+/// successful-compile assertion.
 #[test]
 fn all_corpus_models_compile_cleanly() {
     let models = match common::models_dir() {

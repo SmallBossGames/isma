@@ -6,6 +6,4 @@ plugins {
 dependencies {
     implementation(project(":isma-solver:api"))
     implementation(project(":lisma-compiler:runtime"))
-
-    implementation(libs.jetbrains.annotations)
 }

@@ -1,6 +1,5 @@
 plugins {
     alias(libs.plugins.kotlin.jvm) apply false
-    alias(libs.plugins.kotlin.serialization) apply false
     alias(libs.plugins.java.modules) apply false
     alias(libs.plugins.ben.manes.versions)
 }

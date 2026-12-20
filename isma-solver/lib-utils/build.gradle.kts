@@ -8,6 +8,4 @@ version = "1.0.0"
 
 dependencies {
     implementation(project(":isma-solver:api"))
-
-    implementation(libs.slf4j.api)
 }

@@ -6,14 +6,20 @@
 //! Orchestration lives here.
 //!
 //! * **Compile mode (default):** lex/parse → translate → FDM conversion for
-//!   PDE-shaped models (`Hsm::is_pde`, the Kotlin `isPDE` gate) → JVM
-//!   backend `generate` → the `.class` bytes to stdout (binary-safe) or to
-//!   the `--out` file. Source errors print as `<row>:<col>:<message>` lines
-//!   on stdout; internal failures (FDM, javac, config) go to stderr with the
+//!   PDE-shaped models (`Hsm::is_pde`, the Kotlin `isPDE` gate) → backend
+//!   `generate` → the artifact bytes to stdout (binary-safe) or to the
+//!   `--out` file. Source errors print as `<row>:<col>:<message>` lines on
+//!   stdout; internal failures (FDM, backend, config) go to stderr with the
 //!   `lisma-compiler-cli: ` prefix (the Kotlin `fail()` stream).
-//! * **Validate mode (`--validate`):** translate-only — no FDM, no class
-//!   build. Exit 0 with no output on success; error lines on stdout and
-//!   exit 1 on failure.
+//! * **Validate mode (`--validate`):** translate-only — no FDM, no backend.
+//!   Exit 0 with no output on success; error lines on stdout and exit 1 on
+//!   failure. Target-agnostic.
+//! * **`--target <jvm|native>`** (task 08, additive; default `jvm`):
+//!   selects the backend that renders the artifact after the shared front
+//!   end — `jvm` emits the frozen `.class` bytes, `native` emits the
+//!   Model-ABI-v1 cdylib via `lisma-backend-rust` (`ISMA_RUSTC` overrides
+//!   the `rustc` executable). An unknown or valueless `--target` is a usage
+//!   error (`fail()` on stderr, exit 1).
 //!
 //! Exit codes: `0` success, `1` any error.
 
@@ -22,6 +28,15 @@ use std::process::exit;
 
 fn main() {
     exit(run());
+}
+
+/// The backend that renders the compiled artifact (`--target`).
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum Target {
+    /// The frozen default: JVM `.class` bytes via `lisma-backend-jvm`.
+    Jvm,
+    /// The Model-ABI-v1 cdylib via `lisma-backend-rust`.
+    Native,
 }
 
 /// The Kotlin `main`: argument handling, the blank-input fail path, then
@@ -38,6 +53,13 @@ fn run() -> i32 {
         .iter()
         .position(|arg| arg == "--out")
         .and_then(|index| args.get(index + 1));
+    // Task 08: `--target <jvm|native>` — the backend dispatch point. A
+    // usage error fails before stdin is touched (the frozen blank-input
+    // path still owns the empty-stdin case).
+    let target = match parse_target(&args) {
+        Ok(target) => target,
+        Err(message) => return fail(&message),
+    };
 
     // Kotlin: `System.`in`.bufferedReader().readText()` — the whole stream,
     // UTF-8 decoded (malformed bytes become U+FFFD, as the JEP 400 default
@@ -56,7 +78,24 @@ fn run() -> i32 {
     if validate {
         validate_mode(&source)
     } else {
-        compile_mode(&source, out_path)
+        compile_mode(&source, out_path, target)
+    }
+}
+
+/// Parses `--target <jvm|native>` — the argument following the flag, the
+/// same scan `--out` uses. The default is `jvm` (the frozen contract); an
+/// unknown or missing value is a usage error.
+fn parse_target(args: &[String]) -> Result<Target, String> {
+    let Some(index) = args.iter().position(|arg| arg == "--target") else {
+        return Ok(Target::Jvm);
+    };
+    match args.get(index + 1).map(String::as_str) {
+        Some("jvm") => Ok(Target::Jvm),
+        Some("native") => Ok(Target::Native),
+        Some(other) => Err(format!(
+            "unknown --target value: {other} (expected: jvm, native)"
+        )),
+        None => Err("--target requires a value (expected: jvm, native)".to_owned()),
     }
 }
 
@@ -81,8 +120,10 @@ fn validate_mode(source: &str) -> i32 {
 }
 
 /// Kotlin's compile mode: `LismaCompiler.compile` — translate, FDM-convert
-/// PDE models, build the class, write it to `--out` or stdout.
-fn compile_mode(source: &str, out_path: Option<&String>) -> i32 {
+/// PDE models, render the artifact with the selected backend, write it to
+/// `--out` or stdout. The front end (parse → translate → FDM) is shared;
+/// `--target` is the dispatch point between the two backends.
+fn compile_mode(source: &str, out_path: Option<&String>, target: Target) -> i32 {
     let ast = match lisma_parser::parse(source) {
         Ok(ast) => ast,
         Err(errors) => {
@@ -110,20 +151,45 @@ fn compile_mode(source: &str, out_path: Option<&String>) -> i32 {
             }
         };
     }
-    // `ISMA_JAVAC` / `ISMA_CALCMODEL_CLASSPATH` win; the default resolver
-    // walks up for the calcmodel classes / bundle jar.
-    let config = lisma_backend_jvm::Config::resolve();
-    match lisma_backend_jvm::generate(&hsm, &config) {
-        Ok(class_bytes) => write_output(&class_bytes, out_path),
-        // Kotlin: an IllegalStateException from the javac step → `fail(...)`
-        // on stderr, nothing on stdout.
-        Err(diagnostics) => {
-            for diagnostic in &diagnostics {
-                eprintln!("lisma-compiler-cli: {}", diagnostic.message);
+    match target {
+        Target::Jvm => {
+            // `ISMA_JAVAC` / `ISMA_CALCMODEL_CLASSPATH` win; the default
+            // resolver walks up for the calcmodel classes / bundle jar.
+            let config = lisma_backend_jvm::Config::resolve();
+            match lisma_backend_jvm::generate(&hsm, &config) {
+                Ok(class_bytes) => write_output(&class_bytes, out_path),
+                // Kotlin: an IllegalStateException from the javac step →
+                // `fail(...)` on stderr, nothing on stdout.
+                Err(diagnostics) => {
+                    backend_failures(diagnostics.into_iter().map(|diagnostic| diagnostic.message))
+                }
             }
-            1
+        }
+        Target::Native => {
+            // `ISMA_RUSTC` wins; the default is `rustc` on PATH.
+            let config = lisma_backend_rust::Config::resolve();
+            match lisma_backend_rust::generate(&hsm, &config) {
+                Ok(artifact) => write_output(&artifact, out_path),
+                // Backend-rust failures (codegen, rustc, config) surface
+                // through the same internal-error path as the javac step:
+                // `lisma-compiler-cli: <message>` on stderr, nothing on
+                // stdout.
+                Err(diagnostics) => {
+                    backend_failures(diagnostics.into_iter().map(|diagnostic| diagnostic.message))
+                }
+            }
         }
     }
+}
+
+/// The backend-failure path (both backends): one `lisma-compiler-cli:
+/// <message>` line per diagnostic on **stderr**, exit code 1 — the Kotlin
+/// `fail()` stream, nothing on stdout.
+fn backend_failures(messages: impl Iterator<Item = String>) -> i32 {
+    for message in messages {
+        eprintln!("lisma-compiler-cli: {message}");
+    }
+    1
 }
 
 /// Kotlin's Success branch: `--out <path>` writes the file, otherwise the

@@ -7,6 +7,7 @@ members = [
     "crates/lisma-translator",
     "crates/lisma-fdm",
     "crates/lisma-backend-jvm",
+    "crates/lisma-backend-rust",
     "crates/lisma-compiler-cli",
     "crates/lisma-lsp",
 ]

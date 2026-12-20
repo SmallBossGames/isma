@@ -1,0 +1,17 @@
+[workspace]
+resolver = "2"
+members = [
+    "crates/simulation-api",
+    "crates/simulation-methods",
+    "crates/simulation-runner",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2024"
+
+[workspace.dependencies]
+# Shared dependencies are declared here as they are introduced.
+# libloading is the native-artifact loader boundary — a dependency of the
+# runner bin only (simulation-api/simulation-methods stay pure computation).
+libloading = "0.9"

@@ -1,0 +1,19 @@
+[package]
+name = "simulation-runner"
+description = "simulation-runner-native: dlopen loader, method driver, ISMA exchange writer"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "simulation-runner-native"
+path = "src/main.rs"
+
+[dependencies]
+simulation-api = { path = "../simulation-api" }
+simulation-methods = { path = "../simulation-methods" }
+libloading = { workspace = true }
+
+# Scaffold phase (Task 01): the dependencies above enforce the crate
+# boundary before Tasks 02–07 land, so they are momentarily unused.
+[lints.cargo]
+unused_dependencies = "allow"

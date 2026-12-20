@@ -35,6 +35,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "lisma-backend-rust"
+version = "0.1.0"
+dependencies = [
+ "lisma-fdm",
+ "lisma-hsm",
+ "lisma-parser",
+ "lisma-translator",
+]
+
+[[package]]
 name = "lisma-compiler-cli"
 version = "0.1.0"
 dependencies = [

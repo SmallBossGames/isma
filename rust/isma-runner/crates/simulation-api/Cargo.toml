@@ -1,0 +1,8 @@
+[package]
+name = "simulation-api"
+description = "Method traits + model ABI v1 — the contract between runner, methods, and native artifacts"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+# std-only by design: no numeric code, no loader code (docs/todo/rust-native-runner/task-02).

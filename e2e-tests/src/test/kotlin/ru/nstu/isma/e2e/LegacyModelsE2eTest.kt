@@ -1,7 +1,6 @@
 package ru.nstu.isma.e2e
 
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.BeforeAll
 import org.junit.jupiter.api.Test
@@ -13,7 +12,6 @@ import java.nio.file.Paths
 import java.util.concurrent.ConcurrentHashMap
 import java.util.stream.Stream
 import kotlin.math.abs
-import kotlin.math.max
 
 /**
  * End-to-end verification of the ISMA CLI toolchain on the legacy model
@@ -115,27 +113,8 @@ class LegacyModelsE2eTest {
         )
 
         // Cross-method agreement: per state column, every method within
-        // atol + rtol * max(|median|, |value|) of the column median.
-        val columns = finals.flatMap { it.second.keys }.toSortedSet()
-        for (column in columns) {
-            val values = finals.map { (method, state) ->
-                val v = state[column]
-                assertNotNull(v, "$method has no column $column")
-                method to v!!
-            }
-            val sorted = values.map { it.second }.sorted()
-            val n = sorted.size
-            val median = if (n % 2 == 1) sorted[n / 2] else (sorted[n / 2 - 1] + sorted[n / 2]) / 2.0
-            for ((method, v) in values) {
-                val deviation = abs(v - median)
-                val bound = case.atol + case.rtol * max(abs(median), abs(v))
-                assertTrue(
-                    deviation <= bound,
-                    "model ${case.name} column $column: method '$method' value $v deviates " +
-                        "$deviation from cross-method median $median " +
-                        "(bound ${case.atol} + ${case.rtol} * max(|median|, |value|))",
-                )
-            }
-        }
+        // atol + rtol * max(|median|, |value|) of the column median
+        // (shared rule — see AgreementRule.kt).
+        AgreementRule.checkPerColumnMedian(case.name, finals, case.atol, case.rtol)
     }
 }

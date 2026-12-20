@@ -67,6 +67,51 @@ pre-cutover bundle / `installDist` walk-up); after the deletion they have no
 Kotlin reference left and are retired (the frozen goldens and this e2e suite
 carry the parity guarantee going forward).
 
+## Native lane (Rust backend + runner)
+
+`NativeModelsE2eTest` is a second lane over the same corpus and manifest run
+parameters, driven through the native toolchain — `lisma-compiler-cli
+--target native` (cdylib artifact) + `simulation-runner-native` (dlopen
+runner; its CLI contract is mirrored from the JVM runner, so the same
+`RunnerCli` adapter drives it). It verifies:
+
+1. **native cross-method agreement** — every model simulated with every
+   method on the native runner; the same per-column median rule as above
+   (`AgreementRule.kt`, shared by both lanes);
+2. **cross-backend agreement** — every model compiled by both backends and
+   simulated by both runners; JVM and native finals pooled per column under
+   the same rule (labeled `<method> [jvm]` / `<method> [native]`). This is
+   the semantic gate for "no behavior loss" — bit-exactness is not promised
+   across backends (glibc libm vs JVM `Math` differ at ulp level), the
+   manifest tolerances are the bar;
+3. **cancellation** — SIGTERM mid-run exits 0 with a valid partial stream
+   (header + complete rows, TIME strictly increasing, run cut short).
+
+Hybrid/event cases (sedlo, stickSlip2, 2tanks, ball, 2masses) are covered
+like the rest of the corpus: transition timing and event columns fall under
+the per-column rule.
+
+Tool resolution for the lane (env var wins, then the local cargo release
+build, then the bundle; when the pair cannot be resolved the lane skips
+cleanly with a message, leaving the JVM lane unaffected):
+
+```bash
+export ISMA_RUNNER_NATIVE_CLI=/path/to/simulation-runner-native
+# compiler: ISMA_COMPILER_CLI — same binary as the JVM lane, --target
+# selects the backend (default jvm; native is additive)
+```
+
+The local build deliberately precedes the bundle: a bundle snapshot can
+predate `--target native` — such a compiler CLI ignores the flag and
+silently emits a `.class`, which `CompilerCli` rejects by PK magic — and the
+lane needs a compiler/runner pair consistent with the current artifact ABI.
+
+**Runtime**: the lane roughly doubles runner-side work — 36 models × 10
+methods native runs plus 36 × 10 JVM runs for cross-backend — and adds 72
+compiles (rustc + javac per model, cached per suite run). Measured
+sequential wall time: ~6.5 min for the native lane alone; the full suite
+(both lanes) grows from ~5 min to ~11 min.
+
 ## Running
 
 ```bash
@@ -193,10 +238,12 @@ e2e-tests/
 ├── build.gradle.kts             # module build (root catalog; Kotlin JVM + JUnit 5)
 ├── models/*.lisma                           # converted legacy corpus (36 models)
 └── src/test/kotlin/ru/nstu/isma/e2e/
-    ├── CliLocator.kt            # env-var / bundle script resolution
-    ├── CompilerCli.kt           # compiler CLI adapter (stdin source, --out .class)
+    ├── CliLocator.kt            # env-var / bundle / local-build script resolution
+    ├── CompilerCli.kt           # compiler CLI adapter (stdin source, --out artifact, --target)
     ├── RunnerCli.kt             # runner CLI adapter (--list-methods, flags, stdout binary)
     ├── ResultBinary.kt          # ISMA exchange binary format parser (streaming)
+    ├── AgreementRule.kt         # per-column median agreement rule (both lanes)
     ├── ModelManifest.kt         # corpus + run parameters + tolerances (with rationale)
-    └── LegacyModelsE2eTest.kt   # the e2e suite
+    ├── LegacyModelsE2eTest.kt   # the JVM-lane e2e suite
+    └── NativeModelsE2eTest.kt   # the native lane (cross-method + cross-backend + cancellation)
 ```

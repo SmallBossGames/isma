@@ -7,8 +7,12 @@ import java.util.concurrent.TimeUnit
  * Adapter for the standalone simulation runner CLI
  * (isma-solver/cli; flags are a UI contract, see docs/isma-solver/05-cli-and-verification.md).
  * The result binary goes to stdout; stderr carries failure messages only.
+ *
+ * [cli] selects the binary: the JVM `simulation-runner-cli` by default, or
+ * `simulation-runner-native` — its CLI contract is mirrored exactly, so the
+ * same flags and stream format apply.
  */
-class RunnerCli {
+class RunnerCli(private val cli: Path = CliLocator.runnerCli) {
     class Result(
         val exitCode: Int,
         val bytes: ByteArray?,
@@ -29,7 +33,7 @@ class RunnerCli {
         timeoutSeconds: Long = 300,
     ): Result {
         val cmd = mutableListOf(
-            CliLocator.runnerCli.toString(),
+            cli.toString(),
             "--model", modelClass.toString(),
             "--start", start.toString(),
             "--end", end.toString(),
@@ -64,7 +68,7 @@ class RunnerCli {
 
     /** Method names exposed by the runner (`--list-methods`, one per line). */
     fun listMethods(): List<String> {
-        val proc = ProcessBuilder(CliLocator.runnerCli.toString(), "--list-methods").start()
+        val proc = ProcessBuilder(cli.toString(), "--list-methods").start()
         val out = proc.inputStream.bufferedReader().readText()
         proc.errorStream.close()
         val exit = proc.waitFor(60, TimeUnit.SECONDS)

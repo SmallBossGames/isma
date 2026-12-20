@@ -40,6 +40,33 @@ class ResultBinary private constructor(
 
     companion object {
         /**
+         * Parses the header prefix of a possibly-partial stream (the
+         * cancellation test reads while the runner is still writing): returns
+         * `(headerByteLength, columnCount)`, or null while fewer bytes than
+         * the header declares are available; throws [IllegalArgumentException]
+         * on a malformed header.
+         */
+        fun tryParseHeader(bytes: ByteArray): Pair<Int, Int>? {
+            if (bytes.size < 2) return null
+            val columnCount = shortAt(bytes, 0)
+            require(columnCount > 0) { "result header declares $columnCount columns" }
+            var pos = 2
+            repeat(columnCount) {
+                if (bytes.size < pos + 2) return null
+                val len = shortAt(bytes, pos)
+                require(len >= 0) { "negative column name length" }
+                pos += 2
+                if (bytes.size < pos + len) return null
+                pos += len
+            }
+            return pos to columnCount
+        }
+
+        /** Big-endian signed short at [pos], mirroring [parse]'s encoding. */
+        private fun shortAt(bytes: ByteArray, pos: Int): Int =
+            (bytes[pos].toInt() shl 8) or (bytes[pos + 1].toInt() and 0xFF)
+
+        /**
          * Parses [bytes]; throws [IllegalArgumentException] on a truncated or
          * malformed stream, and when fewer than 2 rows are present (the e2e
          * checks require at least a start and an end row).

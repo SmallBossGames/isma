@@ -9,6 +9,7 @@
 //! | Jacobi solver on 2x2/3x3 | [`newton`] |
 //! | Norms | [`norms`] |
 //! | Matrix2D LU/inverse/Kronecker | [`matrix2d`] |
+//! | Task 04: the ten method ports — goldens, orders, stiff survival, Newton cap, registry | [`methods`] |
 //!
 //! The shared `NewtonRaphson` has no iteration cap in the JVM either — the
 //! cap + divergence semantics live in Radau 5's inline loop (Task 04); see
@@ -22,6 +23,7 @@
 )]
 
 mod matrix2d;
+mod methods;
 mod newton;
 mod norms;
 mod stability;

@@ -13,9 +13,10 @@
 //! |---|---|
 //! | [`rk`] | `isma-solver/lib-rk` (`RkMethod`, `RkTableau`, `RkStability`) + the Rust-side `RkWorkspace` (caller-owned per-step buffers) |
 //! | [`numerics`] | `isma-solver/lib-utils`' `numerics` package (`Matrix2D`, `JacobiMatrixSolver`, `NewtonRaphson`, norms) |
+//! | [`methods`] | the ten method libs (`lib/euler` … `lib/radau5`) + the static registry superseding `IntegrationMethodLibraryLoader` |
 //!
 //! The ten method tableaus, their step-control overrides, and the static
-//! registry land in Task 04.
+//! registry (Task 04) live in [`methods`].
 //!
 //! # File-by-file mapping
 //!
@@ -33,12 +34,14 @@
 //! are the ServiceLoader discovery mechanism — superseded by Task 04's static
 //! registry, not ported.)
 
+pub mod methods;
 pub mod numerics;
 pub mod rk;
 
 #[cfg(test)]
 mod tests;
 
+pub use methods::{create_method, method_names};
 pub use numerics::{
     radau_error_norm, zero_safety_norm, zero_safety_norm_r, JacobiMatrixSolver, Matrix2D,
     NewtonRaphson,

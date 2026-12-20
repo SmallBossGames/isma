@@ -6,8 +6,3 @@ edition.workspace = true
 
 [dependencies]
 simulation-api = { path = "../simulation-api" }
-
-# Scaffold phase (Task 01): the dependency above enforces the crate
-# boundary before Tasks 03/04 land, so it is momentarily unused.
-[lints.cargo]
-unused_dependencies = "allow"

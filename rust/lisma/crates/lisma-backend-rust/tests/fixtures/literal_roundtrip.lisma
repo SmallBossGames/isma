@@ -1,0 +1,8 @@
+// Literal round-trip pin: Java-exotic literal forms must render
+// bit-identically (shortest round-trip decimal, Java-style E notation —
+// both formats parse back to the exact same f64).
+const big = 6.103515625E11;
+const small = 1.11111E-4;
+
+y' = big * y + small;
+y(t0) = 1.0;

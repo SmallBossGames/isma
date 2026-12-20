@@ -23,6 +23,12 @@ Exit codes: `0` on success (and on a clean cancellation), `1` on failure
 (error message on stderr: `simulation-runner: <message>`). The result binary
 goes to stdout.
 
+> The Rust native runner `simulation-runner-native` (`rust/isma-runner`)
+> mirrors this contract exactly — same flags, same stdout format, same exit
+> codes; only `--model` differs (a Model-ABI-v1 cdylib produced by
+> `lisma-compiler-cli --target native`, not a `.class`). Contract reference:
+> [06-native-runner.md](06-native-runner.md).
+
 ## Result binary format
 
 ISMA exchange format (a UI contract):
@@ -51,7 +57,8 @@ progress from the TIME column.
 
 ```bash
 ./gradlew build -x test                                        # JVM modules (runner etc.)
-(cd rust/lisma && cargo build --release)                       # Rust compiler CLI
+(cd rust/lisma && cargo build --release)                       # Rust compiler CLI (--target native needs rustc: ISMA_RUSTC wins)
+(cd rust/isma-runner && cargo build --release)                 # native runner
 ./gradlew :isma-solver:cli:installDist                         # runner CLI distribution
 ```
 
@@ -59,6 +66,8 @@ Binaries:
 - Rust compiler CLI: `rust/lisma/target/release/lisma-compiler-cli`
   (bundled at `build/bundle/lisma-compiler-cli-app/bin/lisma-compiler-cli`)
 - `isma-solver/cli/build/install/simulation-runner-cli/`
+- Native runner: `rust/isma-runner/target/release/simulation-runner-native`
+  (bundled at `build/bundle/simulation-runner-native-app/bin/simulation-runner-native`)
 
 ## Verification: `e2e-tests`
 
@@ -76,6 +85,13 @@ details (corpus provenance, calibration, how to run):
 ./.ci-cd/build-bundle.sh   # or export ISMA_COMPILER_CLI / ISMA_RUNNER_CLI
 ./gradlew :e2e-tests:test
 ```
+
+The suite carries a native lane as well (`NativeModelsE2eTest`): the same
+corpus driven through `--target native` + `simulation-runner-native`, gated
+on native cross-method agreement, cross-backend agreement within the manifest
+tolerances, and SIGTERM cancellation. Tool resolution:
+`ISMA_RUNNER_NATIVE_CLI` / `ISMA_COMPILER_CLI`, then local cargo builds, then
+the bundle. Details: [06-native-runner.md](06-native-runner.md#verification).
 
 ## Known gaps
 

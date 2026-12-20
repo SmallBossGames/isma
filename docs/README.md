@@ -6,7 +6,7 @@
 | --- | --- |
 | [legacy/](legacy/README.md) | Converted 2015–2016 documentation: user manual, HSM internal representation, model examples (maintained markdown copies; original `.doc`/`.docx` kept alongside) |
 | [isma-ui/](isma-ui/README.md) | Rust UI (GPUI): entry point, tool resolution, build, error handling; plus JavaFX reference docs (architecture, domain layer, external services, editors, use cases) |
-| [isma-solver/](isma-solver/README.md) | Solver: method API contract, all integration methods, event detection, runner CLI and verification |
+| [isma-solver/](isma-solver/README.md) | Solver: method API contract, all integration methods, event detection, runner CLI and verification, native runner (Rust twin + Model ABI v1) |
 | [isma-lsp/](isma-lsp/README.md) | LISMA language server (Rust, `rust/lisma/crates/lisma-lsp`): architecture and LSP protocol |
 | [grin/](grin/README.md) | Grin — graphical interactive function visualization (Rust): entry point, CLI, build; plus JavaFX reference docs |
 | [todo/](todo/README.md) | Code audit findings and task plans |
@@ -22,4 +22,5 @@
 | Compile → run → visualize pipeline | [isma-ui/README.md](isma-ui/README.md#architecture--data-flow) |
 | UI / GrIn feature parity vs. the JavaFX original | `rust/isma-ui/docs/parity-checklist.md`, `rust/grin/docs/FEATURES.md` (inside the submodules) |
 | Integration methods and step control | [isma-solver/03-methods.md](isma-solver/03-methods.md) |
+| Native simulation runner (Rust), Model ABI v1, dual-backend selection | [isma-solver/06-native-runner.md](isma-solver/06-native-runner.md) |
 | Model examples (verified against current compiler) | [legacy/model-examples-gs.md](legacy/model-examples-gs.md), [legacy/model-examples-pde.md](legacy/model-examples-pde.md) |

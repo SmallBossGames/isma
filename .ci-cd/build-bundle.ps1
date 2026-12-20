@@ -1,13 +1,18 @@
 # Builds the application bundle for Windows; see build-bundle.sh for Linux/macOS.
 #
-# The LISMA compiler CLI and the language server are Rust binaries from the
-# `rust\lisma` cargo workspace; the simulation runner remains a JVM app built
-# by Gradle. Bundles are per-OS: the Rust binaries are host-platform-specific
-# and the runner needs a JVM, so build each bundle on its target OS.
+# The LISMA compiler CLI, the language server, and the native simulation
+# runner are Rust binaries (cargo workspaces `rust\lisma` and
+# `rust\isma-runner`); the JVM simulation runner remains a JVM app built by
+# Gradle — both runners ship. Bundles are per-OS: the Rust binaries are
+# host-platform-specific, the JVM runner needs a JVM, and native model
+# artifacts are host-platform too, so build each bundle on its target OS.
 #
 # The Rust compiler invokes `javac` when compiling a model (ISMA_JAVAC wins,
 # else the walk-up default from rust\lisma\crates\lisma-backend-jvm), so a
-# JDK must be present wherever the bundle's compiler runs.
+# JDK must be present wherever the bundle's compiler runs. `--target native`
+# compiles invoke `rustc` (ISMA_RUSTC wins, else `rustc` on PATH) — a Rust
+# toolchain must be present for native compiles, the same class of
+# requirement as the JDK for JVM compiles.
 #
 # Usage: powershell -ExecutionPolicy Bypass -File .ci-cd\build-bundle.ps1
 #Requires -Version 5.1
@@ -52,12 +57,14 @@ if (-not (Test-Path 'rust\isma-ui\Cargo.toml') -or -not (Test-Path 'rust\grin\Ca
 }
 
 # Rust applications, built with cargo:
-#   rust\isma-ui — desktop UI (submodule)
-#   rust\grin    — GrIn analysis environment (submodule)
-#   rust\lisma   — LISMA compiler CLI (lisma-compiler-cli) + language server (isma-lsp)
+#   rust\isma-ui      — desktop UI (submodule)
+#   rust\grin         — GrIn analysis environment (submodule)
+#   rust\lisma        — LISMA compiler CLI (lisma-compiler-cli) + language server (isma-lsp)
+#   rust\isma-runner  — native simulation runner (simulation-runner-native)
 Invoke-CargoRelease 'rust\isma-ui'
 Invoke-CargoRelease 'rust\grin'
 Invoke-CargoRelease 'rust\lisma'
+Invoke-CargoRelease 'rust\isma-runner'
 
 # The simulation runner is a JVM app built in the main repo
 Invoke-GradleInstallDist '.' ':isma-solver:cli:installDist'
@@ -66,11 +73,13 @@ New-Item -ItemType Directory -Path (Join-Path $BundleDir 'isma-ui-app\bin') | Ou
 New-Item -ItemType Directory -Path (Join-Path $BundleDir 'grin-app\bin') | Out-Null
 New-Item -ItemType Directory -Path (Join-Path $BundleDir 'lisma-compiler-cli-app\bin') | Out-Null
 New-Item -ItemType Directory -Path (Join-Path $BundleDir 'isma-lsp-app\bin') | Out-Null
+New-Item -ItemType Directory -Path (Join-Path $BundleDir 'simulation-runner-native-app\bin') | Out-Null
 Copy-Item 'rust\isma-ui\target\release\isma-ui.exe' (Join-Path $BundleDir 'isma-ui-app\bin\isma-ui.exe')
 Copy-Item 'rust\grin\target\release\grin.exe' (Join-Path $BundleDir 'grin-app\bin\grin.exe')
 Copy-Item 'rust\lisma\target\release\lisma-compiler-cli.exe' (Join-Path $BundleDir 'lisma-compiler-cli-app\bin\lisma-compiler-cli.exe')
 Copy-Item 'rust\lisma\target\release\isma-lsp.exe' (Join-Path $BundleDir 'isma-lsp-app\bin\isma-lsp.exe')
 Copy-Item -Recurse 'isma-solver\cli\build\install\simulation-runner-cli' (Join-Path $BundleDir 'simulation-runner-cli-app')
+Copy-Item 'rust\isma-runner\target\release\simulation-runner-native.exe' (Join-Path $BundleDir 'simulation-runner-native-app\bin\simulation-runner-native.exe')
 
 $runUiBat = @'
 @echo off
@@ -78,6 +87,8 @@ setlocal
 set "SCRIPT_DIR=%~dp0"
 set "ISMA_COMPILER=%SCRIPT_DIR%lisma-compiler-cli-app\bin\lisma-compiler-cli.exe"
 set "ISMA_RUNNER=%SCRIPT_DIR%simulation-runner-cli-app\bin\simulation-runner-cli.bat"
+set "ISMA_RUNNER_NATIVE=%SCRIPT_DIR%simulation-runner-native-app\bin\simulation-runner-native.exe"
+set "ISMA_RUNNER_NATIVE_CLI=%SCRIPT_DIR%simulation-runner-native-app\bin\simulation-runner-native.exe"
 set "ISMA_GRIN=%SCRIPT_DIR%grin-app\bin\grin.exe"
 set "ISMA_LSP=%SCRIPT_DIR%isma-lsp-app\bin\isma-lsp.exe"
 "%SCRIPT_DIR%isma-ui-app\bin\isma-ui.exe"

@@ -2,6 +2,9 @@
 
 Numerical simulation engine for compiled LISMA models: integration methods as
 pluggable libraries, a thin simulation runner CLI, and the HSM model adapter.
+Two runners ship: the JVM `simulation-runner-cli` (this module tree) and its
+Rust twin `simulation-runner-native` (`rust/isma-runner`, [06-native-runner.md](06-native-runner.md)) —
+same CLI contract, same result stream, Model-ABI-v1 artifacts.
 
 The design centers on one decision: **the integration method owns its main
 loop** (step control, accuracy retries, stability limiting, event detection).
@@ -18,6 +21,7 @@ implicit, and hybrid methods to coexist.
 | [03-methods.md](03-methods.md) | Shared RK library, all 10 methods, step-control laws, numerics |
 | [04-events.md](04-events.md) | Event detection, pending events, HSM transitions |
 | [05-cli-and-verification.md](05-cli-and-verification.md) | CLI contract, result binary format, verification procedure |
+| [06-native-runner.md](06-native-runner.md) | Native runner (`simulation-runner-native`, Rust): CLI mirror, Model ABI v1, dual-backend selection, cancellation |
 
 ## Quick start
 
@@ -39,6 +43,12 @@ isma-solver/cli/build/install/simulation-runner-cli/bin/simulation-runner-cli \
 
 # List available methods
 isma-solver/cli/build/install/simulation-runner-cli/bin/simulation-runner-cli --list-methods
+
+# Native chain (Rust twin): compile to a Model-ABI-v1 cdylib, run with the native runner
+(cd rust/isma-runner && cargo build --release)
+cat model.lisma | rust/lisma/target/release/lisma-compiler-cli --target native --out /tmp/model.so
+rust/isma-runner/target/release/simulation-runner-native \
+  --model /tmp/model.so --start 0 --end 1 --step 0.01 --method Euler
 ```
 
 ## Key files

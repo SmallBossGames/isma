@@ -6,25 +6,37 @@
 //! order follows the IR's declaration order — the same layout
 //! `lisma-backend-jvm` bakes (the declaration-order artifact contract).
 //!
-//! The golden set is `lisma-backend-jvm`'s minus the hybrid models
-//! (ball, sedlo, ozone carry `state` declarations — their emission lands
-//! with task 06), plus the single-state representatives that cover the
-//! corpus's syntax space: constants (folded), algebraic equations with
-//! inlining, the math functions, and a literal round-trip fixture pinning
-//! the Java-exotic literal forms.
+//! The golden set spans the whole corpus's syntax space: the single-state
+//! representatives (constants folded, algebraic equations with inlining, the
+//! math functions, a literal round-trip fixture pinning the Java-exotic
+//! literal forms) and the five hybrid representatives (sedlo, stickSlip2,
+//! 2tanks, ball, 2masses) that exercise the state graph, guards, transitions,
+//! setters and pseudo states. `ozone` is a PDE model (FDM-converted) and stays
+//! out of the golden set, but every corpus model is run through the chain.
 //!
-//! Scope gate: every corpus model is run through the chain here — the
-//! single-state ones must render, the hybrid ones must be rejected with the
-//! scope diagnostic. The `rustc` compile-clean + ABI smoke over the
-//! single-state corpus is `abi_smoke.rs`.
+//! Scope: every corpus model must render (single-state models are the trivial
+//! automaton case). The `rustc` compile-clean + ABI smoke over the full
+//! corpus is `abi_smoke.rs`.
 //!
 //! To regenerate a golden: set `LISMA_UPDATE_GOLDEN=1` and run this test.
 
 mod common;
 
-/// Models whose emitted source is frozen as a golden (the task doc's
-/// single-state representatives).
-const GOLDEN_MODELS: &[&str] = &["Ex1", "2equations", "redplot", "Ex14", "Ex18", "Ex21"];
+/// Models whose emitted source is frozen as a golden: the single-state
+/// representatives and the five hybrid representatives (the task doc's list).
+const GOLDEN_MODELS: &[&str] = &[
+    "Ex1",
+    "2equations",
+    "redplot",
+    "Ex14",
+    "Ex18",
+    "Ex21",
+    "sedlo",
+    "stickSlip2",
+    "2tanks",
+    "ball",
+    "2masses",
+];
 
 fn golden_path(model: &str) -> String {
     format!(
@@ -94,11 +106,12 @@ fn fixture_literal_roundtrip_reproduces_its_golden() {
     );
 }
 
-/// Every corpus model runs through the chain: the single-state models must
-/// render, the hybrid ones (states/transitions/pseudo states beyond the
-/// initial state — task 06 scope) must be rejected with the scope diagnostic.
+/// Every corpus model runs through the chain and renders: single-state
+/// models are the trivial automaton case, hybrid models the full state graph.
+/// All 36 corpus models must render (the `rustc` compile-clean over the full
+/// corpus is `abi_smoke.rs`).
 #[test]
-fn all_corpus_models_respect_the_emission_scope() {
+fn all_corpus_models_compile_clean() {
     let models = match common::models_dir() {
         Some(m) => m,
         None => {
@@ -116,30 +129,18 @@ fn all_corpus_models_respect_the_emission_scope() {
     assert!(!paths.is_empty(), "no corpus models found");
 
     let mut rendered = 0;
-    let mut rejected = 0;
-    for path in paths {
+    for path in &paths {
         let name = path.file_stem().unwrap().to_string_lossy().to_string();
-        let hsm = common::compile_to_hsm(&std::fs::read_to_string(&path).unwrap())
+        let hsm = common::compile_to_hsm(&std::fs::read_to_string(path).unwrap())
             .unwrap_or_else(|e| panic!("{name}: full chain failed: {e}"));
-        if lisma_backend_rust::is_single_state(&hsm) {
-            lisma_backend_rust::generate_source(&hsm).unwrap_or_else(|diagnostics| {
-                panic!(
-                    "{name}: single-state model failed to render: {}",
-                    diagnostics[0].render()
-                )
-            });
-            rendered += 1;
-        } else {
-            let diagnostics = lisma_backend_rust::generate_source(&hsm)
-                .expect_err("hybrid model must be rejected");
-            assert!(
-                diagnostics[0].message.contains("hybrid model"),
-                "{name}: out-of-scope model rejected with the wrong diagnostic: {}",
+        lisma_backend_rust::generate_source(&hsm).unwrap_or_else(|diagnostics| {
+            panic!(
+                "{name}: model failed to render: {}",
                 diagnostics[0].render()
-            );
-            rejected += 1;
-        }
+            )
+        });
+        rendered += 1;
     }
-    assert!(rendered > 0, "no single-state corpus models found");
-    eprintln!("rendered {rendered} single-state models, rejected {rejected} hybrid models");
+    assert_eq!(rendered, paths.len(), "not every corpus model rendered");
+    eprintln!("rendered all {rendered} corpus models");
 }

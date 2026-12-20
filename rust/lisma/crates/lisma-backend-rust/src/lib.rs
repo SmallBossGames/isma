@@ -12,12 +12,13 @@
 //!
 //! # Scope
 //!
-//! Single-state (non-hybrid) models: the automaton is the initial state
-//! alone (no other states, no transitions, no pseudo states —
-//! [`is_single_state`]). The hybrid exports are stubbed to the ABI's trivial
-//! cases (`check_transition` → −1, zero events); the hybrid machinery (states,
-//! guards, transitions, change sets, event groups) lands with task 06.
-//! PDE models arrive FDM-converted, as in the JVM backend.
+//! Full hybrid models: the state graph (states, guards, transitions, pseudo
+//! states), the single-call `check_transition` (rhs recompute → guards →
+//! in-place y-setters → equation-set patch → state advance) and the
+//! per-state event functions with their baked `StepChoiceRule`s. Single-state
+//! models are the trivial automaton case — one state (init), no guards, no
+//! events — emitted through the same machinery. PDE models arrive
+//! FDM-converted, as in the JVM backend.
 //!
 //! # Entry points
 //!
@@ -25,8 +26,6 @@
 //!   `rustc` as a subprocess, return the cdylib bytes.
 //! - [`generate_source`] — rendering only (no `rustc`, no configuration):
 //!   the emitted Rust source, for golden/snapshot tests and inspection.
-//! - [`is_single_state`] — the scope predicate (the corpus tests filter with
-//!   it; [`generate`] rejects out-of-scope models with a diagnostic).
 //!
 //! # Module map (mirrors lisma-backend-jvm)
 //!
@@ -35,7 +34,8 @@
 //! | `builder`                 | [`builder`]             | the module-source renderer      |
 //! | `index_provider`          | [`index_provider`]      | DE/AE index assignment and array-code rendering |
 //! | `expression_builder`      | [`expression_builder`]  | IR expression → Rust expression |
-//! | `converters`              | [`converters`]          | expression-form converters (POLIZ → infix) |
+//! | `converters`              | [`converters`]          | expression-form converters (POLIZ ↔ infix) |
+//! | `events`                  | [`events`]              | guard → event-function-group transformation |
 //! | `javac`                   | [`rustc`]               | the `rustc` subprocess          |
 //! | `config`                  | [`config`]              | rustc resolution (`ISMA_RUSTC`) |
 //! | `double`                  | [`double`]              | shortest-round-trip `double` literals |
@@ -55,12 +55,13 @@ mod builder;
 mod config;
 mod converters;
 mod double;
+mod events;
 mod expression_builder;
 mod index_provider;
 mod rustc;
 
 pub use config::Config;
-use lisma_hsm::{Hsm, INIT_STATE};
+use lisma_hsm::Hsm;
 
 /// A backend diagnostic.
 ///
@@ -94,37 +95,14 @@ impl Diagnostic {
     }
 }
 
-/// Whether the model is within the single-state (non-hybrid) emission scope:
-/// the automaton declares the initial state alone — no other states, no
-/// transitions, no pseudo states.
-///
-/// Pseudo states count: the JVM runtime evaluates the `initPseudo` guards in
-/// `checkTransitions` and patches the active equation set when one fires, so
-/// a model carrying them needs the hybrid machinery (task 06), not the
-/// single-state stubs.
-pub fn is_single_state(hsm: &Hsm) -> bool {
-    let automata = hsm.automata();
-    automata
-        .states()
-        .values()
-        .all(|state| state.code() == INIT_STATE)
-        && automata.transactions().is_empty()
-        && automata.get_all_pseudo_states().is_empty()
-}
-
 /// Renders the analyzed hybrid system as the compiled-model Rust module
 /// source.
 ///
 /// Pure IR → source: no `rustc`, no configuration, no filesystem access.
-/// Models outside the single-state scope are rejected with a diagnostic (the
-/// hybrid machinery lands with task 06).
+/// Every model is in scope — single-state models are the trivial automaton
+/// case (one state, no guards, no events) emitted through the same hybrid
+/// machinery.
 pub fn generate_source(hsm: &Hsm) -> Result<String, Vec<Diagnostic>> {
-    if !is_single_state(hsm) {
-        return Err(vec![Diagnostic::new(
-            "hybrid model (states, transitions or pseudo states beyond the initial \
-             state): the native backend currently emits single-state models only",
-        )]);
-    }
     builder::SourceBuilder::new(hsm)
         .build_source_code()
         .map_err(|message| vec![Diagnostic::new(message)])
@@ -157,39 +135,59 @@ mod tests {
     }
 
     #[test]
-    fn empty_model_is_single_state_and_renders() {
+    fn empty_model_renders() {
         let mut hsm = Hsm::new();
         hsm.init_time_equation(0.0);
-        assert!(is_single_state(&hsm));
         let source = generate_source(&hsm).expect("source");
         assert!(source.contains("pub extern \"C\" fn isma_abi_version() -> u32"));
     }
 
     #[test]
-    fn hybrid_models_are_rejected() {
-        // An extra state (with a transition and a pseudo state) is out of
-        // scope — the rejection names the reason.
+    fn hybrid_models_render_the_state_graph() {
+        // A model with an extra state and a guarded transition renders the
+        // full state-graph machinery (single-state models are the trivial
+        // automaton case; hybrid models are no longer rejected).
         let mut hsm = Hsm::new();
         hsm.init_time_equation(0.0);
+        {
+            let table_handle = hsm.variable_table();
+            let mut table = table_handle.borrow_mut();
+            let mut x = HmVariable::derivative("x");
+            let mut right = HmExpression::new();
+            right.add_unnamed_const(1.0);
+            right.set_kind(lisma_hsm::ExpressionKind::Poliz);
+            x.set_right_part(right);
+            table.add(Rc::new(RefCell::new(x)));
+        }
         {
             let other = Rc::new(HmState::new("other"));
             assert!(hsm.automata_mut().add_state(Rc::clone(&other)));
             let init = hsm.automata().init().unwrap().clone();
-            hsm.automata_mut()
-                .add_transaction(Rc::clone(&init), Rc::clone(&other), None);
+            // The guard: x > 0.0 (POLIZ: x 0.0 >).
+            let mut condition = HmExpression::new();
+            condition.add_operand(Rc::new(RefCell::new(HmVariable::derivative("x"))));
+            condition.add_unnamed_const(0.0);
+            condition.add(lisma_hsm::ExpToken::Operator(
+                lisma_hsm::ExpOperator::greater(),
+            ));
+            condition.set_kind(lisma_hsm::ExpressionKind::Poliz);
+            hsm.automata_mut().add_transaction(
+                Rc::clone(&init),
+                Rc::clone(&other),
+                Some(condition),
+            );
         }
-        assert!(!is_single_state(&hsm));
-        let diagnostics = generate_source(&hsm).unwrap_err();
-        assert_eq!(diagnostics.len(), 1);
-        assert!(diagnostics[0].message.contains("hybrid model"));
-        assert!(diagnostics[0].render().starts_with("-1:-1:"));
+        let source = generate_source(&hsm).expect("source");
+        assert!(source.contains("const STATE_COUNT: usize = 2;"));
+        assert!(source.contains("static STATE_0_GUARDS: [(GuardFn, usize); 1]"));
+        assert!(source.contains("static STATE_1_GUARDS: [(GuardFn, usize); 0]"));
     }
 
     #[test]
-    fn pseudo_states_alone_leave_the_scope() {
-        // A model with only the initial state but a pseudo state needs the
-        // check_transition machinery (initPseudo guards patch the equation
-        // set at runtime) — not the single-state stubs.
+    fn pseudo_states_alone_render() {
+        // A model with only the initial state but a pseudo state emits the
+        // initPseudo machinery (its guards patch the equation set at
+        // runtime — the check_transition path).
         let mut hsm = Hsm::new();
         hsm.init_time_equation(0.0);
         {
@@ -197,8 +195,9 @@ mod tests {
             pseudo.set_condition(HmExpression::const_expr(1.0));
             hsm.automata_mut().add_pseudo_state(Rc::new(pseudo));
         }
-        assert!(!is_single_state(&hsm));
-        assert!(generate_source(&hsm).is_err());
+        let source = generate_source(&hsm).expect("source");
+        assert!(source.contains("const PSEUDO_COUNT: usize = 1;"));
+        assert!(source.contains("static PSEUDO_GUARD: [(GuardFn, usize); PSEUDO_COUNT]"));
     }
 
     #[test]

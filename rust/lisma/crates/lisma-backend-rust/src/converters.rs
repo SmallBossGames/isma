@@ -1,13 +1,112 @@
-//! Expression-form converters — port of hsm-core's
-//! `service/Poliz2InfixConverter` (via `lisma-backend-jvm`'s port).
+//! Expression-form converters — ports of hsm-core's
+//! `service/Infix2PolizConverter` and `service/Poliz2InfixConverter`
+//! (both via `lisma-backend-jvm`'s ports).
 //!
 //! The IR stores expressions in postfix (POLIZ) form and rebuilds infix form
-//! for rendering; the emitted source (and thereby the simulation) depends on
-//! the converter's exact output, so it is kept byte-faithful to the
-//! reference, quirks included. (`Infix2PolizConverter` lands with the
-//! hybrid machinery — the event-function evaluator is its only consumer.)
+//! for rendering; the event-function evaluator works in both directions. The
+//! two converters are kept byte-faithful to the reference, quirks included —
+//! the emitted source (and thereby the simulation) depends on their exact
+//! output.
 
 use lisma_hsm::{ArityType, ExpOperator, ExpToken, HmExpression};
+
+/// `Infix2PolizConverter` — infix token sequence → postfix expression.
+///
+/// Shunting-yard over the token list: operands go straight out; unary
+/// operators are pushed and popped as soon as the token after them allows
+/// (`try_pop_un_o`); binary operators pop while the stack top binds at least
+/// as strongly; parentheses are matched and dropped.
+pub fn infix_to_poliz(input: &HmExpression) -> HmExpression {
+    let mut poliz = HmExpression::new();
+    poliz.set_kind(lisma_hsm::ExpressionKind::Poliz);
+    // hsm-core's `Stack<EXPToken>` — operator stack.
+    let mut temp: Vec<ExpToken> = Vec::new();
+
+    for token in input.tokens() {
+        if matches!(
+            token,
+            ExpToken::Operand(_) | ExpToken::Function(_) | ExpToken::Pde(_)
+        ) {
+            // hsm-core's `tk instanceof EXPOperand` — function calls and PDE
+            // operands are `EXPOperand` subtypes and behave as operands.
+            poliz.add(token.clone());
+            try_pop_un_o(&mut poliz, &mut temp);
+        } else if is_unary_operand(token) {
+            temp.push(token.clone());
+        } else if is_binary_operand(token) {
+            let operator = as_operator(token).expect("binary token is an operator");
+            while let Some(peek) = peek_operator(&temp) {
+                if operator.priority() <= peek.priority() {
+                    poliz.add(temp.pop().expect("peek guaranteed a pop"));
+                } else {
+                    break;
+                }
+            }
+            temp.push(token.clone());
+        } else if is_open(token) {
+            temp.push(token.clone());
+        } else if is_close(token) {
+            // Pop until the matching open parenthesis; the open one is
+            // dropped (parens do not survive into POLIZ).
+            let mut pop_token = temp.pop();
+            while let Some(token) = pop_token {
+                if is_open(&token) {
+                    break;
+                }
+                poliz.add(token);
+                pop_token = temp.pop();
+            }
+            try_pop_un_o(&mut poliz, &mut temp);
+        }
+    }
+    while let Some(token) = temp.pop() {
+        poliz.add(token);
+    }
+    poliz
+}
+
+fn is_close(token: &ExpToken) -> bool {
+    matches!(
+        token,
+        ExpToken::Parenthesis(lisma_hsm::ParenthesisSide::Close)
+    )
+}
+
+fn is_open(token: &ExpToken) -> bool {
+    matches!(
+        token,
+        ExpToken::Parenthesis(lisma_hsm::ParenthesisSide::Open)
+    )
+}
+
+fn as_operator(token: &ExpToken) -> Option<ExpOperator> {
+    match token {
+        ExpToken::Operator(operator) => Some(*operator),
+        _ => None,
+    }
+}
+
+fn peek_operator(temp: &[ExpToken]) -> Option<ExpOperator> {
+    temp.last().and_then(as_operator)
+}
+
+/// `tryPopUnO` — pops the stack top into the output when it is a unary
+/// operator (unary operators bind tighter than everything that follows).
+fn try_pop_un_o(poliz: &mut HmExpression, temp: &mut Vec<ExpToken>) {
+    let is_unary = temp.last().is_some_and(is_unary_operand);
+    if is_unary {
+        let token = temp.pop().expect("checked by is_some_and");
+        poliz.add(token);
+    }
+}
+
+fn is_unary_operand(token: &ExpToken) -> bool {
+    as_operator(token).is_some_and(|o| o.arity() == ArityType::Unary)
+}
+
+fn is_binary_operand(token: &ExpToken) -> bool {
+    as_operator(token).is_some_and(|o| o.arity() == ArityType::Binary)
+}
 
 #[derive(Debug, Clone)]
 enum Node {
@@ -245,5 +344,71 @@ mod tests {
         let poliz = HmExpression::new();
         let infix = poliz_to_infix(&poliz).unwrap();
         assert!(infix.tokens().is_empty());
+    }
+
+    /// `a + b * c` in infix.
+    fn infix_abc() -> HmExpression {
+        let mut exp = HmExpression::new();
+        exp.add_operand(var("a"));
+        exp.add(ExpToken::Operator(ExpOperator::add()));
+        exp.add_operand(var("b"));
+        exp.add(ExpToken::Operator(ExpOperator::mult()));
+        exp.add_operand(var("c"));
+        exp
+    }
+
+    #[test]
+    fn infix_to_poliz_respects_precedence() {
+        let poliz = infix_to_poliz(&infix_abc());
+        // a b c * +
+        let codes: Vec<String> = poliz.tokens().iter().map(ToString::to_string).collect();
+        assert_eq!(codes, vec!["a", "b", "c", "*", "+"]);
+    }
+
+    fn rendered_tokens(exp: &HmExpression) -> Vec<String> {
+        exp.tokens().iter().map(ToString::to_string).collect()
+    }
+
+    #[test]
+    fn round_trip_through_both_converters() {
+        let poliz = infix_to_poliz(&infix_abc());
+        let infix = poliz_to_infix(&poliz).unwrap();
+        // Re-converting the rebuilt infix form yields the same POLIZ.
+        assert_eq!(
+            rendered_tokens(&infix_to_poliz(&infix)),
+            rendered_tokens(&poliz)
+        );
+    }
+
+    #[test]
+    fn parentheses_survive_the_round_trip() {
+        // (a + b) * c
+        let mut exp = HmExpression::new();
+        exp.open_parenthesis();
+        exp.add_operand(var("a"));
+        exp.add(ExpToken::Operator(ExpOperator::add()));
+        exp.add_operand(var("b"));
+        exp.close_parenthesis();
+        exp.add(ExpToken::Operator(ExpOperator::mult()));
+        exp.add_operand(var("c"));
+
+        let poliz = infix_to_poliz(&exp);
+        let infix = poliz_to_infix(&poliz).unwrap();
+        let rendered: String = infix.tokens().iter().map(ToString::to_string).collect();
+        assert_eq!(rendered, "(a+b)*c");
+    }
+
+    #[test]
+    fn unary_operator_binds_tightest() {
+        // -a * b  ->  (-a) * b in POLIZ: a, un_minus pops right after the operand
+        let mut exp = HmExpression::new();
+        exp.add(ExpToken::Operator(ExpOperator::un_minus()));
+        exp.add_operand(var("a"));
+        exp.add(ExpToken::Operator(ExpOperator::mult()));
+        exp.add_operand(var("b"));
+
+        let poliz = infix_to_poliz(&exp);
+        let rendered: Vec<String> = poliz.tokens().iter().map(ToString::to_string).collect();
+        assert_eq!(rendered, vec!["a", "-", "b", "*"]);
     }
 }

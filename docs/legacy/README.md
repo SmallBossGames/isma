@@ -43,6 +43,7 @@ lives elsewhere:
 | --- | --- |
 | UI (Rust app; JavaFX reference docs) | `rust/isma-ui/docs/README.md` (inside the submodule) |
 | Solver (methods, events, CLI, verification) | [`docs/isma-solver/`](../isma-solver/README.md) |
+| LISMA compiler (Rust workspace: front end, backends, CLI contract) | [`docs/lisma-compiler/`](../lisma-compiler/README.md) |
 | Language server (LSP protocol) | [`docs/isma-lsp/`](../isma-lsp/README.md) |
 | Grin (function visualization; Rust + JavaFX reference docs) | `rust/grin/docs/README.md` (inside the submodule) |
 

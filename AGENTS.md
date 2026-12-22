@@ -76,6 +76,7 @@ Mathematical modeling and symbolic computation environment for educational and a
 - **docs/legacy/** - Converted 2015–2016 documentation (user manual, HSM representation, verified model examples)
 - **docs/isma-solver/** - Solver documentation (methods, events, CLI, verification, native runner)
 - **docs/isma-lsp/** - Language server documentation
+- **docs/lisma-compiler/** - LISMA compiler documentation (Rust `rust/lisma/` workspace: architecture, front end, backends, CLI contract, verification gates)
 - Rust UI docs: moved into the `rust/isma-ui` submodule → `rust/isma-ui/docs/` (hub README, parity checklist, JavaFX reference subtree)
 - GrIn docs: moved into the `rust/grin` submodule → `rust/grin/docs/` (hub README, FEATURES, UI-DESIGN, JavaFX reference)
 - **docs/todo/** - Code audit findings and task plans
@@ -99,7 +100,10 @@ The Rust UI (`rust/isma-ui`) launches the two standalone CLIs as separate proces
 ## Rust toolchain (`rust/lisma/`)
 
 The LISMA compiler and language server are a cargo workspace at `rust/lisma/`
-(not a git submodule; built from this repo, not by the root Gradle build):
+(not a git submodule; built from this repo, not by the root Gradle build).
+Full documentation: [`docs/lisma-compiler/`](docs/lisma-compiler/README.md)
+(workspace architecture, front end, backends, CLI contract, verification
+gates); this section is the working agreement:
 
 ```bash
 (cd rust/lisma && cargo build --release)   # binaries: target/release/lisma-compiler-cli, target/release/isma-lsp

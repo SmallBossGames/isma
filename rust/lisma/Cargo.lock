@@ -65,6 +65,7 @@ dependencies = [
 name = "lisma-compiler-cli"
 version = "0.1.0"
 dependencies = [
+ "libloading",
  "lisma-backend-jvm",
  "lisma-backend-rust",
  "lisma-fdm",

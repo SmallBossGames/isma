@@ -20,8 +20,19 @@
 //!   Model-ABI-v1 cdylib via `lisma-backend-rust` (`ISMA_RUSTC` overrides
 //!   the `rustc` executable). An unknown or valueless `--target` is a usage
 //!   error (`fail()` on stderr, exit 1).
+//! * **Check mode (`--check`)** (purely additive; no stdin read): each
+//!   backend self-checks its own health by compiling the embedded probe
+//!   model — jvm: the existing `ISMA_JAVAC`/walk-up resolution, the probe
+//!   compile, the `cafebabe` class magic; native: the probe via
+//!   `lisma-backend-rust`, the platform shared-library magic, then the
+//!   Model-ABI-v1 export (`dlopen` + `isma_abi_version() == 1`). stdout is
+//!   human-readable (one line per step/result, a `reason:` line on
+//!   failure); exit 0 healthy, exit 1 unhealthy. The default target stays
+//!   `jvm`; an unknown/valueless `--target` stays the usage error above.
 //!
 //! Exit codes: `0` success, `1` any error.
+
+mod check;
 
 use std::io::{Read, Write};
 use std::process::exit;
@@ -60,6 +71,13 @@ fn run() -> i32 {
         Ok(target) => target,
         Err(message) => return fail(&message),
     };
+
+    // `--check`: the additive self-check mode — dispatched before stdin is
+    // touched (check mode never reads stdin; the usage error above still
+    // owns the bad `--target` case).
+    if args.iter().any(|arg| arg == "--check") {
+        return check::run(target);
+    }
 
     // Kotlin: `System.`in`.bufferedReader().readText()` — the whole stream,
     // UTF-8 decoded (malformed bytes become U+FFFD, as the JEP 400 default

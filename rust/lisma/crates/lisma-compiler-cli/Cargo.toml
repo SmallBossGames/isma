@@ -10,3 +10,7 @@ lisma-translator = { path = "../lisma-translator" }
 lisma-fdm = { path = "../lisma-fdm" }
 lisma-backend-jvm = { path = "../lisma-backend-jvm" }
 lisma-backend-rust = { path = "../lisma-backend-rust" }
+# The `--check` native self-check dlopens the compiled probe artifact and
+# verifies the Model-ABI-v1 export (`libloading` — the same crate and
+# version lisma-backend-rust's ABI smoke uses).
+libloading = "0.9"

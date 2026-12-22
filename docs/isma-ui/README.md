@@ -120,6 +120,7 @@ wins over every file.
 | --- | --- | --- |
 | `compiler` | `ISMA_COMPILER` | `lisma-compiler-cli` |
 | `runner` | `ISMA_RUNNER` | `simulation-runner-cli` |
+| `runner_native` | `ISMA_RUNNER_NATIVE` | `simulation-runner-native` (the `native` backend's runner; optional) |
 | `grin` | `ISMA_GRIN` | GrIn executable (built from `rust/grin`) |
 | `lsp` | `ISMA_LSP` | `isma-lsp` language server |
 
@@ -128,7 +129,28 @@ Layers, last winning: `./isma.toml` (committed base, empty values) and
 `<config dir>/isma-ui-rs/`, then `--config PATH`; finally the `config` crate's
 environment source.
 
-Pre-flight check — prints each resolved path, exits 1 if anything is missing:
+Backends are declarative: the UI core knows no concrete backend and
+ships no declarations — only `BackendSpec`s merged from config.
+`[[backend]]` TOML entries merge across layers by id (replace or append),
+and the default backend is the first declaration. The bundle build writes
+the `jvm` chain (explicit `--target jvm`) and the native Model-ABI-v1
+chain (`--target native`) to `build/bundle/isma.toml` — the base config
+layer, since the launcher runs from the bundle directory; a bare dev
+checkout needs its own declarations, or nothing can run.
+A declaration names its compiler tool (plus extra compiler arguments) and
+its runner tool as ordinary tool keys — resolved like every key, the
+`ISMA_`-prefixed env winning (`compiler_mylang` → `ISMA_COMPILER_MYLING`).
+A declaration can opt in to the pre-flight health check with `check = true`
+(the bundle's `native` entry carries it): `--check-config` then runs that
+backend's compiler tool with `--check` prepended to its compiler args, and
+the compiler self-reports its toolchain health — the UI holds no
+backend-specific check knowledge.
+The `simulation_backend` config value (and the
+stored preference) selects the active backend by id; the settings panel
+lists the registry's backends.
+
+Pre-flight check — prints each resolved path, runs the health check of
+every backend declaring `check = true`, and exits 1 if anything is missing:
 
 ```bash
 cd rust/isma-ui && cargo run -- --check-config

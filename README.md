@@ -179,6 +179,7 @@ E2E-тесты прогоняют все модели из `e2e-tests/models/` �
   [примеры ДУЧП](docs/legacy/model-examples-pde.md)
 - Документация модулей:
   [`docs/isma-solver/`](docs/isma-solver/README.md),
+  [`docs/isma-runner/`](docs/isma-runner/README.md),
   [`docs/lisma-compiler/`](docs/lisma-compiler/README.md),
   [`docs/isma-lsp/`](docs/isma-lsp/README.md);
   документация UI и GrIn перенесена в сабмодули:

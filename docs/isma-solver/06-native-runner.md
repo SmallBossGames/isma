@@ -18,37 +18,19 @@ runner-owned state buffers, zero steady-state allocation in the loop, no JIT
 warmup and no GC pauses for short runs. The JVM runner stays as the second
 backend, unchanged.
 
-## Module structure
+This document is the **contract reference** (CLI mirror, exchange format,
+Model ABI v1, error mapping). The workspace itself — crate map, run
+pipeline, the method framework, testing — is documented in
+[docs/isma-runner/](../isma-runner/README.md).
 
-```text
-rust/isma-runner/                      cargo workspace (built from this repo)
-└── crates/
-    ├── simulation-api/                method traits + Model ABI v1 spec
-    │   ├── abi.rs                     ABI v1: the 12 exports + calling conventions
-    │   ├── method.rs                  IntegrationMethod / factory traits
-    │   ├── model.rs                   SimulationModel contract
-    │   ├── params.rs                  IntegrationParams defaults
-    │   ├── event_crossing.rs          shared event-crossing search
-    │   └── features.rs                MethodFeature
-    ├── simulation-methods/            shared RK framework + numeric core
-    │   ├── rk/                        RK step framework (stages, accuracy, stability)
-    │   ├── numerics/                  Newton/Jacobi/matrix/norms
-    │   ├── jvm_math.rs                JVM `Math` parity helpers
-    │   └── methods/                   the ten methods + static registry
-    └── simulation-runner/             the binary: simulation-runner-native
-        ├── main.rs                    CLI entry, --list-methods, fail()
-        ├── params.rs                  RunnerParams (JVM-shaped arg parse)
-        ├── cancel.rs                  SIGTERM/SIGINT → cancellation flag
-        ├── loader.rs                  dlopen loader over the Model ABI v1
-        ├── model.rs                   NativeModel (ABI → SimulationModel)
-        ├── layout.rs                  ResultColumnLayout (column names)
-        ├── writer.rs                  ISMA exchange-format stream
-        └── runner.rs                  load → method → drive → stream
-```
+## Workspace
 
+The workspace layout (crates, modules, JVM counterparts) and the run
+pipeline are in [docs/isma-runner/01-architecture.md](../isma-runner/01-architecture.md).
 The producer side lives in the compiler workspace:
 `rust/lisma/crates/lisma-backend-rust/` (HSM → Rust source → `rustc` →
-cdylib; sibling of `lisma-backend-jvm`).
+cdylib; sibling of `lisma-backend-jvm`; see
+[docs/lisma-compiler/03-backends.md](../lisma-compiler/03-backends.md)).
 
 ```mermaid
 flowchart LR
@@ -206,8 +188,9 @@ gates this (`NativeModelsE2eTest.sigtermMidRunExitsZeroWithValidPartialStream`).
 ## Error mapping
 
 Every failure prints `simulation-runner: <message>` on stderr and exits 1; a
-load failure prints **no header** (the writer starts at the first row-buffer
-write). Clean cancellation exits 0.
+load failure (or an unknown method name) prints **no header** — the writer is
+constructed only after the artifact loads and the method resolves. Clean
+cancellation exits 0.
 
 | Failure | stderr message | Exit |
 |---|---|---|
@@ -219,29 +202,25 @@ write). Clean cancellation exits 0.
 | Usage errors (missing/unknown/negative) | JVM-shaped text (see CLI contract above) | 1 |
 | Clean cancellation (SIGTERM/SIGINT) | none — valid partial stream on stdout | 0 |
 
-A panicking artifact never crashes the runner: every export call is wrapped
-(`catch_unwind`), and the caught payload is reported as a failed simulation
-with the same stderr shape.
+A panicking *method* never crashes the runner: the integration is wrapped in
+`catch_unwind` and the payload is reported as a failed simulation with the
+same stderr shape (Radau 5's Newton divergence is the real case — see
+[docs/isma-runner/02-methods-internals.md](../isma-runner/02-methods-internals.md)).
+Every cross-boundary call additionally goes through a `boundary` wrapper that
+converts an unwinding panic into a runner-side panic naming the export —
+best-effort defense in depth: `extern "C"` is *nounwind*, so an artifact that
+panics across the boundary aborts the process before any handler runs; the
+ABI's "artifacts must not panic across it" is the real guarantee there.
 
 ## Build, bundle, toolchain
 
-```bash
-(cd rust/isma-runner && cargo build --release)   # target/release/simulation-runner-native
-(cd rust/isma-runner && cargo test --release)    # contract + numeric + method tests
-```
-
-The bundle (`.ci-cd/build-bundle.sh` / `.ps1`) cargo-builds the workspace and
-stages `build/bundle/simulation-runner-native-app/bin/simulation-runner-native`;
-the launchers wire `ISMA_RUNNER_NATIVE` + `ISMA_RUNNER_NATIVE_CLI` to it.
-
-**Native compiles need a Rust toolchain at compile time** — the same class of
-requirement as the JDK for JVM compiles. `lisma-backend-rust` emits a single
-std-only Rust source and invokes `rustc --edition 2021 -C opt-level=2
---crate-type cdylib`; resolution: `ISMA_RUSTC` wins, else `rustc` on `PATH`.
-Absent rustc fails the compile with a `lisma-compiler-cli:`-prefixed stderr
-error. The cdylib's extension is platform-specific (`.so`/`.dylib`/`.dll`) —
-native artifacts are host-platform by design, like every binary in the
-per-OS bundle.
+Workspace build and test commands: [docs/isma-runner/](../isma-runner/README.md).
+Bundle staging (`simulation-runner-native-app`) and the launcher env wiring:
+the dual-backend section above + `AGENTS.md` «Bundle». Native compiles need
+a Rust toolchain at compile time (`rustc`; `ISMA_RUSTC` wins, else `PATH`) —
+the producer-side details (the pinned `rustc` invocation, the resolution
+order, the host-platform cdylib) are in
+[docs/lisma-compiler/03-backends.md](../lisma-compiler/03-backends.md).
 
 ## Verification
 

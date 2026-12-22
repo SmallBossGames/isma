@@ -77,6 +77,7 @@ Mathematical modeling and symbolic computation environment for educational and a
 - **docs/isma-solver/** - Solver documentation (methods, events, CLI, verification, native runner)
 - **docs/isma-lsp/** - Language server documentation
 - **docs/lisma-compiler/** - LISMA compiler documentation (Rust `rust/lisma/` workspace: architecture, front end, backends, CLI contract, verification gates)
+- **docs/isma-runner/** - Native simulation runner documentation (Rust `rust/isma-runner/` workspace: architecture, method framework, testing; CLI contract + Model ABI v1 reference: docs/isma-solver/06-native-runner.md)
 - Rust UI docs: moved into the `rust/isma-ui` submodule → `rust/isma-ui/docs/` (hub README, parity checklist, JavaFX reference subtree)
 - GrIn docs: moved into the `rust/grin` submodule → `rust/grin/docs/` (hub README, FEATURES, UI-DESIGN, JavaFX reference)
 - **docs/todo/** - Code audit findings and task plans
@@ -172,7 +173,10 @@ compatible; user-visible diagnostic differences):
 ## Native simulation runner (`rust/isma-runner/`)
 
 The native twin of the JVM simulation runner is a cargo workspace at
-`rust/isma-runner/` (built from this repo, not by the root Gradle build):
+`rust/isma-runner/` (built from this repo, not by the root Gradle build).
+Full documentation: [`docs/isma-runner/`](docs/isma-runner/README.md)
+(workspace architecture, method framework, testing); this section is the
+working agreement:
 
 ```bash
 (cd rust/isma-runner && cargo build --release)   # binary: target/release/simulation-runner-native

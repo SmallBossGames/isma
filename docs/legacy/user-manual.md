@@ -5,8 +5,9 @@
 > **Status:** actualized 2026-11-30. История и математический аппарат сохранены;
 > разделы об архитектуре, установке, интерфейсе, языке и численных методах
 > приведены в соответствие с текущей версией ИСМА (Kotlin/Gradle, JDK 26).
-> Текущая документация по модулям: `docs/isma-ui/`, `docs/isma-solver/`,
-> `docs/isma-lsp/`, `docs/grin/`.
+> Текущая документация по модулям: `docs/isma-solver/`, `docs/isma-lsp/`;
+> документация UI и GrIn перенесена в сабмодули: `rust/isma-ui/docs/`,
+> `rust/grin/docs/`.
 
 ## Содержание
 
@@ -141,8 +142,8 @@ IntelliJ IDEA: импортировать корневой Gradle-проект; 
 Поддерживаемые форматы файлов: `*.iscm2` (текстовый LISMA), `*.scisma`
 (statechart, JSON), `*.im2` (legacy).
 
-Полное описание UX — в `docs/isma-ui/05-ux-reference.md`; архитектура UI —
-в `docs/isma-ui/01-architecture.md`.
+Полное описание UX — в `rust/isma-ui/docs/javafx-reference/05-ux-reference.md`;
+архитектура UI — в `rust/isma-ui/docs/javafx-reference/01-architecture.md`.
 
 **Проверка модели:** Simulation → Verify (или кнопка Verify) — компилятор
 валидирует исходник, ошибки выводятся в список ошибок. **Запуск:**

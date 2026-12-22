@@ -18,7 +18,7 @@ Mathematical modeling and symbolic computation environment for educational and a
 
 **Always read `docs/` before reading any source code.** When investigating or modifying a component:
 
-1. Check if `docs/<module>/` exists (e.g. `docs/isma-ui/`)
+1. Check if `docs/<module>/` exists (e.g. `docs/isma-solver/`)
 2. Read the documentation first — it provides context, architecture, and API contracts
 3. Only then read the source code files
 
@@ -74,10 +74,10 @@ Mathematical modeling and symbolic computation environment for educational and a
 ### Documentation
 - **docs/** - Index: [`docs/README.md`](docs/README.md)
 - **docs/legacy/** - Converted 2015–2016 documentation (user manual, HSM representation, verified model examples)
-- **docs/isma-ui/** - Rust UI entry-point doc (tool resolution, build, error handling) + JavaFX reference docs (behavioral/UX parity spec)
 - **docs/isma-solver/** - Solver documentation (methods, events, CLI, verification, native runner)
 - **docs/isma-lsp/** - Language server documentation
-- **docs/grin/** - GrIn entry-point doc (Rust) + JavaFX reference docs
+- Rust UI docs: moved into the `rust/isma-ui` submodule → `rust/isma-ui/docs/` (hub README, parity checklist, JavaFX reference subtree)
+- GrIn docs: moved into the `rust/grin` submodule → `rust/grin/docs/` (hub README, FEATURES, UI-DESIGN, JavaFX reference)
 - **docs/todo/** - Code audit findings and task plans
 
 ### Out-of-Process Architecture (UI + CLIs)

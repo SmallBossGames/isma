@@ -468,4 +468,4 @@ y (t0)=1.0;
 Файл `docs/legacy/examples/models-isma-2016/next/TwoTanks_final.iscm2` — JSON-
 модель визуального редактора состояний: каждый узел (main/init/states) содержит
 фрагмент LISMA-текста. Текущий редактор (blueprint editor, `*.scisma`) описан в
-`docs/isma-ui/blueprint-editor/`.
+`rust/isma-ui/docs/javafx-reference/blueprint-editor/`.

@@ -178,7 +178,7 @@ E2E-тесты прогоняют все модели из `e2e-tests/models/` �
 - [Примеры моделей](docs/legacy/model-examples-gs.md) — гибридные системы;
   [примеры ДУЧП](docs/legacy/model-examples-pde.md)
 - Документация модулей:
-  [`docs/isma-ui/`](docs/isma-ui/README.md),
   [`docs/isma-solver/`](docs/isma-solver/README.md),
-  [`docs/isma-lsp/`](docs/isma-lsp/README.md),
-  [`docs/grin/`](docs/grin/README.md)
+  [`docs/isma-lsp/`](docs/isma-lsp/README.md);
+  документация UI и GrIn перенесена в сабмодули:
+  `rust/isma-ui/docs/README.md`, `rust/grin/docs/README.md`

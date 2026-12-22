@@ -144,7 +144,7 @@ flowchart LR
   бинарный формат обмена (строка на шаг интегрирования); `--list-methods` — список методов.
 - **LSP:** JSON-RPC 2.0 с фреймингом `Content-Length` (см. `docs/isma-lsp/`).
 
-Подробности интеграции — в `docs/isma-ui/03-external-services.md`.
+Подробности интеграции — в `rust/isma-ui/docs/javafx-reference/03-external-services.md`.
 
 ## Версионирование
 
